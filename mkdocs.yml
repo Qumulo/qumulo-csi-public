@@ -79,6 +79,7 @@ nav:
       - Install the driver: get-started/install.md
       - Verify the installation: get-started/verify.md
       - Create your first volume: get-started/first-volume.md
+      - Install in an air-gapped environment: get-started/air-gapped.md
       - Uninstall the driver: operate/uninstall.md
   - OpenShift:
       - Install on OpenShift: get-started/openshift.md
