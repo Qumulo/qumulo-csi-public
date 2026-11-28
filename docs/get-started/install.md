@@ -45,8 +45,11 @@ pulls the images of its own release, so you set neither a repository nor a tag.
 Two machines need to reach `ghcr.io`: the one running `helm`, which pulls the
 chart, and every worker node, which pulls the images.
 
-For a private registry or a disconnected cluster, see
-[Install in an air-gapped environment](air-gapped.md).
+For a private registry or a disconnected cluster, mirror the chart and every
+image it names, then point `image.controller.repository`,
+`image.node.repository` and each `sidecars.*.image` at your mirror. Copy each
+sidecar image with its digest: the chart pins them as `<tag>@sha256:<digest>`,
+and the digest is what the kubelet pulls.
 
 ## 3. Write your values file
 

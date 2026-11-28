@@ -71,7 +71,7 @@ See [Install on OpenShift](../get-started/openshift.md).
 |---|---|
 | Create, delete and list | Kubernetes snapshots (`VolumeSnapshot`): Qumulo snapshots driven from Kubernetes. Sidecar is opt-in (`sidecars.snapshotter.enabled`). |
 | Restore to a new volume | Resumable across attempts: a later attempt skips subtrees an earlier one finished, and a part-copied file resumes where it stopped. |
-| Scheduled snapshots (`snapshotSchedule`) | Attaches a Qumulo snapshot policy per volume. These are deliberately **not** surfaced as `VolumeSnapshot` objects, so `kubectl delete` cannot destroy a scheduled backup, and `DeleteSnapshot` refuses a scheduled snapshot. Restored by copying from the volume's `.snapshot` folder — [Restore from a scheduled snapshot](../protect/restore.md#restore-from-a-scheduled-snapshot). |
+| Scheduled snapshots (`snapshotSchedule`) | Attaches a Qumulo snapshot policy per volume. These are deliberately **not** surfaced as `VolumeSnapshot` objects, so `kubectl delete` cannot destroy a scheduled backup, and `DeleteSnapshot` refuses a scheduled snapshot. Restored by copying from the volume's `.snapshot` folder. |
 | Restore under `adDomain` | Staging and rename happen inside the domain directory; no leftovers in the parent. |
 | Reported snapshot size | A snapshot taken immediately after a large write can be reported by the array far smaller than the data it holds — 24 KiB for about 1.2 GB in testing — because the figure has not settled. The capacity check on a restore uses that figure, so a restore into a claim smaller than the real content is **accepted**, and the new volume then exceeds its own quota. The restored data itself is correct and complete. Size a restore claim from the **source volume**, not from the snapshot's reported size. |
 
@@ -115,7 +115,7 @@ way round it:
 - **Re-enable after a plain Disable is refused** while the DR share is
   read-write (see Pre-stage above). Set that share read-only, then Enable.
 - **A frozen source silently drops appends.** Quiesce workloads before a
-  planned promote — see [Replicate](../protect/replicate.md).
+  planned promote.
 - **`replicationDeletePolicy` never deletes the DR copy.** `refuse` (the
   default) refuses the delete; `disable` removes the relationship on both
   arrays and deletes the source only. Remove the replica on the peer by hand.

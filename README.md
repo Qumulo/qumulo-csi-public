@@ -73,8 +73,7 @@ and [Operate on OpenShift](docs/operate/openshift-operations.md).
 -->
 ## Troubleshooting
 
-- [Troubleshoot provisioning](docs/provision/troubleshoot.md) and
-  [troubleshoot mounts](docs/operate/troubleshoot-mounts.md)
+- [Troubleshoot Guide](docs/operate/troubleshoot-mounts.md)
 - [Supported features and known limits](docs/reference/supported-features.md) —
   what is supported, and the limits you can hit in a supported configuration
 

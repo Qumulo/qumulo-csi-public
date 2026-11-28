@@ -9,8 +9,7 @@ matter day to day:
   the array; Kubernetes never sees them. See
   [Snapshots on a schedule](#snapshots-on-a-schedule).
 
-Both are Qumulo snapshots underneath. All four kinds, their names on the
-array and how to tell them apart: [Snapshot a volume](../protect/snapshot.md).
+Both are Qumulo snapshots underneath.
 
 ## Turn Kubernetes snapshots on
 
@@ -106,7 +105,7 @@ That takes a snapshot each night at 2 am and keeps it a week.
     accident. The driver also refuses to delete a scheduled snapshot.
 
     To get data back from one, copy it from the volume's hidden `.snapshot`
-    folder: [Restore from a scheduled snapshot](../protect/restore.md#restore-from-a-scheduled-snapshot).
+    folder into a new or existing volume.
 
 !!! warning "`tz=` is case-sensitive, and `Local` is refused"
     `UTC` and `Europe/Berlin` work; `utc` does not. `tz=Local` is rejected

@@ -24,10 +24,9 @@ seven days.
 On the array, the class gives each volume a snapshot policy named
 `csi-<pv-name>`, and its snapshots are named `<id>_csi-<pv-name>_<pv-name>`.
 The `csi-` prefix marks the policy as the driver's; the snapshots are still
-scheduled snapshots, not Kubernetes snapshots —
-[the four kinds of snapshot](../../protect/snapshot.md) side by side.
+scheduled snapshots, not Kubernetes snapshots.
 
-- To get data back from one:
-  [Restore from a scheduled snapshot](../../protect/restore.md#restore-from-a-scheduled-snapshot).
-- To take snapshots you *can* manage and restore from Kubernetes:
-  [Snapshot a volume](../../protect/snapshot.md).
+- To get data back from one, copy it out of the volume's hidden `.snapshot`
+  folder from inside a pod.
+- To take snapshots you *can* manage and restore from Kubernetes, use
+  `VolumeSnapshot` objects and a `VolumeSnapshotClass`.

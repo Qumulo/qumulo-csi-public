@@ -970,8 +970,7 @@ to, so clusters cannot be verified selectively.
 This section is about *Kubernetes snapshots* (`VolumeSnapshot`). A class's
 `snapshotSchedule` takes *scheduled snapshots*, which Kubernetes never sees --
 see [Scheduled snapshots](#scheduled-snapshots). Both are Qumulo snapshots on
-the array; the four kinds, their names there and how to tell them apart:
-[Snapshot a volume](../../docs/protect/snapshot.md).
+the array.
 
 Taking, deleting and **restoring** from snapshots all work. Two things are the
 operator's to arrange.
@@ -1165,7 +1164,7 @@ per PVC. The policy is named `csi-<pv-name>` and its snapshots
 `<id>_csi-<pv-name>_<pv-name>`; the `csi-` prefix marks the policy as the
 driver's, not the snapshots as Kubernetes snapshots. They are restored by
 copying from the volume's hidden `.snapshot` folder, not with a PVC
-`dataSource`: [Restore from a scheduled snapshot](../../docs/protect/restore.md#restore-from-a-scheduled-snapshot).
+`dataSource`.
 
 ```yaml
 storageClasses:
@@ -1484,10 +1483,8 @@ Things that bite:
 There is no `csi-attacher` to wire: the driver implements no
 `ControllerPublishVolume`, so the chart deploys none.
 
-Every series, its labels and exactly when it updates:
-[docs/reference/metrics.md](../../docs/reference/metrics.md). The Grafana dashboard is
-`dashboards/qumulo-csi.json` in this chart; `metrics.dashboard.enabled` ships it
-as a ConfigMap (see [docs/operate/monitor.md](../../docs/operate/monitor.md#dashboard)).
+The Grafana dashboard is `dashboards/qumulo-csi.json` in this chart;
+`metrics.dashboard.enabled` ships it as a ConfigMap.
 
 ## Capacity reporting
 

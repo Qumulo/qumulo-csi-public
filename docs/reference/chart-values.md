@@ -113,7 +113,7 @@ Release-wide settings, set as Helm values. Per-volume settings are
 | `sidecars.snapshotter.snapshotNamePrefix` | `snapshot` | passed to **both** the sidecar and the driver |
 | `sidecars.capacity.enabled` | `false` | `CSIStorageCapacity` per class |
 | `sidecars.csiAddons.enabled` | `false` | replication |
-| `sidecars.healthMonitor.enabled` | `false` | polls `ControllerGetVolumeHealth`; needs `controller.inventory.enabled`. **Leave off on 1.35 and 1.36**: the claim field it writes is alpha and exists only on Kubernetes 1.37 — see [Optional: inventory and health](../operate/observe.md#optional-inventory-and-health) |
+| `sidecars.healthMonitor.enabled` | `false` | polls `ControllerGetVolumeHealth`; needs `controller.inventory.enabled`. **Leave off on 1.35 and 1.36**: the claim field it writes is alpha and exists only on Kubernetes 1.37. |
 
 !!! note "Sidecar images are pinned by tag and digest"
     Each `sidecars.*.image` default is `<name>:<tag>@sha256:<digest>`. The
@@ -258,8 +258,8 @@ pod runs as a non-root user, so its class must let one write
 
     Because class parameters are immutable, a class missing it cannot be
     edited — create a new class with it and point the `VolumeReplication` at
-    that, or recreate the class under the same name. See
-    [Replication metrics missing or frozen](../operate/monitor.md#replication-metrics-missing-or-frozen).
+    that, or recreate the class under the same name. A class left without
+    `schedulingInterval` stops refreshing its replication metrics.
 
 !!! warning "VolumeReplicationClass parameters are immutable"
     A different mode, scope or endpoint means a new class name. An upgrade

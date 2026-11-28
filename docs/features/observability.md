@@ -50,8 +50,8 @@ cluster rather than from the mount:
     The driver never polls an array. Reachability, quota usage, capacity and
     replication age are updated when a request touches that array or volume,
     so on an idle cluster they can be hours old. Request counts and latency
-    have no such delay. See [Monitoring](../operate/monitor.md) before you
-    build an alert on an array-side figure.
+    have no such delay. Take that staleness into account before you build an
+    alert on an array-side figure.
 
 ## The dashboard
 

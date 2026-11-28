@@ -521,8 +521,8 @@ data:
     enableUserWorkload: true
 ```
 
-Then turn on the chart's metrics and `ServiceMonitor` as on any other cluster —
-see [Monitor the driver](monitor.md). The `ServiceMonitor` is picked up by the
+Then turn on the chart's metrics and `ServiceMonitor` as on any other cluster.
+The `ServiceMonitor` is picked up by the
 user-workload Prometheus in `openshift-user-workload-monitoring`.
 
 !!! warning "Querying the monitoring API needs a bearer token"

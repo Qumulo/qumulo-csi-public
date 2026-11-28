@@ -89,8 +89,8 @@
 ??? question "A PVC is stuck at `already exists` forever."
     A directory that holds files and has no quota sits at the volume's path,
     so the driver will not adopt it. An interrupted create no longer
-    causes this: its retry finishes the empty directory it left. See
-    [Troubleshoot provisioning](../provision/troubleshoot.md#a-pvc-stuck-at-already-exists).
+    causes this: its retry finishes the empty directory it left. Empty the
+    directory, or point the class at a path the driver owns.
 
 ??? question "Can I change a StorageClass parameter?"
     No. `parameters` is immutable to the API server, and the chart refuses the
@@ -182,7 +182,9 @@
 ## Snapshots and DR
 
 ??? question "Is PVC-to-PVC cloning supported?"
-    No. Use snapshot-and-restore — see [Copy a volume](../protect/restore.md#copy-a-volume).
+    No. The driver does not advertise `CLONE_VOLUME`, and a PVC with another
+    PVC as its `dataSource` is refused. Snapshot the source volume, then
+    restore that snapshot into a new claim.
 
 ??? question "What is the difference between a Kubernetes snapshot and a Qumulo snapshot?"
     Every snapshot is a Qumulo snapshot on the array. The difference is who
@@ -190,15 +192,14 @@
     `VolumeSnapshot`; it shows in `kubectl` and restores into a new PVC. A
     *scheduled snapshot* is taken by the array on a class's `snapshotSchedule`;
     Kubernetes never sees it, and you restore it by copying from the volume's
-    hidden `.snapshot` folder. Side by side, with *imported* and
-    *array-internal* snapshots: [Snapshot a volume](../protect/snapshot.md).
+    hidden `.snapshot` folder.
 
 ??? question "Why can't I see my scheduled snapshots as `VolumeSnapshot` objects?"
     Deliberately. Handing the CO a snapshot it never asked for would mean
     `kubectl delete volumesnapshot` could destroy a scheduled backup.
     `DeleteSnapshot` refuses a scheduled snapshot too. To see them, list
-    `/<mount>/.snapshot` in a pod; to restore one, see
-    [Restore from a scheduled snapshot](../protect/restore.md#restore-from-a-scheduled-snapshot).
+    `/<mount>/.snapshot` in a pod; to restore one, copy the files you need out
+    of that folder.
 
 ??? question "How big a volume can be restored?"
     50,000 entries (files and directories) and 2 TiB per restore, decided

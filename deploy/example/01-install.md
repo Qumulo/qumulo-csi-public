@@ -48,5 +48,4 @@ kubectl -n qumulo-csi get pods
 
 You should see one controller pod and one node pod per worker, all
 `Running`. A pod in `ErrImagePull` or `ImagePullBackOff` means the token or
-the pull secret is wrong -- see
-[image pull failures](../../docs/provision/troubleshoot.md#image-pull-failures).
+the pull secret is wrong.

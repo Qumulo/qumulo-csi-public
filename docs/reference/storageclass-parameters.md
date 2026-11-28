@@ -90,8 +90,8 @@ final (`InvalidArgument`).
 | Export-table cost | none | one entry per volume |
 
 !!! warning "The two models want opposite things under NFSv4"
-    They cannot both serve one `basePath`. Give each its own subtree. See
-    [KI-1](../provision/troubleshoot.md#dedicated-export-refused-under-nfsv4).
+    They cannot both serve one `basePath`. Give each its own subtree: with
+    NFSv4 on, Qumulo refuses an export under an already-exported folder.
 
 ### `protocol`
 

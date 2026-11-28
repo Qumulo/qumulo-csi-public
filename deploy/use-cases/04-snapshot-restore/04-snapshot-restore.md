@@ -7,8 +7,7 @@ snapshot on the Qumulo cluster. It is fast. It uses almost no space until the
 data changes.
 
 A class with `snapshotSchedule` takes *scheduled snapshots* as well. Those do
-not show up in `kubectl`; see
-[the four kinds of snapshot](../../../docs/protect/snapshot.md).
+not show up in `kubectl`.
 
 ## Before you start
 
