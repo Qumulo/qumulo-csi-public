@@ -10,7 +10,13 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixed
+
+- `helm upgrade --reuse-values` from a 0.1.0 release no longer fails with
+  `nil pointer evaluating interface {}.enabled` in `templates/dashboard.yaml`.
+  With `--reuse-values` Helm keeps the old chart's defaults, which have no
+  `metrics.dashboard` block; the template now treats a missing block as
+  "dashboard off". Renders with the current defaults are unchanged.
 
 ## [0.1.2] - unreleased
 

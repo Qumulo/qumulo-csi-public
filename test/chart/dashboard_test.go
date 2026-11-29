@@ -82,6 +82,36 @@ func TestDashboardConfigMapCarriesTheShippedJSON(t *testing.T) {
 	assert.Equal(t, "Qumulo CSI driver", parsed["title"])
 }
 
+// `helm upgrade --reuse-values` from a chart older than the dashboard (0.1.0)
+// renders these templates with the OLD chart's defaults, so metrics.dashboard
+// is missing altogether. The template must read that as "no dashboard", not
+// stop the upgrade with "nil pointer evaluating interface {}.enabled"
+// (UPG-14 / INS-09 on OpenShift, 28 Nov 2026). Simulated here by a copy of
+// the chart whose values.yaml has no metrics.dashboard block.
+func TestDashboardMissingFromReusedOldValues(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "chart")
+	require.NoError(t, os.CopyFS(dir, os.DirFS(chartPath)))
+	valuesPath := filepath.Join(dir, "values.yaml")
+	raw, err := os.ReadFile(valuesPath)
+	require.NoError(t, err)
+	var values map[string]any
+	require.NoError(t, yaml.Unmarshal(raw, &values))
+	metrics, ok := values["metrics"].(map[string]any)
+	require.True(t, ok, "values.yaml has no metrics block")
+	delete(metrics, "dashboard")
+	trimmed, err := yaml.Marshal(values)
+	require.NoError(t, err)
+	require.NoError(t, os.WriteFile(valuesPath, trimmed, 0o644))
+
+	for _, metricsOn := range []string{"true", "false"} {
+		out, err := exec.Command("helm", "template", "qumulo-csi", dir, "--namespace", "qumulo-csi",
+			"--set", "metrics.enabled="+metricsOn).CombinedOutput()
+		require.NoError(t, err, "metrics.enabled=%s: helm template failed: %s", metricsOn, out)
+		assert.NotContains(t, string(out), "-dashboard\n", "metrics.enabled=%s: no dashboard without its settings", metricsOn)
+		assert.Contains(t, string(out), "kind: Deployment", "metrics.enabled=%s: the rest of the chart must still render", metricsOn)
+	}
+}
+
 // The OpenShift console imports ConfigMaps from openshift-config-managed that
 // carry its own label; both are settable without editing the template.
 func TestDashboardFollowsTheOpenShiftConsoleSettings(t *testing.T) {
