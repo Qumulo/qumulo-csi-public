@@ -1,0 +1,150 @@
+# CI-02 (CSI-CMP-14): rescan the PUBLISHED images on a schedule.
+#
+# The release gate (CI-01, in release.yml) scans what we are about to publish.
+# It says nothing about what we published last month: a vulnerability disclosed
+# after a release is invisible until something looks again. This workflow is
+# that something.
+#
+# It scans the images as they sit in the public packages -- pulled by tag, not
+# rebuilt -- so it reports what a customer who pulled that tag actually has.
+#
+# A fixable HIGH or CRITICAL fails the run. That is the point: a red scheduled
+# run is the notification. The fix is to rebuild and publish a new VERSION
+# (released tags are never moved), so a failure here is a release decision,
+# not a workflow to silence.
+#
+# Which releases: the latest one, VERSION, and that is the whole default.
+#
+# Scanning older tags on a schedule would buy precision nobody can act on.
+# Released tags are never moved, so the remedy for a vulnerability in any
+# version -- old or current -- is the same: publish a new VERSION. And the
+# signal carries backwards anyway: the images share a base and a package set,
+# and an older build carries older errata, so a finding against the latest
+# image means the ones before it are affected too. A clean latest does not
+# prove an old tag is clean, but that changes nothing anyone would do about it.
+#
+# This is a support policy as much as a scanner setting: we support the latest
+# release. Older versions are not scanned on a schedule and are not patched.
+#
+# When someone needs to ask about a specific old tag -- an escalation, a
+# customer pinned to an older version -- run this workflow by hand with that
+# version in `versions`. ghcr keeps every published tag, so any release stays
+# scannable.
+#
+# If a release ever does need covering on the schedule, add it to
+# test/release/supported-versions.txt (one bare version per line, # comments
+# ignored). The file is optional and absent today: no file means VERSION
+# alone, which is the intended default, so it is an override to reach for when
+# the support policy changes and not a list to keep up to date. A version in it
+# that is not published is reported and skipped rather than failing the run, so
+# a stale entry costs nothing.
+name: Rescan published images
+
+on:
+  schedule:
+    # 06:00 UTC every Monday. Weekly, so a disclosure is seen within 7 days and
+    # well inside the 31 days CI-02 asks for, with room for a missed run.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: 'Versions to scan (space-separated). Empty: VERSION, plus test/release/supported-versions.txt if present'
+        type: string
+        default: ''
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io/qumulo/qumulo-csi-public
+
+jobs:
+  rescan:
+    name: trivy scan of the published images
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Resolve which releases to scan
+        id: which
+        env:
+          ASKED: ${{ inputs.versions }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ASKED:-}" ]; then
+            versions="$ASKED"
+            echo "scanning the versions this run was given"
+          else
+            versions="$(cat VERSION)"
+            # Optional override. Absent is the normal case and means VERSION
+            # alone; it exists for when an older release is genuinely supported.
+            if [ -f test/release/supported-versions.txt ]; then
+              extra="$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' test/release/supported-versions.txt | tr '\n' ' ')"
+              versions="$versions $extra"
+              echo "scanning the latest release plus test/release/supported-versions.txt"
+            else
+              echo "scanning the latest release only (no test/release/supported-versions.txt)"
+            fi
+          fi
+          # De-duplicate, keep order: VERSION may also be listed in the file.
+          versions="$(printf '%s\n' $versions | awk 'NF && !seen[$0]++' | tr '\n' ' ')"
+          echo "versions=$versions" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Scan each published image
+        id: scan
+        env:
+          VERSIONS: ${{ steps.which.outputs.versions }}
+        run: |
+          set -uo pipefail
+          failed=0; scanned=0; skipped=""
+          : > summary.md
+          for v in $VERSIONS; do
+            for comp in controller node; do
+              ref="${REGISTRY}/qumulo-csi-driver-${comp}:${v}"
+              if ! docker buildx imagetools inspect "$ref" >/dev/null 2>&1; then
+                echo "::notice::not published, skipping: $ref"
+                skipped="$skipped $ref"
+                continue
+              fi
+              scanned=$((scanned+1))
+              echo "::group::$ref"
+              docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+                aquasec/trivy:0.69.1 image --severity HIGH,CRITICAL --ignore-unfixed \
+                --exit-code 1 --format table "$ref" | tee "scan-${comp}-${v}.txt"
+              rc=${PIPESTATUS[0]}
+              echo "::endgroup::"
+              if [ "$rc" -ne 0 ]; then
+                failed=1
+                printf '%s\n' "#### FIXABLE HIGH/CRITICAL in \`$ref\`" '' '```' "$(cat "scan-${comp}-${v}.txt")" '```' '' >> summary.md
+              else
+                printf '%s\n' "- OK \`$ref\`" >> summary.md
+              fi
+            done
+          done
+          {
+            echo "### Rescan of published images"
+            echo
+            echo "Scanned $scanned image(s)."
+            [ -n "$skipped" ] && echo "Not published, skipped:$skipped"
+            echo
+            cat summary.md
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$scanned" -eq 0 ]; then
+            echo "no published image was scanned; check REGISTRY and the version list" >&2
+            exit 1
+          fi
+          exit "$failed"

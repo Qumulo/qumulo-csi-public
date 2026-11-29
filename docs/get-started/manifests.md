@@ -91,7 +91,7 @@ diff -u qumulo-csi.yaml qumulo-csi.new.yaml
 | `Deployment` (controller) | driver + `csi-provisioner` + `csi-resizer` + `livenessprobe` |
 | `DaemonSet` (node) | driver + `node-driver-registrar` + `livenessprobe` |
 | `PriorityClass` | so ordinary workloads cannot preempt the plugin that unmounts their volumes |
-| `CSIDriver` | `attachRequired: false`, `podInfoOnMount: false` |
+| `CSIDriver` | `attachRequired: false`, `podInfoOnMount: false`, `seLinuxMount: false` (stated, not left to the default) |
 | RBAC | one ServiceAccount per role; the node's has no permissions |
 | `StorageClass` (per class) | what pods request |
 | `VolumeSnapshotClass`, `VolumeReplicationClass` | only when enabled |

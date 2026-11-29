@@ -1115,6 +1115,15 @@ spec:
 
   fsGroupPolicy: None
 
+  # Stated rather than left to the API server's default (also false), so the
+  # chart, not a Kubernetes default, decides it. true would let the kubelet mount
+  # each volume with the pod's SELinux context (-o context=...) instead of
+  # relabelling files; a volume mounted that way carries one context, so two pods
+  # with different contexts could not share it, and an NFS volume here is shared
+  # (ReadWriteMany) by design. Mutable on a live object (checked on Kubernetes
+  # 1.35.9), so an upgrade applies it in place.
+  seLinuxMount: false
+
   volumeLifecycleModes:
     # Persistent only. Ephemeral inline volumes would need the node service to
     # provision, which is exactly the split this driver maintains: node pods

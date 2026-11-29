@@ -1,4 +1,8 @@
-{{- if and .Values.metrics.enabled .Values.metrics.dashboard.enabled }}
+{{- /* metrics.dashboard is missing on `helm upgrade --reuse-values` from a chart
+     older than the dashboard (0.1.0): Helm then keeps the old chart's defaults,
+     so read it through a default and treat a missing block as disabled. */}}
+{{- $dashboard := .Values.metrics.dashboard | default dict }}
+{{- if and .Values.metrics.enabled $dashboard.enabled }}
 # The Grafana dashboard, for an importer that discovers ConfigMaps by label:
 # the Grafana sidecar of kube-prometheus-stack (grafana_dashboard: "1", the
 # default) or the OpenShift console (namespace openshift-config-managed,
@@ -9,13 +13,13 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ include "qumulo-csi-driver.fullname" . }}-dashboard
-  namespace: {{ .Values.metrics.dashboard.namespace | default .Release.Namespace }}
+  namespace: {{ $dashboard.namespace | default .Release.Namespace }}
   labels:
     {{- include "qumulo-csi-driver.labels" . | nindent 4 }}
-    {{- with .Values.metrics.dashboard.labels }}
+    {{- with $dashboard.labels }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
-  {{- with .Values.metrics.dashboard.annotations }}
+  {{- with $dashboard.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}
