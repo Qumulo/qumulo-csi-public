@@ -10,6 +10,8 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [Unreleased]
 
+## [0.1.3] - unreleased
+
 ### Added
 
 - The release workflow scans both driver images before it publishes anything
@@ -266,7 +268,8 @@ No release tags exist in either repository yet, so the compare links below
 resolve only once v0.1.0 and v0.1.1 are tagged.
 -->
 
-[Unreleased]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.0
