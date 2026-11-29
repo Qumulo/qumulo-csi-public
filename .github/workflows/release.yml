@@ -9,8 +9,8 @@
 # A tag that does not name the VERSION file is refused, so a release is always
 # identified by its version and nothing else.
 #
-# Every step is a Makefile target, as in ci.yml: `make release` builds both
-# images for every platform, checks the manifest lists, pushes the chart only
+# Every step is a Makefile target, as in ci.yml: the release target builds
+# both images for every platform, checks the manifest lists, pushes the chart only
 # once both images exist, and runs the published images with the args the
 # chart passes them (test/release/check-published-images.sh).
 #
@@ -140,6 +140,87 @@ jobs:
             echo "  free     oci://${{ steps.rel.outputs.chart }} ${VERSION}"
           fi
           test "$taken" -eq 0 || { echo "${VERSION} is already published; released tags are never moved. Bump VERSION." >&2; exit 1; }
+
+      # CI-01 (CSI-CMP-13): nothing is published until a CVE scan of these exact
+      # images passes. The release target builds and publishes in one step -- a
+      # multi-arch manifest list can only be produced by pushing -- so the gate
+      # cannot sit between its build and its push. Instead both images are built
+      # here first, single-arch and local, from this same commit and the same
+      # pinned bases, and scanned. A fixable HIGH or CRITICAL fails the job
+      # before anything reaches the registry.
+      #
+      # Single-arch is deliberate and is what ci.yml's image-scan does too: the
+      # package set Trivy reports comes from the UBI base and the RPMs installed
+      # on top of it, which are the same for both platforms, and the Go binary
+      # is static with no package metadata to scan. The cost is one extra local
+      # build; the alternative is publishing first and scanning afterwards,
+      # which is the hole CI-01 is about.
+      - name: Build the images for scanning
+        env:
+          RH_ORG_ID: ${{ secrets.RH_ORG_ID }}
+          RH_ACTIVATION_KEY: ${{ secrets.RH_ACTIVATION_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "${RH_ORG_ID:-}" && test -n "${RH_ACTIVATION_KEY:-}" || {
+            echo "RH_ORG_ID / RH_ACTIVATION_KEY are not set: the node image cannot be built," >&2
+            echo "so it cannot be scanned, so this release cannot be gated. Refusing." >&2
+            exit 1
+          }
+          make docker-build REGISTRY="$REGISTRY"
+
+      - name: Trivy -- controller (all severities, report only)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ steps.rel.outputs.controller }}:${{ steps.rel.outputs.version }}
+          format: table
+          output: trivy-controller.txt
+          exit-code: '0'
+      - name: Trivy -- controller (fixable HIGH/CRITICAL, gating)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ steps.rel.outputs.controller }}:${{ steps.rel.outputs.version }}
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          output: trivy-controller-high.txt
+          exit-code: '1'
+      - name: Trivy -- node (all severities, report only)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ steps.rel.outputs.node }}:${{ steps.rel.outputs.version }}
+          format: table
+          output: trivy-node.txt
+          exit-code: '0'
+      - name: Trivy -- node (fixable HIGH/CRITICAL, gating)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ steps.rel.outputs.node }}:${{ steps.rel.outputs.version }}
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          output: trivy-node-high.txt
+          exit-code: '1'
+      - name: Publish the pre-release scan summary
+        if: always()
+        run: |
+          {
+            echo "### Pre-release image CVE scan (Trivy)"
+            echo
+            echo "A fixable HIGH/CRITICAL finding fails the release before anything is published (CI-01)."
+            echo
+            for pair in "controller:trivy-controller.txt" "controller (fixable HIGH/CRITICAL):trivy-controller-high.txt" \
+                        "node:trivy-node.txt" "node (fixable HIGH/CRITICAL):trivy-node-high.txt"; do
+              name="${pair%%:*}"; file="${pair##*:}"
+              echo "<details><summary>${name}</summary>"
+              echo
+              echo '```'
+              if [ -s "$file" ]; then cat "$file"; else echo "(no findings)"; fi
+              echo '```'
+              echo
+              echo "</details>"
+              echo
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Release
         env:
