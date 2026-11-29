@@ -27,6 +27,16 @@ Each release covers the driver images and the Helm chart together: the chart
   optional override for when an older release genuinely needs covering on the
   schedule -- it is absent by default, and absent means `VERSION` alone.
 
+### Changed
+
+- **The chart's CSIDriver now states `seLinuxMount: false`** instead of leaving
+  it to the API server's default, which is also false, so nothing changes on a
+  cluster. false is the right choice for shared NFS volumes: with true the
+  kubelet mounts a volume with one pod's SELinux context, and pods with
+  different contexts could not share it. The field is mutable, so
+  `helm upgrade` applies it without a reinstall. Asked for by an OpenShift
+  compliance review (an explicit setting rather than a default).
+
 ### Fixed
 
 - `helm upgrade --reuse-values` from a 0.1.0 release no longer fails with
