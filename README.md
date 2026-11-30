@@ -37,9 +37,8 @@ a subdirectory beneath it, or as its own NFS export.
 | `ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller` | `0.1.3` | `linux/amd64`, `linux/arm64` |
 | `ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node` | `0.1.3` | `linux/amd64`, `linux/arm64` |
 
-The images are visible to members of the Qumulo GitHub organization only;
-pulling them needs a pull secret, set up in
-[step 2 of the installation guide](docs/get-started/install.md#2-get-access-to-the-images).
+The images and the chart are public: no registry login, no pull secret. See
+[step 2 of the installation guide](docs/get-started/install.md#2-the-published-chart-and-images).
 
 ## Driver Parameters
 

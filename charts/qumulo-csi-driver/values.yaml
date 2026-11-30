@@ -89,10 +89,10 @@ image:
   # the controller stays on a minimal UBI micro base that cannot mount at all.
   #
   # Released images are published to the GitHub Container Registry, for
-  # linux/amd64 and linux/arm64. The packages are visible to members of the
-  # Qumulo GitHub organization only, so a pull needs credentials: see
-  # pullSecrets below. A locally built image (`make docker-build`) is named
-  # without a registry; set repository to that bare name to run it.
+  # linux/amd64 and linux/arm64. The packages are public: a pull needs no
+  # credentials, and pullSecrets below is only for a private mirror. A locally
+  # built image (`make docker-build`) is named without a registry; set
+  # repository to that bare name to run it.
   controller:
     repository: ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller
     # Defaults to the chart's appVersion, which is the release version and the
@@ -116,10 +116,10 @@ image:
     repository: ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node
     tag: ""
     pullPolicy: ""
-  # Required for ghcr.io while the packages are not public: a
-  # kubernetes.io/dockerconfigjson Secret in the release namespace, made from
-  # a GitHub token with the read:packages scope. See
-  # docs/get-started/install.md, step 2.
+  # Not needed for the published images, which are public. Set this only when
+  # pulling from a private mirror: a kubernetes.io/dockerconfigjson Secret in
+  # the release namespace. See docs/get-started/install.md, step 2, and
+  # docs/get-started/air-gapped.md.
   pullSecrets: []
   #   - name: ghcr-pull
 
