@@ -10,7 +10,42 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [Unreleased]
 
-Nothing yet.
+## [0.1.3] - unreleased
+
+### Added
+
+- The release workflow scans both driver images before it publishes anything
+  (CI-01). Both are built from the release commit and scanned with Trivy; a
+  fixable HIGH or CRITICAL fails the release before anything reaches the
+  registry, so a known vulnerability can no longer be published. Previously
+  the only gating scan ran on pull requests and the release path had none.
+- `image-rescan.yml` rescans the latest released images every Monday and on
+  demand (CI-02). It pulls each image by tag rather than rebuilding, so it
+  reports what a customer who pulled that tag actually has. A fixable HIGH or
+  CRITICAL fails the run; the remedy is a new VERSION, because released tags
+  are never moved. The scheduled scan covers `VERSION`: the latest release is
+  the supported one. An older tag can be scanned on demand by running the
+  workflow with that version, and `test/release/supported-versions.txt` is an
+  optional override for when an older release genuinely needs covering on the
+  schedule -- it is absent by default, and absent means `VERSION` alone.
+
+### Changed
+
+- **The chart's CSIDriver now states `seLinuxMount: false`** instead of leaving
+  it to the API server's default, which is also false, so nothing changes on a
+  cluster. false is the right choice for shared NFS volumes: with true the
+  kubelet mounts a volume with one pod's SELinux context, and pods with
+  different contexts could not share it. The field is mutable, so
+  `helm upgrade` applies it without a reinstall. Asked for by an OpenShift
+  compliance review (an explicit setting rather than a default).
+
+### Fixed
+
+- `helm upgrade --reuse-values` from a 0.1.0 release no longer fails with
+  `nil pointer evaluating interface {}.enabled` in `templates/dashboard.yaml`.
+  With `--reuse-values` Helm keeps the old chart's defaults, which have no
+  `metrics.dashboard` block; the template now treats a missing block as
+  "dashboard off". Renders with the current defaults are unchanged.
 
 ## [0.1.2] - unreleased
 
@@ -233,7 +268,8 @@ No release tags exist in either repository yet, so the compare links below
 resolve only once v0.1.0 and v0.1.1 are tagged.
 -->
 
-[Unreleased]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.0
