@@ -1,22 +1,19 @@
 # Replicate to a DR array
 
-!!! note "What has been validated"
-    Replication is exercised against a live Qumulo array pair in both
-    directions, including planned and forced failover, failback and the group
-    form, on a lab EKS cluster with csi-addons v0.15.0.
+!!! note "Supported, opt-in"
+    Replication is supported. It is off until you set
+    `sidecars.csiAddons.enabled`, and it is exercised against a live Qumulo
+    array pair in both directions, including planned and forced failover,
+    failback and the group form.
+
+    Read [its limits](../reference/supported-features.md#5-replication-and-disaster-recovery)
+    before you rely on it.
 
     The delete and expand **guards** for replicated volumes are always active,
     even with replication disabled.
 
 ## Replication and disaster recovery
 
-!!! note "What has been validated"
-    Replication is exercised against a live Qumulo array pair in both
-    directions, including planned and forced failover, failback and the group
-    form, on a lab EKS cluster with csi-addons v0.15.0.
-
-    The delete and expand **guards** for replicated volumes are always active,
-    even with replication disabled.
 
 ### Setup
 
@@ -72,10 +69,6 @@ stateDiagram-v2
   Protected --> Unprotected: Disable
 ```
 
-!!! warning "Quiesce workloads before a planned promote"
-    A frozen source refuses new files but **silently drops appends to existing
-    ones**.
-
 ### Snapshots the array keeps of each revert
 
 A failover (make-writable) and a resync or failback (reconnect) both make the
@@ -104,9 +97,28 @@ curl -sk -X PATCH -H "Authorization: Bearer $TOKEN" -H "Content-Type: applicatio
 
 ### Planned versus forced failover
 
+!!! danger "Stop writers before a planned promote. This step is required."
+    Freezing the source stops **new files** being created. It does **not**
+    stop appends to files that already exist, and those appends are not
+    replicated and are not reported — the promote succeeds, and the data
+    written after the freeze is simply absent from the promoted copy.
+
+    Nothing in Kubernetes, the driver or the array will warn you. A promote
+    that reports success can still have lost the last writes.
+
+    So before promoting, scale the writers to zero and confirm no pod still
+    holds the claim:
+
+    ```bash
+    kubectl -n apps scale deploy/app --replicas=0
+    kubectl -n apps get pod -o wide        # none left holding the claim
+    ```
+
+    Only then promote. Readers are safe; it is writers that must stop.
+
 A planned promote freezes the source and drains on **data** — a marker
 snapshot compared against the last replicated snapshot, not a timer — and
-promotes only once the target holds everything.
+promotes only once the target holds everything **that the freeze captured**.
 
 A forced promote always consults the peer first, with bounded retries, so a
 transport blip cannot silently turn a planned failover into a forced one.
@@ -192,9 +204,10 @@ promoted, are refused whatever the policy says.
 
 ### After a failover: repointing claims
 
-`qumulo-csi-repoint` (**Preview**) is a separate tool, run from a source
-checkout rather than shipped in a release image, that repoints DNS-named
-claims and restarts pods after a failover. It plans from the live cluster by
+`qumulo-csi-repoint` repoints DNS-named claims and restarts pods after a
+failover. It is a separate tool: its source is in this repository, under
+`cmd/qumulo-csi-repoint`, and no release publishes it as a binary or an
+image, so you build or run it from a checkout. It plans from the live cluster by
 default, or from saved objects with `-f` (repeatable; `-` is stdin) — useful
 for a review copy, or to plan where the cluster is unreachable:
 

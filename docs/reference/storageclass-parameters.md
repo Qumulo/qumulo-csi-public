@@ -91,7 +91,7 @@ final (`InvalidArgument`).
 
 !!! warning "The two models want opposite things under NFSv4"
     They cannot both serve one `basePath`. Give each its own subtree. See
-    [KI-1](../provision/troubleshoot.md#dedicated-export-refused-under-nfsv4).
+    [Known issues](known-issues.md#dedicated-exports-are-refused-under-nfsv4-beneath-another-export).
 
 ### `protocol`
 
@@ -104,6 +104,16 @@ but the setting cannot be read, the volume is allowed rather than blocked.
 !!! warning "Set `protocol` **or** an `nfsvers=` mount option, never both"
     The chart refuses the combination at install; otherwise the driver refuses
     it at mount time, by which point a pod is stuck.
+
+!!! warning "`nfs3` classes mount with `nolock`: locks hold only within a node"
+    The node image runs no `rpc.statd`, so an NFSv3 mount that asked to lock
+    would fail. The driver adds `nolock` instead, and refuses an explicit
+    `lock`. Two pods on different nodes can then hold what each believes is
+    the same exclusive lock, which can corrupt a file.
+
+    Choose `nfs4.1` for any class whose volumes are locked — databases,
+    SQLite, `flock` or `fcntl` between pods. NFSv4.1 locks in-protocol and
+    holds across nodes. See [Access and locking](../features/access.md).
 
 ## Permissions and layout
 
@@ -149,9 +159,15 @@ ACL is whatever the mode implies — `0777` yields an Everyone-full-control ACE.
 Nests this class's volumes under a directory named for an AD domain.
 
 !!! warning "Layout only — it grants and restricts nothing"
-    An NFS export maps identities by SID, so a domain name names no principal,
-    and Qumulo ignores export user mapping under Kerberos. This parameter
-    cannot become a permission.
+    NFS decides access by the uid and gid the client sends, or, with a
+    Kerberos `securityFlavor`, by the Kerberos principal. A domain name is
+    neither, so this parameter names no identity the export can act on, and
+    Qumulo ignores export user mapping under Kerberos in any case. It cannot
+    become a permission.
+
+    For access control, use [`allowedClients`](#allowedclients) to limit which
+    clients may mount, or [`securityFlavor`](#securityflavor) for Kerberos.
+    Both need a `dedicated-export` class.
 
 **Behaviour.** The domain folds into the real path, the export path, restore
 staging and the inventory walk alike, so a class's volumes stay listable and
@@ -283,7 +299,7 @@ Set through the chart, not as `parameters`:
 | Chart key | Default | Note |
 |---|---|---|
 | `reclaimPolicy` | `Delete` | `Retain` for data you cannot re-create |
-| `allowVolumeExpansion` | — | set it from the start; it cannot be added later |
+| `allowVolumeExpansion` | — | can be turned on later: it is one of the few StorageClass fields that is not immutable |
 | `mountOptions` | `[hard, timeo=600]` (plus `nolock` on `nfs3`) | rendered **verbatim**; an explicit list replaces the default |
 | `isDefault` | `false` | makes it the cluster's default class |
 | `volumeBindingMode` | `Immediate` | set by the chart; there is no topology to resolve |

@@ -106,7 +106,7 @@ See [Install on OpenShift](../get-started/openshift.md).
 | Pre-stage | Enable pre-stages the replica's export read-only and its quota while the target is still read-only, so a replica is never reachable read-write before a promote. **Re-enabling after a plain Disable is refused, not working:** a Disable leaves the DR covering export read-write, and the next Enable finds a read-write export it did not make and refuses rather than re-protecting over it, so the volume stays unprotected until the export is set read-only by hand. Only an Enable that re-protects a copy unchanged since the Disable that marked it unpromoted is allowed through. |
 | Group replication (`replicationScope: group`) | One relationship covering a class's `basePath`, with a quota per member volume and one promote for the group. A group root of `/` is refused in every form. |
 | Health and RPO reporting (`Info`) | Grades relationship state, job error, queued snapshots, split brain and peer reachability, and reports replication lag. Two writable copies is reported as an error. |
-| `qumulo-csi-repoint` (**Preview**) | A separate tool that repoints DNS-named claims and restarts pods after a failover. It is not shipped in a release image: run it from a source checkout (`go run ./cmd/qumulo-csi-repoint`). |
+| `qumulo-csi-repoint` | A separate tool that repoints DNS-named claims and restarts pods after a failover. No release publishes it as a binary or an image: run it from a checkout of this repository (`go run ./cmd/qumulo-csi-repoint`). |
 | After a failover, the old PV | A PV's handle records the array that created it, so after a failover its expand, snapshot and delete still go to the old source, even when `server` is a name that moved. They are **refused** (`FailedPrecondition`, nothing changed), with a message naming the way out: demote the old side, or re-point the claim to the DR array with `qumulo-csi-repoint`. Verified live. |
 
 **Known limits.** Each is deliberate or a limit of the platform, and each has a
@@ -124,6 +124,10 @@ way round it:
 - **A misspelled replication key in the Secret is ignored**, falling back to
   the safe default (`refuse`), because a Secret also holds keys the driver
   does not know.
+
+
+Defects, as opposed to deliberate limits, are listed in
+[Known issues in 0.1.x](known-issues.md).
 
 ## 6. Security
 

@@ -66,9 +66,14 @@ storageClasses:
 ```
 
 !!! warning "This is layout only"
-    It grants nothing and restricts nothing. An NFS share maps identities by
-    SID, so a domain name here names no one. Use `allowedClients` or Kerberos
-    for actual access control.
+    It grants nothing and restricts nothing. NFS decides access by the uid and
+    gid the client sends, or by the Kerberos principal where Kerberos is in
+    use — a domain name is neither, so this names no one the export can act
+    on. Use `allowedClients` or Kerberos for actual access control.
+
+    What it does buy is separation: one class per domain, each writing into
+    its own tree, so a listing on the array shows which domain a volume
+    belongs to and cluster-side policy can be applied per domain directory.
 
 ## Which should I use?
 

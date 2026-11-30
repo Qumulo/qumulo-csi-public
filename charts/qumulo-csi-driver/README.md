@@ -38,24 +38,18 @@ Install the chart published with each release,
 `oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver` at version `0.1.3`;
 it pulls the images of its own build. The images are pulled from the GitHub Container Registry,
 `ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller` and `-node`, for `linux/amd64`
-and `linux/arm64`. They are visible to members of the Qumulo GitHub
-organization only, so create a pull secret first, from a classic token with
-the `read:packages` scope that is SSO-authorized for the organization
-([install guide, step 2](../../docs/get-started/install.md#2-get-access-to-the-images)):
+and `linux/arm64`. The chart and both images are public: no registry login
+and no pull secret
+([install guide, step 2](../../docs/get-started/install.md#2-the-published-chart-and-images)).
 
 ```sh
 kubectl create namespace qumulo-csi
-kubectl -n qumulo-csi create secret docker-registry ghcr-pull \
-  --docker-server=ghcr.io --docker-username=<github-user> \
-  --docker-password="$(cat ~/.ghcr-pat)"
 ```
 
 ```sh
-cat ~/.ghcr-pat | helm registry login ghcr.io -u <github-user> --password-stdin
 helm install qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
   --version 0.1.3 \
   --namespace qumulo-csi \
-  --set 'image.pullSecrets[0].name=ghcr-pull' \
   --set storageClasses[0].name=qumulo-nfs \
   --set storageClasses[0].server=qumulo.example.com \
   --set storageClasses[0].secretName=qumulo-api-token \

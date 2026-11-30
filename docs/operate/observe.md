@@ -26,7 +26,7 @@ flowchart TB
 
 | Question | Look at |
 |---|---|
-| Is a volume filling up? | `kubelet_volume_stats_available_bytes` (GA), or `csi_qumulo_volume_used_bytes` |
+| Is a volume filling up? | `kubelet_volume_stats_available_bytes`, or `csi_qumulo_volume_used_bytes` |
 | Is the array reachable? | `csi_qumulo_api_reachable` — **not** `/healthz` |
 | Is the token valid and privileged? | `csi_qumulo_api_requests_total{status="401"}` and `{status="403"}` |
 | Are provisions failing, and why? | `csi_qumulo_rpc_total{method=".../CreateVolume",code!="OK"}`, then the controller log |
@@ -43,7 +43,9 @@ The objects worth watching, independent of any metrics stack:
 
 ```bash
 # claims that are not Bound
-kubectl get pvc -A --field-selector status.phase!=Bound
+# (PVCs accept only metadata.name and metadata.namespace as field selectors,
+#  so filter on the output rather than asking the API server)
+kubectl get pvc -A --no-headers | awk '$3 != "Bound"'
 
 # PVs stuck releasing or terminating
 kubectl get pv | grep -vE 'Bound|Available'
@@ -89,8 +91,11 @@ Gives one object per StorageClass, so per-class free space is visible with
 `kubectl`:
 
 ```bash
-kubectl get csistoragecapacity
+kubectl -n qumulo-csi get csistoragecapacity
 ```
+
+The objects are created in the namespace the controller runs in, so an
+un-namespaced `kubectl get` returns nothing from the default namespace.
 
 !!! note "Informational, not a scheduling input"
     Every class uses `volumeBindingMode: Immediate`, and Kubernetes consults
@@ -129,6 +134,14 @@ and the chart refuses one setting without the other.
     the claim. Leave `sidecars.healthMonitor.enabled` at `false` unless you are
     testing against Kubernetes 1.37. `NodeGetVolumeHealth` is implemented too,
     but no 1.35 or 1.36 kubelet calls it.
+
+    **There is no older mechanism to fall back on.** Earlier CSI versions
+    reported health as a `volume_condition` field on `NodeGetVolumeStats`,
+    under a capability called `VOLUME_CONDITION`, and a node-side
+    `external-health-monitor-agent` turned that into Events on the affected
+    pod. CSI v1.13, which this driver builds against, removed the field and
+    made health a dedicated RPC; the chart ships only the controller side of
+    the monitor and no agent. No Events are raised on any version.
 
 !!! note "Inventory is not a complete picture"
     A DR copy's PV is not listed by the walk, a directory with no quota is

@@ -43,7 +43,7 @@ scale.
     `shared-subdirectory` needs `basePath` covered by an export.
     `dedicated-export` needs no ancestor of it exported, because NFSv4 refuses
     nested exports. They cannot both serve one `basePath` — give each model its
-    own subtree. See [KI-1](../provision/troubleshoot.md#dedicated-export-refused-under-nfsv4).
+    own subtree. See [Known issues](known-issues.md#dedicated-exports-are-refused-under-nfsv4-beneath-another-export).
 
 ## Components
 
@@ -100,7 +100,9 @@ Runs as a Deployment, two replicas by default with leader election, soft
 anti-affinity and a PodDisruptionBudget. It implements `CreateVolume`,
 `DeleteVolume`, `ControllerExpandVolume`, the snapshot RPCs, `GetCapacity`,
 `ListVolumes`/`ControllerGetVolume` (opt-in) and
-`ControllerGetVolumeHealth`.
+`ControllerGetVolumeHealth`. The health RPCs are implemented, but their result
+reaches a claim only on Kubernetes 1.37, where the field is alpha — see
+[Optional: inventory and health](../operate/observe.md#optional-inventory-and-health).
 
 It speaks only HTTPS to the Qumulo REST API and touches no filesystem, so it
 runs a minimal UBI micro image as `USER 65532:65532`.
@@ -110,7 +112,8 @@ runs a minimal UBI micro image as `USER 65532:65532`.
 Runs as a DaemonSet on every node, as root and privileged, because mounting in
 the host namespace requires it. It implements `NodeStageVolume`-less
 publishing (`NodePublishVolume` / `NodeUnpublishVolume`),
-`NodeGetVolumeStats` and `NodeGetVolumeHealth`.
+`NodeGetVolumeStats` and `NodeGetVolumeHealth`. No 1.35 or 1.36 kubelet calls
+`NodeGetVolumeHealth`.
 
 Mounting is performed by `k8s.io/mount-utils`, which execs `mount(8)` — so the
 node image (Red Hat UBI 9 micro) carries `nfs-utils` and `util-linux`, installed
@@ -132,7 +135,7 @@ killed forced unmount is reaped.
 | `livenessprobe` | always | both pods |
 | `csi-snapshotter` | off | snapshots; needs the cluster-wide snapshot CRDs |
 | external-provisioner capacity mode | off | `CSIStorageCapacity` per StorageClass |
-| `external-health-monitor` | off | polls `ControllerGetVolumeHealth`; needs inventory. The result reaches the claim only on Kubernetes 1.37, where the field is alpha — see [Optional: inventory and health](../operate/observe.md#optional-inventory-and-health) |
+| `external-health-monitor` | off | polls `ControllerGetVolumeHealth`; needs inventory. The result reaches the claim only on Kubernetes 1.37, where the field is alpha, so it reaches nothing on 1.35 or 1.36 — OpenShift 4.22 included, which is Kubernetes 1.35. See [Optional: inventory and health](../operate/observe.md#optional-inventory-and-health) |
 | csi-addons | off | `VolumeReplication` |
 
 !!! warning "`csi-snapshotter` is off by default on purpose"

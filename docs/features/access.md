@@ -14,11 +14,20 @@ storageClasses:
 ```
 
 !!! warning "Use NFSv4.1 if anything depends on file locking"
-    On NFSv3 locks never leave the machine, so two pods on different machines
-    can both believe they hold the same lock. Measured on a shared volume:
-    a second machine's `flock` succeeded while the first still held it, and
-    SQLite failed with a disk I/O error. On NFSv4.1 the same test behaved
-    correctly.
+    **This driver mounts NFSv3 with `nolock`, so locks hold only within one
+    node.** Two pods on different nodes can both believe they hold the same
+    lock: a second node's `flock` succeeds while the first still holds it, and
+    a SQLite database fails with a disk I/O error. Data can be corrupted.
+
+    NFSv3 itself does lock across clients, through the separate NLM protocol.
+    The node image runs no `rpc.statd`, which that protocol needs, so an
+    NFSv3 mount that asked to lock would fail outright. The driver adds
+    `nolock` rather than leave the mount broken, and refuses an explicit
+    `lock` option.
+
+    **NFSv4.1 locks in the protocol itself and needs no helper, so its locks
+    hold across nodes.** Use it for anything that locks — databases, anything
+    built on SQLite, any `flock` or `fcntl` coordination between pods.
 
 If you ask for a version your Qumulo cluster has turned off, the claim fails
 with the reason, instead of leaving a pod hanging at mount.

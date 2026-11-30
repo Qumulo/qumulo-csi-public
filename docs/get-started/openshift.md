@@ -62,8 +62,10 @@ pull secret and no mirroring step. What the cluster needs:
   that is separate from the controller's own proxy settings, below.
 - The machine running `helm` can reach the same registry. Helm pulls the
   chart itself; the kubelet pulls the images.
-- A project to install into, and a `values.yaml` with your Qumulo cluster
-  and StorageClass settings, from [Install the driver](install.md).
+- A project to install into, and the `values.yaml` from
+  [Install the driver](install.md), step 3. It holds driver settings only —
+  the Qumulo cluster address, the API token and the StorageClass come later,
+  when you [create your first volume](first-volume.md).
 
 ## Install
 

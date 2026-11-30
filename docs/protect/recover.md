@@ -4,8 +4,8 @@ Three layers, which solve different problems. Use more than one.
 
 | Layer | Protects against | Restored by | Maturity |
 |---|---|---|---|
-| Kubernetes snapshots (`VolumeSnapshot`) | accidental deletion, a bad application release | a PVC with a `dataSource` | GA |
-| Scheduled snapshots (`snapshotSchedule`) | the same, and a `VolumeSnapshot` deleted by mistake | copying from `.snapshot`; by the storage administrator once the volume is deleted | GA |
+| Kubernetes snapshots (`VolumeSnapshot`) | accidental deletion, a bad application release | a PVC with a `dataSource` | Supported |
+| Scheduled snapshots (`snapshotSchedule`) | the same, and a `VolumeSnapshot` deleted by mistake | copying from `.snapshot`; by the storage administrator once the volume is deleted | Supported |
 | Qumulo replication to a peer array | loss of a site or an array | promoting the DR copy | Supported, opt-in |
 
 The [four kinds of snapshot](snapshot.md) and how to tell them apart.

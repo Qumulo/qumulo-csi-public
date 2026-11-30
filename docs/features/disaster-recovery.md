@@ -55,18 +55,28 @@ One relationship, one failover, every volume in the class.
 
 ## Fail over
 
-Set the DR side to `primary`. A **planned** failover loses nothing: the source
-is frozen and fully drained — compared on data, not on a timer — and the copy
-is promoted only once it holds everything.
+Set the DR side to `primary`. A **planned** failover drains fully: the source
+is frozen and compared on data, not on a timer, and the copy is promoted only
+once it holds everything the freeze captured.
+
+!!! danger "Stop writers first. This step is required, not a precaution."
+    The freeze stops new files from being created. It does **not** stop
+    appends to files that already exist, and those appends are not replicated
+    and not reported. The promote succeeds and the data written after the
+    freeze is missing from the promoted copy, with no error anywhere.
+
+    Scale the writing workloads to zero and confirm no pod still holds the
+    claim before you promote. See
+    [Planned versus forced failover](../protect/replicate.md#planned-versus-forced-failover).
 
 If the source cannot be reached, the driver asks it twice more with a short
 backoff before accepting that it is gone, so a network blip cannot quietly
 turn a planned failover into a forced one. Forced, it promotes at the last
 retained recovery point.
 
-Then repoint the claims and restart the pods with `qumulo-csi-repoint`
-(**Preview**: not shipped in a release image, so it runs from a source
-checkout):
+Then repoint the claims and restart the pods with `qumulo-csi-repoint`. No
+release publishes it as a binary or an image, so run it from a checkout of
+this repository:
 
 ```bash
 go run ./cmd/qumulo-csi-repoint failover -namespace apps          # plans only
@@ -113,8 +123,9 @@ go run ./cmd/qumulo-csi-repoint failback -namespace apps \
 ```
 
 **3. Promote the original side** by setting it back to `primary`, which runs
-the same frozen, fully drained failover as before — so, like any planned
-failover, it loses nothing.
+the same frozen, fully drained promote as before — **including the same
+requirement to stop writers first.** A failback is a planned promote, so
+appends made after the freeze are lost the same way.
 
 !!! warning "`-dns-target` is required on a failback"
     On a failover the tool works out the new address from the promoted side.

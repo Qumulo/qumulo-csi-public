@@ -218,8 +218,9 @@
     failback. Read its limits in
     [Supported features](supported-features.md#5-replication-and-disaster-recovery)
     first. The delete and expand *guards* for replicated volumes are always
-    active, even with replication disabled. `qumulo-csi-repoint` is a
-    Preview tool, run from source.
+    active, even with replication disabled. `qumulo-csi-repoint`, which
+    repoints claims after a failover, is not published as a binary or an
+    image: run it from a checkout of this repository.
 
 ## Operations
 

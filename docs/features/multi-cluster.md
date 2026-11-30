@@ -77,7 +77,7 @@ sidecars:
 ```
 
 ```console
-$ kubectl get csistoragecapacity
+$ kubectl -n qumulo-csi get csistoragecapacity
 NAME          STORAGECLASS   CAPACITY
 csisc-4k2xp   qumulo-a       80Ti
 csisc-9m7rd   qumulo-b       4Ti
