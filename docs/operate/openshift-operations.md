@@ -66,12 +66,29 @@ more:
 | `allowHostDirVolumePlugin` | `true` | the kubelet plugin directory and `/var/lib/kubelet` |
 | `volumes` | `hostPath`, `emptyDir` only | no `secret`, no `projected`, no `configMap` beyond what the pod needs |
 | `runAsUser` | `RunAsAny` | the mount helper runs as root |
-| `seccompProfiles` | `runtime/default` | not `unconfined` |
+| `seccompProfiles` | `runtime/default` | the SCC permits no `unconfined` request. It constrains the two unprivileged sidecars; see the note below for the driver container |
 | `allowHostPID`, `allowHostIPC` | `false` | never needed |
 | `allowedCapabilities` | not widened | privileged already covers the mount |
 
 It is granted through RBAC to the node service account alone, not to the
 namespace and not to `system:authenticated`.
+
+!!! note "Seccomp does not constrain the driver container, and cannot"
+    The node pod sets `seccompProfile: RuntimeDefault`, and the SCC permits
+    nothing weaker. That applies to `node-driver-registrar` and
+    `liveness-probe`, which are unprivileged, drop every capability and run
+    with a read-only root filesystem.
+
+    It does **not** apply to the `qumulo-csi-driver` container. A container
+    with `privileged: true` always runs seccomp-unconfined: the container
+    runtime replaces any profile in the manifest. Privileged mode sets aside
+    AppArmor and SELinux confinement in the same way.
+
+    So read the `runtime/default` row as "nothing in this pod may ask to be
+    unconfined", not as a syscall filter on the privileged container. The
+    limits that do apply to it are the ones above — no host PID, no host IPC,
+    two volume types, no widened capabilities — and the fact that it holds no
+    API credential.
 
 !!! note "Why not the built-in `privileged` SCC"
     It would work, and it grants far more than the node plugin uses — host PID,

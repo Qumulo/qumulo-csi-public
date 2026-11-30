@@ -81,8 +81,13 @@ kubectl exec $B -- cat /usr/share/nginx/html/test      # prints: hello
 
 !!! warning "The driver does not lock files for you"
     Every pod can write at any time. On NFSv4.1 file locks work between
-    nodes, but your application has to ask for them. On NFSv3 locks work only
-    within one node.
+    nodes, but your application has to ask for them.
+
+    On NFSv3 they work only **within one node**, because this driver mounts
+    NFSv3 with `nolock` — so two pods on different nodes can hold what each
+    thinks is the same exclusive lock, and corrupt the file. Use NFSv4.1 for
+    anything that locks. See
+    [Access and locking](../features/access.md).
 
 !!! note "`ReadWriteOnce` is a plan, not a rule"
     It will not stop a second pod, on a second node, from mounting **and

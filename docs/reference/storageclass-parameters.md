@@ -105,6 +105,16 @@ but the setting cannot be read, the volume is allowed rather than blocked.
     The chart refuses the combination at install; otherwise the driver refuses
     it at mount time, by which point a pod is stuck.
 
+!!! warning "`nfs3` classes mount with `nolock`: locks hold only within a node"
+    The node image runs no `rpc.statd`, so an NFSv3 mount that asked to lock
+    would fail. The driver adds `nolock` instead, and refuses an explicit
+    `lock`. Two pods on different nodes can then hold what each believes is
+    the same exclusive lock, which can corrupt a file.
+
+    Choose `nfs4.1` for any class whose volumes are locked — databases,
+    SQLite, `flock` or `fcntl` between pods. NFSv4.1 locks in-protocol and
+    holds across nodes. See [Access and locking](../features/access.md).
+
 ## Permissions and layout
 
 | Parameter | Chart key | Type | Default | Allowed values |

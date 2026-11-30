@@ -79,7 +79,7 @@ needs — which is not the same amount.
 | | SCC | What it is allowed |
 |---|---|---|
 | Controller | `restricted-v2`, OpenShift's own default | Nothing extra. It speaks HTTPS to the Qumulo REST API and touches no filesystem, so it needs no privilege, no host access and no fixed identity. The chart drops its fixed uid 65532 so OpenShift assigns one from the project's range; `runAsNonRoot` stays. |
-| Node plugin | its own SCC, created by the chart | Privileged, host network, host ports, `hostPath` and `emptyDir`, any uid, `runtime/default` seccomp. Nothing else — not host PID, not host IPC, not extra capabilities, not other volume types. |
+| Node plugin | its own SCC, created by the chart | Privileged, host network, host ports, `hostPath` and `emptyDir`, any uid. Nothing else — not host PID, not host IPC, not extra capabilities, not other volume types. The pod requests `RuntimeDefault` seccomp, which holds for its two unprivileged sidecars; the privileged driver container runs unconfined whatever is requested. |
 
 The node plugin needs that set because it runs `mount(8)` in the host's mount
 namespace. That is a property of mounting NFS, not a choice this driver made,
