@@ -43,7 +43,9 @@ The objects worth watching, independent of any metrics stack:
 
 ```bash
 # claims that are not Bound
-kubectl get pvc -A --field-selector status.phase!=Bound
+# (PVCs accept only metadata.name and metadata.namespace as field selectors,
+#  so filter on the output rather than asking the API server)
+kubectl get pvc -A --no-headers | awk '$3 != "Bound"'
 
 # PVs stuck releasing or terminating
 kubectl get pv | grep -vE 'Bound|Available'
@@ -89,8 +91,11 @@ Gives one object per StorageClass, so per-class free space is visible with
 `kubectl`:
 
 ```bash
-kubectl get csistoragecapacity
+kubectl -n qumulo-csi get csistoragecapacity
 ```
+
+The objects are created in the namespace the controller runs in, so an
+un-namespaced `kubectl get` returns nothing from the default namespace.
 
 !!! note "Informational, not a scheduling input"
     Every class uses `volumeBindingMode: Immediate`, and Kubernetes consults
