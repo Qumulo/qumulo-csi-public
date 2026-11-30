@@ -27,7 +27,7 @@ events. That message is usually the whole diagnosis, including the fix.
 | `managed path "…" does not exist on cluster` | `basePath` does not exist | [basePath missing](#basepath-does-not-exist) |
 | `unknown StorageClass parameter(s)` | a typo in a parameter | [Unknown parameter](#unknown-storageclass-parameter) |
 | `no NFS export on cluster … covers …` | shared class with no covering export | [No covering export](#no-covering-export) |
-| `nfs_export_tree_name_is_prefix_error` | nested export under NFSv4 | [KI-1](#dedicated-export-refused-under-nfsv4) |
+| `nfs_export_tree_name_is_prefix_error` | nested export under NFSv4 | [below](#dedicated-export-refused-under-nfsv4) |
 | `Unavailable: cluster … is unreachable` | the array did not answer | [Array unreachable](#the-array-did-not-answer) |
 | `InvalidArgument: … cannot be reached as configured` | DNS does not resolve, or TLS does not verify | check DNS and the certificate |
 | `already exists` on every retry | an interrupted create | [Stuck at already exists](#a-pvc-stuck-at-already-exists) |
@@ -137,7 +137,7 @@ ancestor) pointing at `basePath`, before the first PVC. Or use
 
 ## `dedicated-export` refused under NFSv4
 
-**Problem.** Known issue **KI-1**. Open, not fixable in the driver.
+**Problem.** A [known issue](../reference/known-issues.md#dedicated-exports-are-refused-under-nfsv4-beneath-another-export). Open, and not fixable in the driver.
 
 **Symptoms.** Every PVC on a `dedicated-export` class stays `Pending`:
 

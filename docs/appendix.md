@@ -41,5 +41,6 @@ supported; the menu above covers the common path, and this page covers the rest.
 
 | Page | What it covers |
 | --- | --- |
+| [Known issues in 0.1.x](reference/known-issues.md) | Defects you can hit in a supported configuration: what happens, who is affected, what to do. |
 | [Architecture](reference/architecture.md) | The Identity, Controller and Node services, the sidecars, and which RPC does what. |
 | [Metrics](reference/metrics.md) | Every `csi_qumulo_*` series, its labels and when it updates. The endpoint is opt-in, via `metrics.enabled`. |

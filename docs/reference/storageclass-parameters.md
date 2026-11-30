@@ -91,7 +91,7 @@ final (`InvalidArgument`).
 
 !!! warning "The two models want opposite things under NFSv4"
     They cannot both serve one `basePath`. Give each its own subtree. See
-    [KI-1](../provision/troubleshoot.md#dedicated-export-refused-under-nfsv4).
+    [Known issues](known-issues.md#dedicated-exports-are-refused-under-nfsv4-beneath-another-export).
 
 ### `protocol`
 

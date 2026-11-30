@@ -43,7 +43,7 @@ scale.
     `shared-subdirectory` needs `basePath` covered by an export.
     `dedicated-export` needs no ancestor of it exported, because NFSv4 refuses
     nested exports. They cannot both serve one `basePath` — give each model its
-    own subtree. See [KI-1](../provision/troubleshoot.md#dedicated-export-refused-under-nfsv4).
+    own subtree. See [Known issues](known-issues.md#dedicated-exports-are-refused-under-nfsv4-beneath-another-export).
 
 ## Components
 

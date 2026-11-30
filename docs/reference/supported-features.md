@@ -125,6 +125,10 @@ way round it:
   the safe default (`refuse`), because a Secret also holds keys the driver
   does not know.
 
+
+Defects, as opposed to deliberate limits, are listed in
+[Known issues in 0.1.x](known-issues.md).
+
 ## 6. Security
 
 | Capability | Detail |
