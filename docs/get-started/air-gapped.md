@@ -99,7 +99,7 @@ so the listing itself needs no network:
 
 ```bash
 helm template qumulo-csi ./qumulo-csi-driver-0.1.3.tgz \
-  --values qumulo-values.yaml \
+  --values values.yaml \
   | grep -E '^\s+image:' | sort -u
 ```
 
@@ -210,7 +210,7 @@ The node plugin never calls the REST API, so it gets no CA mount.
 
 ```bash
 helm install qumulo-csi ./qumulo-csi-driver-0.1.3.tgz \
-  --namespace qumulo-csi --values qumulo-values.yaml
+  --namespace qumulo-csi --values values.yaml
 ```
 
 ## What each component still has to reach
