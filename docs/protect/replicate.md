@@ -1,22 +1,19 @@
 # Replicate to a DR array
 
-!!! note "What has been validated"
-    Replication is exercised against a live Qumulo array pair in both
-    directions, including planned and forced failover, failback and the group
-    form, on a lab EKS cluster with csi-addons v0.15.0.
+!!! note "Supported, opt-in"
+    Replication is supported. It is off until you set
+    `sidecars.csiAddons.enabled`, and it is exercised against a live Qumulo
+    array pair in both directions, including planned and forced failover,
+    failback and the group form.
+
+    Read [its limits](../reference/supported-features.md#5-replication-and-disaster-recovery)
+    before you rely on it.
 
     The delete and expand **guards** for replicated volumes are always active,
     even with replication disabled.
 
 ## Replication and disaster recovery
 
-!!! note "What has been validated"
-    Replication is exercised against a live Qumulo array pair in both
-    directions, including planned and forced failover, failback and the group
-    form, on a lab EKS cluster with csi-addons v0.15.0.
-
-    The delete and expand **guards** for replicated volumes are always active,
-    even with replication disabled.
 
 ### Setup
 
@@ -192,9 +189,10 @@ promoted, are refused whatever the policy says.
 
 ### After a failover: repointing claims
 
-`qumulo-csi-repoint` (**Preview**) is a separate tool, run from a source
-checkout rather than shipped in a release image, that repoints DNS-named
-claims and restarts pods after a failover. It plans from the live cluster by
+`qumulo-csi-repoint` repoints DNS-named claims and restarts pods after a
+failover. It is a separate tool: its source is in this repository, under
+`cmd/qumulo-csi-repoint`, and no release publishes it as a binary or an
+image, so you build or run it from a checkout. It plans from the live cluster by
 default, or from saved objects with `-f` (repeatable; `-` is stdin) — useful
 for a review copy, or to plan where the cluster is unreachable:
 
