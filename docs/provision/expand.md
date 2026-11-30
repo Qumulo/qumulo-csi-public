@@ -11,9 +11,21 @@ storageClasses:
     allowVolumeExpansion: true
 ```
 
-!!! warning "`allowVolumeExpansion` cannot be added to an existing class"
-    StorageClass fields are immutable to the API server. Set it from the
-    start; otherwise create a new class and migrate.
+!!! note "You can turn this on for a class that already exists"
+    Most StorageClass fields are immutable, but `allowVolumeExpansion` is one
+    of the few you can change. There is no need to create a new class or move
+    workloads.
+
+    For a class this chart renders, set it in your values file and run
+    `helm upgrade`. For a class made by hand:
+
+    ```bash
+    kubectl patch storageclass qumulo-nfs \
+      -p '{"allowVolumeExpansion":true}'
+    ```
+
+    It takes effect at once, for volumes that already exist as well as new
+    ones. Nothing restarts and no pod is disturbed.
 
 ## Expand a claim
 
@@ -107,7 +119,7 @@ Then read the quota for that path through the Qumulo API or Web UI.
 | `FailedPrecondition` naming replication privileges | the token lacks `PRIVILEGE_REPLICATION_SOURCE_READ` / `TARGET_READ` | add both — they are required even if you never replicate |
 | `FailedPrecondition` naming a promoted array | this is a stale primary | demote or reprotect the old side first |
 | `Unavailable` | the array or the peer did not answer | the resizer retries; nothing changed |
-| Nothing happens at all | `allowVolumeExpansion` is false on the class | create a new class |
+| The PVC edit is rejected by the API server | `allowVolumeExpansion` is false on the class | patch the class — see [Enable it on the class](#enable-it-on-the-class). The claim can then be expanded |
 | `InvalidArgument` about shrinking | a smaller size was requested | not supported |
 
 More: [Troubleshoot provisioning](troubleshoot.md).

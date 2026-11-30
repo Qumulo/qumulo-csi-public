@@ -26,7 +26,7 @@ flowchart TB
 
 | Question | Look at |
 |---|---|
-| Is a volume filling up? | `kubelet_volume_stats_available_bytes` (GA), or `csi_qumulo_volume_used_bytes` |
+| Is a volume filling up? | `kubelet_volume_stats_available_bytes`, or `csi_qumulo_volume_used_bytes` |
 | Is the array reachable? | `csi_qumulo_api_reachable` — **not** `/healthz` |
 | Is the token valid and privileged? | `csi_qumulo_api_requests_total{status="401"}` and `{status="403"}` |
 | Are provisions failing, and why? | `csi_qumulo_rpc_total{method=".../CreateVolume",code!="OK"}`, then the controller log |

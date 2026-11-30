@@ -283,7 +283,7 @@ Set through the chart, not as `parameters`:
 | Chart key | Default | Note |
 |---|---|---|
 | `reclaimPolicy` | `Delete` | `Retain` for data you cannot re-create |
-| `allowVolumeExpansion` | — | set it from the start; it cannot be added later |
+| `allowVolumeExpansion` | — | can be turned on later: it is one of the few StorageClass fields that is not immutable |
 | `mountOptions` | `[hard, timeo=600]` (plus `nolock` on `nfs3`) | rendered **verbatim**; an explicit list replaces the default |
 | `isDefault` | `false` | makes it the cluster's default class |
 | `volumeBindingMode` | `Immediate` | set by the chart; there is no topology to resolve |
