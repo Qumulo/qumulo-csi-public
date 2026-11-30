@@ -154,19 +154,49 @@ its own Qumulo directory and quota. Two things are this driver's doing:
   without the plugin. If one sticks in `ContainerCreating`, check that its
   node registered the driver — [Verify the installation](../get-started/verify.md#check-every-node-registered-the-driver).
 
-- **Expansion is per claim.** Editing `volumeClaimTemplates` resizes only new
-  replicas; patch each existing PVC, which is an online quota change:
+- **Expansion is per claim.** `volumeClaimTemplates` cannot be edited on a
+  live StatefulSet. The API server refuses any change to it: only `replicas`,
+  `ordinals`, `template`, `updateStrategy`,
+  `persistentVolumeClaimRetentionPolicy` and `minReadySeconds` can be updated.
+
+    Patch each existing PVC instead, which is an online quota change:
 
     ```bash
     kubectl -n my-app patch pvc data-app-0 --type merge \
       -p '{"spec":{"resources":{"requests":{"storage":"50Gi"}}}}'
     ```
 
-!!! note "Scaling down keeps the claims"
-    Kubernetes does not delete `volumeClaimTemplates` claims, so a replica
-    scaled back up re-attaches to its existing data. Delete the PVC yourself
-    after a permanent scale-down; with `reclaimPolicy: Delete` that removes
-    the directory on the array too.
+    To change the size that *future* replicas get, recreate the StatefulSet
+    with its pods and claims left in place, then apply the new template:
+
+    ```bash
+    kubectl -n my-app delete statefulset app --cascade=orphan
+    kubectl -n my-app apply -f statefulset.yaml
+    ```
+
+    The pods keep running and the claims are untouched, so a replica that
+    already exists keeps the size you patched it to.
+
+!!! note "Scaling down keeps the claims, unless you ask otherwise"
+    By default a StatefulSet's `persistentVolumeClaimRetentionPolicy` is
+    `Retain` for both `whenScaled` and `whenDeleted`, so the claims survive
+    and a replica scaled back up re-attaches to its existing data. Delete the
+    PVC yourself after a permanent scale-down; with `reclaimPolicy: Delete`
+    that removes the directory on the array too.
+
+    To have Kubernetes do it instead, set the policy — stable since
+    Kubernetes 1.32, so available on every version this driver supports:
+
+    ```yaml
+    spec:
+      persistentVolumeClaimRetentionPolicy:
+        whenScaled: Delete      # scaling down deletes the surplus claims
+        whenDeleted: Delete     # deleting the StatefulSet deletes them all
+    ```
+
+    With `reclaimPolicy: Delete` on the class, that deletes the Qumulo
+    directory as well. The policy acts only when pods are removed by a
+    scale-down or by deleting the StatefulSet.
 
 ## Volume naming and validation
 
