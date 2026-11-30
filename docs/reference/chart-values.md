@@ -113,7 +113,7 @@ Release-wide settings, set as Helm values. Per-volume settings are
 | `sidecars.snapshotter.snapshotNamePrefix` | `snapshot` | passed to **both** the sidecar and the driver |
 | `sidecars.capacity.enabled` | `false` | `CSIStorageCapacity` per class |
 | `sidecars.csiAddons.enabled` | `false` | replication |
-| `sidecars.healthMonitor.enabled` | `false` | polls `ControllerGetVolumeHealth`; needs `controller.inventory.enabled`. **Leave off on 1.35 and 1.36**: the claim field it writes is alpha and exists only on Kubernetes 1.37 — see [Optional: inventory and health](../operate/observe.md#optional-inventory-and-health) |
+| `sidecars.healthMonitor.enabled` | `false` | polls `ControllerGetVolumeHealth`; needs `controller.inventory.enabled`. **Leave it off on 1.35 and 1.36, which includes OpenShift 4.22 (Kubernetes 1.35)**: the claim field it writes is alpha and exists only on Kubernetes 1.37, so on a supported version the sidecar polls the array and writes nothing anywhere — see [Optional: inventory and health](../operate/observe.md#optional-inventory-and-health) |
 
 !!! note "Sidecar images are pinned by tag and digest"
     Each `sidecars.*.image` default is `<name>:<tag>@sha256:<digest>`. The

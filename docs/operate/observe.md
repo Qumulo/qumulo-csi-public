@@ -130,6 +130,14 @@ and the chart refuses one setting without the other.
     testing against Kubernetes 1.37. `NodeGetVolumeHealth` is implemented too,
     but no 1.35 or 1.36 kubelet calls it.
 
+    **There is no older mechanism to fall back on.** Earlier CSI versions
+    reported health as a `volume_condition` field on `NodeGetVolumeStats`,
+    under a capability called `VOLUME_CONDITION`, and a node-side
+    `external-health-monitor-agent` turned that into Events on the affected
+    pod. CSI v1.13, which this driver builds against, removed the field and
+    made health a dedicated RPC; the chart ships only the controller side of
+    the monitor and no agent. No Events are raised on any version.
+
 !!! note "Inventory is not a complete picture"
     A DR copy's PV is not listed by the walk, a directory with no quota is
     skipped, and if any cluster cannot be listed the whole call fails rather
