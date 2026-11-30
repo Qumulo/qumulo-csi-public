@@ -159,9 +159,15 @@ ACL is whatever the mode implies — `0777` yields an Everyone-full-control ACE.
 Nests this class's volumes under a directory named for an AD domain.
 
 !!! warning "Layout only — it grants and restricts nothing"
-    An NFS export maps identities by SID, so a domain name names no principal,
-    and Qumulo ignores export user mapping under Kerberos. This parameter
-    cannot become a permission.
+    NFS decides access by the uid and gid the client sends, or, with a
+    Kerberos `securityFlavor`, by the Kerberos principal. A domain name is
+    neither, so this parameter names no identity the export can act on, and
+    Qumulo ignores export user mapping under Kerberos in any case. It cannot
+    become a permission.
+
+    For access control, use [`allowedClients`](#allowedclients) to limit which
+    clients may mount, or [`securityFlavor`](#securityflavor) for Kerberos.
+    Both need a `dedicated-export` class.
 
 **Behaviour.** The domain folds into the real path, the export path, restore
 staging and the inventory walk alike, so a class's volumes stay listable and
