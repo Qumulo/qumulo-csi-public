@@ -35,7 +35,7 @@ class, and a class missing either is refused at install.
 ## Install
 
 Install the chart published with each release,
-`oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver` at version `0.1.3`;
+`oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver` at version `0.1.4`;
 it pulls the images of its own build. The images are pulled from the GitHub Container Registry,
 `ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller` and `-node`, for `linux/amd64`
 and `linux/arm64`. The chart and both images are public: no registry login
@@ -48,7 +48,7 @@ kubectl create namespace qumulo-csi
 
 ```sh
 helm install qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-  --version 0.1.3 \
+  --version 0.1.4 \
   --namespace qumulo-csi \
   --set storageClasses[0].name=qumulo-nfs \
   --set storageClasses[0].server=qumulo.example.com \
@@ -103,17 +103,17 @@ A failed test keeps its pod (and the volume test its claim):
 replaces them.
 
 **Do not install from this folder outside development.** The chart in the
-repo is `0.1.3`, and its default image tag is its appVersion, `0.1.3`, which
+repo is `0.1.4`, and its default image tag is its appVersion, `0.1.4`, which
 every publish of that version moves. It is pulled `Always` for that reason --
-a node never keeps an earlier cached `0.1.3` -- but `helm history` cannot tell
+a node never keeps an earlier cached `0.1.4` -- but `helm history` cannot tell
 two publishes of one version apart, and the image can be from another commit
 than the chart you are holding. A released chart,
 `make chart-package`'s `bin/qumulo-csi-driver-<VERSION>.tgz`, carries the same
 version and appVersion, so it names the same images; what makes it the one to
 install is that `make release REGISTRY=...` publishes the images and then that
 chart together, and CI runs it on every merge to `main`. To install one exact
-build rather than whatever `0.1.3` now points at, set the image tag to a
-digest: `--set image.controller.tag=0.1.3@sha256:<digest>`. A build that was only built
+build rather than whatever `0.1.4` now points at, set the image tag to a
+digest: `--set image.controller.tag=0.1.4@sha256:<digest>`. A build that was only built
 locally (`make docker-build`) has no registry in its name, so point the chart
 at it, and say to use the copy the node has:
 `--set image.controller.repository=qumulo-csi-driver-controller --set image.node.repository=qumulo-csi-driver-node --set image.controller.pullPolicy=IfNotPresent --set image.node.pullPolicy=IfNotPresent`.
@@ -478,7 +478,7 @@ kubectl get sc -o yaml
 # Then render the new chart against your values: the values schema refuses a
 # bad snapshotSchedule, allowedClients or tenantID here, before anything changes
 helm upgrade <release> oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-  --version 0.1.3 -f your-values.yaml --dry-run=server
+  --version 0.1.4 -f your-values.yaml --dry-run=server
 ```
 
 A StorageClass's parameters and mount options cannot be changed in place, so

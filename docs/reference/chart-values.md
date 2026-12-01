@@ -32,7 +32,7 @@ Release-wide settings, set as Helm values. Per-volume settings are
 
 !!! tip "Pin the digest for a reproducible install"
     `tag: "<version>@sha256:<digest>"` — for example
-    `tag: "0.1.3@sha256:<digest>"`. The tag names one exact version, never a
+    `tag: "0.1.4@sha256:<digest>"`. The tag names one exact version, never a
     range: `0.1.x` is not a valid image tag, and pinning to a range would
     defeat the point. A locally built image has no registry in its name, so
     set `repository` to the bare name.
