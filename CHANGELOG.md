@@ -10,17 +10,17 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [Unreleased]
 
-## [0.1.3] - unreleased
+## [0.1.3] - 2026-11-29
 
 ### Added
 
-- The release workflow scans both driver images before it publishes anything
-  (CI-01). Both are built from the release commit and scanned with Trivy; a
+- The release workflow scans both driver images before it publishes anything.
+  Both are built from the release commit and scanned with Trivy; a
   fixable HIGH or CRITICAL fails the release before anything reaches the
   registry, so a known vulnerability can no longer be published. Previously
   the only gating scan ran on pull requests and the release path had none.
 - `image-rescan.yml` rescans the latest released images every Monday and on
-  demand (CI-02). It pulls each image by tag rather than rebuilding, so it
+  demand. It pulls each image by tag rather than rebuilding, so it
   reports what a customer who pulled that tag actually has. A fixable HIGH or
   CRITICAL fails the run; the remedy is a new VERSION, because released tags
   are never moved. The scheduled scan covers `VERSION`: the latest release is
@@ -47,7 +47,7 @@ Each release covers the driver images and the Helm chart together: the chart
   `metrics.dashboard` block; the template now treats a missing block as
   "dashboard off". Renders with the current defaults are unchanged.
 
-## [0.1.2] - unreleased
+## [0.1.2] - 2026-11-26
 
 The first release built and published from this repository. The driver code
 is that of 0.1.1.
@@ -64,12 +64,7 @@ is that of 0.1.1.
 - `release-sidecar.yml` publishes the csi-addons sidecar rebuild on its own
   tag, `v0.15.1-qumulo.2`, which the chart pins by digest.
 
-## [0.1.1] - unreleased
-
-<!--
-Date to be set at publication. Everything below is on `main` and is what 0.1.1
-will carry; nothing has been published yet and neither repository has tags.
--->
+## [0.1.1] - 2026-11-20
 
 ### Added
 
