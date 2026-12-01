@@ -12,7 +12,7 @@ the end, because they are often reported as bugs.
 | [Dedicated exports refused under NFSv4](#dedicated-exports-are-refused-under-nfsv4-beneath-another-export) | Blocking, for that one configuration | Yes — use `shared-subdirectory` |
 | [Appends after a freeze are not replicated](#appends-made-after-a-planned-freeze-are-not-replicated) | **Silent data loss** | Yes — stop writers first |
 | [Re-enabling replication after a plain Disable](#re-enabling-replication-after-a-plain-disable-is-refused) | Volume stays unprotected | Yes — set the share read-only |
-| [Older revert snapshots never expire](#revert-snapshots-taken-before-013-never-expire) | Capacity, not availability | Yes — set an expiry |
+| [Some older revert snapshots never expire](#some-older-revert-snapshots-never-expire) | Capacity, not availability | Yes — set an expiry |
 
 ---
 
@@ -83,21 +83,37 @@ is allowed through.
 
 **What to do.** Set that DR share read-only on the array, then `Enable` again.
 
-## Revert snapshots taken before 0.1.3 never expire
+## Some older revert snapshots never expire
 
-**Status:** fixed for new snapshots in 0.1.x; older ones must be cleaned up by
-hand. **Affects:** arrays that ran a failover, failback or resync under an
-earlier driver.
+**Status:** fixed; snapshots left by an earlier build must be cleaned up by
+hand. **Affects:** arrays that ran a failover, failback or resync under a
+build earlier than **0.1.1**. Every release from 0.1.1 on stamps all of them.
 
 **What happens.** A failover or a resync makes the target array revert its
 directory to the recovery point, and the array first saves what was there in a
 snapshot named `<id>_revert_to_<recovery point>_for_<name>` with **no
-expiry**. Current releases set one — 7 days by default,
-`sidecars.csiAddons.revertSnapshotRetention` — but snapshots taken before that
-keep no expiry and consume capacity indefinitely.
+expiry**. The driver stamps one on each: 7 days by default,
+`sidecars.csiAddons.revertSnapshotRetention`.
 
-**What to do.** List them and set an expiry. Each is the only copy of what the
-revert discarded, so check before deleting:
+Two earlier builds left some unstamped, and those snapshots consume capacity
+indefinitely:
+
+| Build | What it left behind |
+|---|---|
+| Before `0.1.0+3d52c82` | Nothing stamped any revert snapshot; every one of them has no expiry |
+| `0.1.0+3d52c82` | Failovers were stamped, but a failback or resync whose target already had a recovery point reported ready before the array had taken its snapshot, so nothing stamped that one |
+
+Setting `revertSnapshotRetention: "0s"` also leaves them never expiring. That
+is deliberate, not this defect, and it applies on every release.
+
+**What to do.** In most cases, nothing: the driver stamps *every* unexpiring
+revert snapshot of a directory it operates on, not only the one it just
+caused, so the next promote, resync, failback or `Disable` of that volume
+picks up the stragglers.
+
+For a volume no longer in use, or to clear them now, list them and set an
+expiry by hand. Each is the only copy of what the revert discarded, so check
+before deleting:
 [Snapshots the array keeps of each revert](../protect/replicate.md#snapshots-the-array-keeps-of-each-revert).
 
 ---
