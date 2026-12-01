@@ -5,16 +5,27 @@
 #   ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node:<VERSION>
 #   oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver  --version <VERSION>
 #
-# Trigger: push a tag `v<VERSION>` (for example `v0.1.2`), or run it by hand.
-# A tag that does not name the VERSION file is refused, so a release is always
-# identified by its version and nothing else.
+# Trigger: push a tag `v<VERSION>` (for example `v0.1.2`), or run it by hand
+# with that tag picked under "Use workflow from". Any other ref is refused --
+# a branch included -- and so is a tag that does not name the VERSION file.
+# A release is therefore always built from the commit its tag names, and its
+# provenance says so: `gh attestation verify --source-ref refs/tags/v<VERSION>`
+# passes. 0.1.3 was published by a hand run on main while its tag named the
+# 0.1.2 commit, so `git checkout v0.1.3` gave 0.1.2 source and verifying
+# against the tag failed; this refusal is what stops that recurring.
 #
 # Every step is a Makefile target, as in ci.yml: the release target builds
 # both images for every platform, checks the manifest lists, pushes the chart only
 # once both images exist, and runs the published images with the args the
 # chart passes them (test/release/check-published-images.sh).
 #
-# Two refusals before anything is built:
+# Refusals before anything is built:
+#   - a ref that is not the tag v<VERSION> (above).
+#   - an image the chart deploys that a customer cannot pull with no
+#     credentials (test/release/check-anonymous-pull.sh). The third-party ones
+#     are checked here, before the build; this release's own images, and the
+#     chart, are checked again with no credentials inside `make release`,
+#     before and after the chart is pushed.
 #   - a VERSION that is already published. Released tags are never moved: a
 #     customer who pulled 0.1.2 keeps getting the same bytes. Bump VERSION.
 #   - a csi-addons sidecar the chart pins (tag@digest) that is not in the
@@ -24,7 +35,8 @@
 # Provenance: actions/attest-build-provenance signs a SLSA provenance
 # statement for each image and for the chart (Sigstore, keyless, tied to this
 # workflow run) and pushes it next to the artifact. Verify with:
-#   gh attestation verify oci://<image>:<VERSION> --owner Qumulo
+#   gh attestation verify oci://<image>:<VERSION> --owner Qumulo \
+#     --source-ref refs/tags/v<VERSION>
 #
 # Needs, once:
 #   - repository secrets RH_ORG_ID and RH_ACTIVATION_KEY: the node image
@@ -74,7 +86,12 @@ jobs:
         run: |
           set -euo pipefail
           version="$(cat VERSION)"
-          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then
+            echo "refusing to release from ${GITHUB_REF_TYPE} ${GITHUB_REF_NAME}: a release is built only from the tag v${version}." >&2
+            echo "Push v${version} on the commit to release, or run this workflow with that tag selected." >&2
+            exit 1
+          fi
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
             echo "tag ${GITHUB_REF_NAME} does not name VERSION ${version}; push v${version}" >&2
             exit 1
           fi
@@ -120,6 +137,11 @@ jobs:
             exit 1
           fi
           echo "  OK   ${SIDECAR}"
+
+      # Before the build and before any login is used: a third-party image a
+      # customer cannot pull fails the release in seconds, not after it.
+      - name: Every image the chart pins must pull with no credentials
+        run: ./test/release/check-anonymous-pull.sh values charts/qumulo-csi-driver/values.yaml
 
       - name: VERSION must not be published yet
         env:
@@ -280,6 +302,6 @@ jobs:
             echo
             echo '```'
             echo "helm install qumulo-csi oci://${{ steps.rel.outputs.chart }} --version ${VERSION} -n qumulo-csi --create-namespace -f values.yaml"
-            echo "gh attestation verify oci://${{ steps.rel.outputs.controller }}:${VERSION} --owner Qumulo"
+            echo "gh attestation verify oci://${{ steps.rel.outputs.controller }}:${VERSION} --owner Qumulo --source-ref refs/tags/v${VERSION}"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"

@@ -117,7 +117,7 @@ release:
 | `snapshotter` | `registry.k8s.io/sig-storage/csi-snapshotter:v8.7.1@sha256:b534b99edb61a5f95e297da8e2a133d36e27ad098e2f643393986e86f093d425` |
 | `healthMonitor` | `registry.k8s.io/sig-storage/csi-external-health-monitor-controller:v0.19.0@sha256:8aaa848b50f27a4d96dda8a267fe8d9d89e49877d126db22048c039688f12b57` |
 | `csiAddons` | `ghcr.io/qumulo/qumulo-csi-public/csi-addons-k8s-sidecar:v0.15.1-qumulo.2@sha256:2bf6a27c2ecf0ac3f6792249d16727f21650ed62316e6481b0a66b927844cf92` |
-| `tests.image` (volume test) | `registry.access.redhat.com/ubi9/ubi-minimal:9.9@sha256:08d4c70f1baf6537a0728656cf7942d561e74a35916509d205b6519861266352` |
+| `tests.image` (volume test) | `registry.access.redhat.com/ubi9/ubi-minimal:9.9@sha256:5b61e076a4f213441175e0b7b48f4c0ddd574760d78fddb098c426e0417d1fe3` |
 
 Then override each one. Each `image` is a **single, complete reference
 string**, not an object:
@@ -140,7 +140,7 @@ sidecars:
     image: registry.example.com/qumulo-csi-public/csi-addons-k8s-sidecar:v0.15.1-qumulo.2@sha256:2bf6a27c2ecf0ac3f6792249d16727f21650ed62316e6481b0a66b927844cf92
 
 tests:
-  image: registry.example.com/ubi9/ubi-minimal:9.9@sha256:08d4c70f1baf6537a0728656cf7942d561e74a35916509d205b6519861266352
+  image: registry.example.com/ubi9/ubi-minimal:9.9@sha256:5b61e076a4f213441175e0b7b48f4c0ddd574760d78fddb098c426e0417d1fe3
 ```
 
 !!! warning "Keep the tag, and copy the whole image index"

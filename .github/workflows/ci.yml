@@ -84,30 +84,59 @@ jobs:
     name: commit authors
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # Only meaningful for a PR: "new commits" means commits since this PR's
-    # base, and a push (a merge landing on main/release_*) has no equivalent
-    # worth hardcoding -- by the time it lands the commits are already
-    # reviewed, and the base for a push is the ref's own previous state, not
-    # a fork point.
+    # Every PR and every push to main/release_*.
     #
-    # Scoped with the rest of this workflow, to PRs into main and release_*.
-    # A PR onto a long-lived feature branch is therefore not checked, and the
+    # On a PR the range is the PR's own commits since its base. It used to run
+    # on PRs only, on the reasoning that what lands on a push was already
+    # reviewed -- but the check was never a required one, so PRs #10 and #13
+    # merged red and main, where it never ran, stayed green. On a push the
+    # range is what the push added (the ref's previous state .. the pushed
+    # commit), so a commit that reaches main or a release line with a
+    # workspace hostname or a personal address turns that branch red where
+    # everyone sees it. A brand-new ref, or a force-push whose previous state
+    # is gone, has no previous state to diff against and only the pushed
+    # commit itself is checked.
+    #
+    # Make it a required status check in the branch protection of main and
+    # release_* as well: this job reports; only the protection blocks.
+    #
+    # Scoped with the rest of this workflow, to main and release_*. A PR onto
+    # a long-lived feature branch is therefore not checked, and the
     # authorship it carries is caught when that branch is PR'd onward -- its
-    # commits are in that PR's range too, since nothing excludes them. What
-    # this does not cover is a feature branch merged into another by a route
-    # that never reaches main or release_*; that is accepted deliberately
-    # rather than by oversight.
-    if: github.event_name == 'pull_request'
+    # commits are in that PR's range too, since nothing excludes them.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The default shallow checkout has nothing to diff against -- this
-          # needs every commit back to the PR's base to be present.
+          # needs every commit back to the base to be present.
           fetch-depth: 0
       - name: No commit author outside @qumulo.com or a GitHub noreply address
-        run: make check-commit-authors BASE_REF=${{ github.event.pull_request.base.sha }}
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          case "${GITHUB_EVENT_NAME}" in
+            pull_request) base="$PR_BASE" ;;
+            push)
+              if [ -n "${PUSH_BEFORE:-}" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ] \
+                 && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+                base="$PUSH_BEFORE"
+              else
+                echo "no previous state for this ref; checking the pushed commit only"
+                if ! git cat-file -e "HEAD^" 2>/dev/null; then
+                  author="$(git log -1 --format='%ae' HEAD)"
+                  echo "$author" | grep -qiE '@qumulo\.com$|@users\.noreply\.github\.com$' \
+                    || { echo "commit author email not allowed: $author" >&2; exit 1; }
+                  echo "commit authors: all allowed"; exit 0
+                fi
+                base="HEAD^"
+              fi ;;
+            *) base="HEAD^" ;;
+          esac
+          make check-commit-authors BASE_REF="$base"
 
-  # Every PR and every push, unlike commit-authors: a secret that lands is
+  # Every PR and every push, like commit-authors: a secret that lands is
   # exposed the moment the branch is pushed, reviewed or not. The range is the
   # change's own commits -- the PR's since its base, a push's since the ref's
   # previous state -- so a finding names the change that introduced it. A
@@ -368,9 +397,10 @@ jobs:
     # test/release/image-scan-exceptions.txt, and on an expired exception.
     # Like govulncheck, the database is live, so this can turn red with no
     # change to the tree; the fix is a bump (tag and digest together).
-    # The csi-addons sidecar is our rebuild on ghcr.io/qumulo, which is not
-    # anonymously pullable, so Trivy reads it with this run's token (read
-    # only). A fork PR's token cannot, and that image's scan fails there.
+    # The csi-addons sidecar is our rebuild on ghcr.io/qumulo. It is public
+    # now (every chart image pulls with no credentials, which release.yml and
+    # image-rescan.yml check), but Trivy is still handed this run's read-only
+    # token so a scan does not hit ghcr.io's anonymous rate limit.
     permissions:
       contents: read
       packages: read
