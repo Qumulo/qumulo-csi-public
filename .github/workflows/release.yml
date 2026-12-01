@@ -26,6 +26,10 @@
 #     are checked here, before the build; this release's own images, and the
 #     chart, are checked again with no credentials inside `make release`,
 #     before and after the chart is pushed.
+#   - a CHANGELOG.md section for VERSION that is missing, empty or not dated
+#     (test/release/release-notes.sh). That section becomes the notes of the
+#     GitHub Release this workflow creates, so CHANGELOG.md and the Release
+#     always say the same thing.
 #   - a VERSION that is already published. Released tags are never moved: a
 #     customer who pulled 0.1.2 keeps getting the same bytes. Bump VERSION.
 #   - a csi-addons sidecar the chart pins (tag@digest) that is not in the
@@ -37,6 +41,11 @@
 # workflow run) and pushes it next to the artifact. Verify with:
 #   gh attestation verify oci://<image>:<VERSION> --owner Qumulo \
 #     --source-ref refs/tags/v<VERSION>
+#
+# GitHub Release: the last step creates the Release for the tag, titled
+# v<VERSION>, with the CHANGELOG section as its notes and the packaged chart
+# and a checksums file attached. A Release created by hand for the tag
+# beforehand is updated to match rather than duplicated.
 #
 # Needs, once:
 #   - repository secrets RH_ORG_ID and RH_ACTIVATION_KEY: the node image
@@ -74,7 +83,8 @@ jobs:
     environment:
       name: release
     permissions:
-      contents: read
+      # write: the last step creates the GitHub Release for the tag.
+      contents: write
       packages: write
       id-token: write
       attestations: write
@@ -105,6 +115,14 @@ jobs:
             echo "chart=${REGISTRY}/charts/qumulo-csi-driver"
             echo "sidecar=${sidecar}"
           } >> "$GITHUB_OUTPUT"
+
+      - name: CHANGELOG.md must have a dated section for VERSION
+        env:
+          VERSION: ${{ steps.rel.outputs.version }}
+        run: |
+          set -euo pipefail
+          ./test/release/release-notes.sh "$VERSION" > release-notes.md
+          echo "release notes: $(wc -l < release-notes.md) line(s) from CHANGELOG.md [${VERSION}]"
 
       # Pinned exactly, as in ci.yml: the chart renders under Helm's default
       # capabilities version, so the Helm version is load-bearing.
@@ -286,6 +304,34 @@ jobs:
           subject-digest: ${{ steps.digests.outputs.chart }}
           push-to-registry: true
           create-storage-record: false
+
+      # The Release customers see on GitHub: titled v<VERSION>, notes from
+      # CHANGELOG.md, the packaged chart and a checksums file attached. The
+      # checksums cover the chart package and record the image and chart
+      # digests the attestations are bound to.
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.rel.outputs.version }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          chart_pkg="bin/qumulo-csi-driver-${VERSION}.tgz"
+          test -f "$chart_pkg" || { echo "missing $chart_pkg from make release" >&2; exit 1; }
+          {
+            (cd bin && sha256sum "qumulo-csi-driver-${VERSION}.tgz")
+            echo "# OCI digests (manifest lists and chart manifest):"
+            echo "# ${{ steps.rel.outputs.controller }}:${VERSION} ${{ steps.digests.outputs.controller }}"
+            echo "# ${{ steps.rel.outputs.node }}:${VERSION} ${{ steps.digests.outputs.node }}"
+            echo "# ${{ steps.rel.outputs.chart }}:${VERSION} ${{ steps.digests.outputs.chart }}"
+          } > checksums.txt
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file release-notes.md
+            gh release upload "$TAG" "$chart_pkg" checksums.txt --clobber
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file release-notes.md \
+              "$chart_pkg" checksums.txt
+          fi
 
       - name: Summary
         env:
