@@ -15,19 +15,26 @@ kubectl -n qumulo-csi get pods
 Expect two controller pods (one leader, one standby) and one node pod per
 node, all with every container ready.
 
-Names below are illustrative apart from the prefix. Every pod the chart
-creates is named `<release>-<chart>-`, so the install in these docs —
-`helm install qumulo-csi ...` of the `qumulo-csi-driver` chart — gives
-`qumulo-csi-qumulo-csi-driver-`. Yours matches only if you used the same
-release name; the part after the prefix is assigned per pod.
+Output from a three-node cluster with the chart installed exactly as in
+[Install](install.md) (`helm install qumulo-csi ...`, chart 0.1.3):
 
 ```console
 NAME                                                       READY   STATUS    RESTARTS   AGE
-qumulo-csi-qumulo-csi-driver-controller-7d8faaaaaa-k2xp9   4/4     Running   0          2m
-qumulo-csi-qumulo-csi-driver-controller-7d8faaaaaa-m7rdq   4/4     Running   0          2m
-qumulo-csi-qumulo-csi-driver-node-4vh2n                    3/3     Running   0          2m
-qumulo-csi-qumulo-csi-driver-node-8ltkz                    3/3     Running   0          2m
+qumulo-csi-qumulo-csi-driver-controller-6bdd97988d-7wdmp   4/4     Running   0          2m15s
+qumulo-csi-qumulo-csi-driver-controller-6bdd97988d-8t4nw   4/4     Running   0          2m15s
+qumulo-csi-qumulo-csi-driver-node-bcphw                    3/3     Running   0          2m15s
+qumulo-csi-qumulo-csi-driver-node-lfnb8                    3/3     Running   0          2m15s
+qumulo-csi-qumulo-csi-driver-node-rj42h                    3/3     Running   0          2m15s
 ```
+
+Every pod is named `<release>-<chart>-`, so release `qumulo-csi` of the
+`qumulo-csi-driver` chart gives `qumulo-csi-qumulo-csi-driver-`; a different
+release name changes the prefix. The suffixes are assigned per pod.
+
+On a first install a sidecar may restart once or twice: the CSI sidecar
+images are small and start before the driver image has finished pulling, and
+they exit after waiting for the driver's socket. Once every pod is `Running`
+with all containers ready, restarts stay at the number they reached.
 
 A pod in `ErrImagePull` or `ImagePullBackOff` never started, so its logs are
 empty — the reason is in its events.
@@ -50,7 +57,13 @@ The check people skip, and the one that explains a pod stuck in
 kubectl get csinodes -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.drivers[*].name}{"\n"}{end}'
 ```
 
-Every line must show `csi.qumulo.com`.
+Every line must show `csi.qumulo.com`:
+
+```console
+control-plane-1	csi.qumulo.com
+worker-1	csi.qumulo.com
+worker-2	csi.qumulo.com
+```
 
 !!! warning "An empty entry means that node cannot mount"
     Any pod scheduled there hangs in `ContainerCreating`. The usual cause is a
@@ -71,9 +84,14 @@ kubectl -n qumulo-csi get pods \
 
 ```console
 POD                                                        IMAGE
-qumulo-csi-qumulo-csi-driver-controller-abcdefghij-k2xp9   ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller@sha256:1a2b3c...
-qumulo-csi-qumulo-csi-driver-node-4vh2n                    ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node@sha256:abcdef...
+qumulo-csi-qumulo-csi-driver-controller-6bdd97988d-7wdmp   ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller@sha256:8f3edd707493f3a0d6816fed4c053af3252defab8c7bc7e0bdaecbe6805c8f52
+qumulo-csi-qumulo-csi-driver-controller-6bdd97988d-8t4nw   ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller@sha256:8f3edd707493f3a0d6816fed4c053af3252defab8c7bc7e0bdaecbe6805c8f52
+qumulo-csi-qumulo-csi-driver-node-bcphw                    ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node@sha256:192aad0ea9b01cb49eaff9a1152de4ef110a2fb6bd4a03b68bccd22697a76ca2
+qumulo-csi-qumulo-csi-driver-node-lfnb8                    ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node@sha256:192aad0ea9b01cb49eaff9a1152de4ef110a2fb6bd4a03b68bccd22697a76ca2
+qumulo-csi-qumulo-csi-driver-node-rj42h                    ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node@sha256:192aad0ea9b01cb49eaff9a1152de4ef110a2fb6bd4a03b68bccd22697a76ca2
 ```
+
+These are the 0.1.3 digests; another release shows its own.
 
 The digest is what was really pulled, whatever tag was asked for — worth
 checking after a mirrored or per-build install.
