@@ -59,6 +59,15 @@ kubectl get crd | grep snapshot          # expect three CRDs
 kubectl get pods -A | grep snapshot-controller
 ```
 
+If either check comes back empty, install them from
+[kubernetes-csi/external-snapshotter](https://github.com/kubernetes-csi/external-snapshotter/tree/v8.7.1) —
+the CRDs from
+[`client/config/crd`](https://github.com/kubernetes-csi/external-snapshotter/tree/v8.7.1/client/config/crd),
+then the controller from
+[`deploy/kubernetes/snapshot-controller`](https://github.com/kubernetes-csi/external-snapshotter/tree/v8.7.1/deploy/kubernetes/snapshot-controller) —
+at v8.7.1 or newer, to match the `csi-snapshotter` sidecar this chart ships.
+See [Prerequisites](../get-started/prerequisites.md#optional-feature-prerequisites).
+
 Then:
 
 ```yaml

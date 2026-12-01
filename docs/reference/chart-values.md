@@ -31,8 +31,11 @@ Release-wide settings, set as Helm values. Per-volume settings are
 | `image.pullSecrets` | list | `[]` | the published images are public; set this only for a private registry or mirror |
 
 !!! tip "Pin the digest for a reproducible install"
-    `tag: "0.1.1@sha256:<digest>"`. A locally built image has no registry in
-    its name, so set `repository` to the bare name.
+    `tag: "<version>@sha256:<digest>"` — for example
+    `tag: "0.1.3@sha256:<digest>"`. The tag names one exact version, never a
+    range: `0.1.x` is not a valid image tag, and pinning to a range would
+    defeat the point. A locally built image has no registry in its name, so
+    set `repository` to the bare name.
 
 ## Qumulo API
 

@@ -80,10 +80,12 @@ The driver gives each one an expiry when it sees it: 7 days by default,
 them never expiring). It is the only copy of what the revert discarded, which
 is why it is kept for a while rather than deleted.
 
-Revert snapshots made before this driver version have no expiry. To find
-them, list the array's snapshots and look for `_revert_to_` in the name with
-an empty `expiration`; give each one an expiry, or delete the ones you do not
-need:
+Some revert snapshots left by builds before 0.1.1 have no expiry — see
+[Some older revert snapshots never expire](../reference/known-issues.md#some-older-revert-snapshots-never-expire).
+The next promote, resync, failback or `Disable` of the same volume stamps
+them. To find them yourself, list the array's snapshots and look for
+`_revert_to_` in the name with an empty `expiration`; give each one an expiry,
+or delete the ones you do not need:
 
 ```sh
 # list them: id, name, expiration ("" = never)

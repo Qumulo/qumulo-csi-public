@@ -156,7 +156,7 @@ its own Qumulo directory and quota. Two things are this driver's doing:
 
 - **Expansion is per claim.** `volumeClaimTemplates` cannot be edited on a
   live StatefulSet. The API server refuses any change to it: only `replicas`,
-  `ordinals`, `template`, `updateStrategy`,
+  `ordinals`, `template`, `updateStrategy`, `revisionHistoryLimit`,
   `persistentVolumeClaimRetentionPolicy` and `minReadySeconds` can be updated.
 
     Patch each existing PVC instead, which is an online quota change:

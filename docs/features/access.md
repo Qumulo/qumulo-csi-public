@@ -110,6 +110,25 @@ storageClasses:
 Every node also needs a keytab, and `node.kerberos.enabled` set so the node
 pods can read the host's Kerberos configuration.
 
+!!! warning "Name the array by DNS name, not by IP address"
+    A Kerberos class must set `server` to the name in the array's service
+    principal (`nfs/<fqdn>@<REALM>`). The client builds the principal it asks
+    for from the name it was given, so an IP address asks for a principal that
+    does not exist and the mount fails to authenticate. The name must also
+    resolve from every node.
+
+!!! note "Non-root pods need `gssproxy` configured on the node"
+    The mount is authenticated with the **node's** Kerberos identity, held in
+    the node keytab. By default `gssproxy` lends that identity only to root,
+    so a pod running as an ordinary uid gets a permission error on the mounted
+    path even though the mount itself succeeded.
+
+    The cluster administrator sets `allow_any_uid` on the node keytab's
+    `gssproxy` section, so every uid on the node may use it. On OpenShift this
+    is applied as a MachineConfig, not by the chart — the driver cannot change
+    node configuration. Treat it as a node-level grant: any process on the node
+    can then use the node's Kerberos identity.
+
 A class asking for Kerberos against a cluster with it turned off, or with no
 idmap domain, fails with that reason rather than silently falling back.
 

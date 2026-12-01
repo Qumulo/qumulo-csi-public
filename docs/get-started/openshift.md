@@ -160,10 +160,10 @@ rbac:
   createBindings: false      # your platform team applies every binding
 node:
   nodeSelector:
-    hydra_storage: "true"    # quoted: a node selector value is a string
+    storage-node: "true"    # quoted: a node selector value is a string
 controller:
   nodeSelector:
-    hydra_storage: "true"
+    storage-node: "true"
 ```
 
 Before the install, the platform team:
@@ -180,7 +180,7 @@ The install stops before it changes anything, naming each binding that is
 missing or wrong.
 
 !!! warning "Use a values file or `--set-string` for node selectors"
-    `--set node.nodeSelector.hydra_storage=true` makes the value a boolean,
+    `--set node.nodeSelector.storage-node=true` makes the value a boolean,
     which the API server refuses. Quote it in a values file, as above, or use
     `--set-string`.
 
@@ -216,7 +216,7 @@ the node's network instead:
 controller:
   hostNetwork: true
   nodeSelector:
-    hydra_storage: "true"    # only nodes with a route to the array
+    storage-node: "true"    # only nodes with a route to the array
 ```
 
 What the chart then does:

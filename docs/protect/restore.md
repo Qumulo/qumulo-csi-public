@@ -42,7 +42,7 @@ snapshot's mode, owner, group and mtime.
 | Bounded at | 50,000 entries (files and directories) / 2 TiB, then `ResourceExhausted` — decided from the snapshot's own counts **before** anything is copied |
 | Large trees | may need several provisioning attempts; the PVC stays `Pending` and each attempt resumes where the last stopped |
 | If that is slow | raise `sidecars.provisioner.timeout` — the per-attempt budget derives from it |
-| Claim too small | `OutOfRange` naming the bytes needed, before anything is staged — but see the warning below: the check trusts the array's reported snapshot size |
+| Claim too small | `OutOfRange` naming the bytes needed, before anything is staged |
 | Concurrency | at most 4 restores per controller |
 | Not copied | symlinks and device nodes (skipped, one warning each); ACLs beyond the mode; extended attributes; named streams. Hard links **are** restored as links |
 
@@ -50,17 +50,18 @@ snapshot's mode, owner, group and mtime.
     It is assembled under a hidden staging name and renamed into place as the
     final step.
 
-!!! warning "The `OutOfRange` check trusts the array's reported snapshot size"
-    That size can be far too small for a snapshot taken immediately after a
-    large write — 24 KiB reported for about 1.2 GB of content in testing —
-    because it has not settled. A claim smaller than the real content then
-    passes the check, the restore succeeds, and the new volume sits over its
-    own quota (1.26 GB used against a 1 GiB request, measured). The restored
-    data is correct and complete; it is the sizing check that is fooled.
+!!! note "A claim too small for its snapshot is refused, not accepted"
+    The array's own size figure for a snapshot can be far too small for a
+    while after a large write — 24 KiB reported for about 1.2 GB of content in
+    testing — because it has not settled. So the driver does not rely on it:
+    it also adds up the snapshot's file sizes and uses the larger of the two.
 
-    Size the claim from the **source volume**, not from
-    `.status.restoreSize` on the `VolumeSnapshot`. The same behaviour occurs on
-    plain Kubernetes; it is not OpenShift-specific.
+    A claim smaller than that figure leaves the PVC `Pending` with an
+    `OutOfRange` event naming the minimum, before anything is staged — for
+    example "holds at least 1258291244 bytes of files, more than the
+    1073741824 bytes requested". Request at least the size the event names.
+    `.status.restoreSize` on the `VolumeSnapshot` reports the same larger
+    figure, so it is a sound basis for sizing the claim.
 
 !!! warning "A restore cannot cross REST endpoints"
     `CreateVolume` dials the endpoint of the **StorageClass the new PVC

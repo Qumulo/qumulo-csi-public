@@ -1,9 +1,9 @@
 # Supported features
 
 What works and what it does not do — the authoritative capability list for
-driver **0.1.0**.
+driver **0.1.3**.
 
-Driver **0.1.0** · CSI spec **v1.13.0** · Kubernetes **1.35+** ·
+Driver **0.1.3** · CSI spec **v1.13.0** · Kubernetes **1.35+** ·
 Platforms **linux/amd64**, **linux/arm64** (both validated natively) ·
 Plugin name `csi.qumulo.com`
 
@@ -73,7 +73,7 @@ See [Install on OpenShift](../get-started/openshift.md).
 | Restore to a new volume | Resumable across attempts: a later attempt skips subtrees an earlier one finished, and a part-copied file resumes where it stopped. |
 | Scheduled snapshots (`snapshotSchedule`) | Attaches a Qumulo snapshot policy per volume. These are deliberately **not** surfaced as `VolumeSnapshot` objects, so `kubectl delete` cannot destroy a scheduled backup, and `DeleteSnapshot` refuses a scheduled snapshot. Restored by copying from the volume's `.snapshot` folder — [Restore from a scheduled snapshot](../protect/restore.md#restore-from-a-scheduled-snapshot). |
 | Restore under `adDomain` | Staging and rename happen inside the domain directory; no leftovers in the parent. |
-| Reported snapshot size | A snapshot taken immediately after a large write can be reported by the array far smaller than the data it holds — 24 KiB for about 1.2 GB in testing — because the figure has not settled. The capacity check on a restore uses that figure, so a restore into a claim smaller than the real content is **accepted**, and the new volume then exceeds its own quota. The restored data itself is correct and complete. Size a restore claim from the **source volume**, not from the snapshot's reported size. |
+| Reported snapshot size | A snapshot taken immediately after a large write can be reported by the array far smaller than the data it holds — 24 KiB for about 1.2 GB in testing — because the figure has not settled. The driver therefore also adds up the snapshot's file sizes and uses the larger of the two, both for the capacity check on a restore and for the size it reports. A restore into a claim smaller than that figure is **refused** with `OutOfRange` naming the minimum, before anything is staged. |
 
 ## 4. Multi-cluster and multi-tenancy
 
@@ -136,6 +136,7 @@ Defects, as opposed to deliberate limits, are listed in
 | TLS to the Qumulo REST API | Verified end to end, including against a private or self-signed CA (`qumulo.caBundle.existingConfigMap`). |
 | Fails closed | A wrong CA produces a certificate error and the PVC stays Pending. There is no fallback to an unverified connection. |
 | Credential handling | API tokens live in Kubernetes Secrets and are resolved per request; no credential is cached across clusters. |
+| FIPS | Runs on FIPS-enabled clusters; **not** built with FIPS-validated crypto. The driver starts and works on a host in FIPS mode, but its own binaries are built against the standard Go crypto libraries, so it cannot be claimed as FIPS 140 validated. Where validated crypto is a requirement, treat this as unmet. |
 
 ## 7. Node service and availability
 

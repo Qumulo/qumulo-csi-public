@@ -101,6 +101,16 @@ supply: `rpc.gssd` runs on the node, not in the plugin pod.
     The CRDs and `snapshot-controller` are shared by every CSI driver and are
     installed once by an administrator. This chart does not own them.
 
+    If they are missing, install them from
+    [kubernetes-csi/external-snapshotter](https://github.com/kubernetes-csi/external-snapshotter/tree/v8.7.1):
+    the CRDs from
+    [`client/config/crd`](https://github.com/kubernetes-csi/external-snapshotter/tree/v8.7.1/client/config/crd),
+    then the controller from
+    [`deploy/kubernetes/snapshot-controller`](https://github.com/kubernetes-csi/external-snapshotter/tree/v8.7.1/deploy/kubernetes/snapshot-controller).
+    This chart ships the `csi-snapshotter` sidecar at **v8.7.1**; install the
+    CRDs and controller from that release or newer, and never older — the
+    sidecar and the controller share the CRD version.
+
 === "Replication"
 
     ```bash

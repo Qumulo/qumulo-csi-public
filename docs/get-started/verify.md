@@ -15,12 +15,18 @@ kubectl -n qumulo-csi get pods
 Expect two controller pods (one leader, one standby) and one node pod per
 node, all with every container ready.
 
+Names below are illustrative apart from the prefix. Every pod the chart
+creates is named `<release>-<chart>-`, so the install in these docs —
+`helm install qumulo-csi ...` of the `qumulo-csi-driver` chart — gives
+`qumulo-csi-qumulo-csi-driver-`. Yours matches only if you used the same
+release name; the part after the prefix is assigned per pod.
+
 ```console
-NAME                                        READY   STATUS    RESTARTS   AGE
-qumulo-csi-controller-7d8faaaaaa-k2xp9      4/4     Running   0          2m
-qumulo-csi-controller-7d8faaaaaa-m7rdq      4/4     Running   0          2m
-qumulo-csi-node-4vh2n                       3/3     Running   0          2m
-qumulo-csi-node-8ltkz                       3/3     Running   0          2m
+NAME                                                       READY   STATUS    RESTARTS   AGE
+qumulo-csi-qumulo-csi-driver-controller-7d8faaaaaa-k2xp9   4/4     Running   0          2m
+qumulo-csi-qumulo-csi-driver-controller-7d8faaaaaa-m7rdq   4/4     Running   0          2m
+qumulo-csi-qumulo-csi-driver-node-4vh2n                    3/3     Running   0          2m
+qumulo-csi-qumulo-csi-driver-node-8ltkz                    3/3     Running   0          2m
 ```
 
 A pod in `ErrImagePull` or `ImagePullBackOff` never started, so its logs are
@@ -64,9 +70,9 @@ kubectl -n qumulo-csi get pods \
 ```
 
 ```console
-POD                                      IMAGE
-qumulo-csi-controller-abcdefghij-k2xp9   ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller@sha256:1a2b3c...
-qumulo-csi-node-4vh2n                    ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node@sha256:abcdef...
+POD                                                        IMAGE
+qumulo-csi-qumulo-csi-driver-controller-abcdefghij-k2xp9   ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller@sha256:1a2b3c...
+qumulo-csi-qumulo-csi-driver-node-4vh2n                    ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node@sha256:abcdef...
 ```
 
 The digest is what was really pulled, whatever tag was asked for — worth

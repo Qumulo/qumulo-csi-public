@@ -32,6 +32,5 @@ To remove the driver itself:
 ```sh
 kubectl delete secret -n qumulo-csi qumulo-api-token
 helm uninstall qumulo-csi -n qumulo-csi
-kubectl delete namespace qumulo-csi    # also removes the ghcr-pull secret
-rm -f ~/.ghcr-pat
+kubectl delete namespace qumulo-csi
 ```
