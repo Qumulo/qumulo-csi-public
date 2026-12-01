@@ -135,7 +135,7 @@ killed forced unmount is reaped.
 | `livenessprobe` | always | both pods |
 | `csi-snapshotter` | off | snapshots; needs the cluster-wide snapshot CRDs |
 | external-provisioner capacity mode | off | `CSIStorageCapacity` per StorageClass |
-| `external-health-monitor` | off | polls `ControllerGetVolumeHealth`; needs inventory. The result reaches the claim only on Kubernetes 1.37, where the field is alpha, so it reaches nothing on 1.35 or 1.36 — OpenShift 4.22 included, which is Kubernetes 1.35. See [Optional: inventory and health](../operate/observe.md#optional-inventory-and-health) |
+| `external-health-monitor` | off | polls `ControllerGetVolumeHealth`; needs inventory. As of 0.1.3 its result reaches the claim only on Kubernetes 1.37, where `pvc.status.healthStatus` is alpha, so it reaches nothing on 1.35 or 1.36 — OpenShift 4.22 included, which is Kubernetes 1.35. See [Optional: inventory and health](../operate/observe.md#optional-inventory-and-health) |
 | csi-addons | off | `VolumeReplication` |
 
 !!! warning "`csi-snapshotter` is off by default on purpose"

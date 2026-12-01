@@ -120,12 +120,15 @@ reconciliation and audit. The health-monitor sidecar polls
 no Secret of its own, so it can only reach an array the inventory knows about,
 and the chart refuses one setting without the other.
 
-!!! warning "Volume health does not reach the claim on any supported version"
-    The driver implements the health RPCs per CSI v1.13 (`GET_VOLUME_HEALTH`),
-    and the health monitor records what it reads in `pvc.status.healthStatus`.
-    **That field is alpha.** It was added in Kubernetes 1.37, it is off unless
-    the API server runs with the `CSIVolumeHealth` feature gate, and it does
-    not exist on 1.35 or 1.36. OpenShift 4.22 is Kubernetes 1.35, and enabling
+!!! warning "The health monitor's result does not reach the claim, as of 0.1.3"
+    The driver's own health RPCs work: it implements them per CSI v1.13
+    (`GET_VOLUME_HEALTH`), and the health monitor reads them. What is missing
+    is the Kubernetes field the monitor records its answer in,
+    `pvc.status.healthStatus`. **That field is alpha.** It was added in
+    Kubernetes 1.37, it is off unless the API server runs with the
+    `CSIVolumeHealth` feature gate, and it does not exist on 1.35 or 1.36 —
+    `kubectl explain pvc.status.healthStatus` answers `field "healthStatus"
+    does not exist` on both. OpenShift 4.22 is Kubernetes 1.35, and enabling
     an alpha feature there needs the `TechPreviewNoUpgrade` feature set, which
     cannot be undone and blocks cluster upgrades.
 

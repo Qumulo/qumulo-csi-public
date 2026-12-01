@@ -126,7 +126,7 @@ before deleting:
 | A restore takes several `CreateVolume` attempts before the claim binds, because Qumulo has no tree-clone API and each file is copied server-side | [Restore](../protect/restore.md) |
 | `ReadWriteOnce` is not enforced: this driver publishes no `VolumeAttachment`, so Kubernetes cannot hold a second node off | [Access modes](../features/access.md#share-one-volume-between-many-pods) |
 | NFSv3 locks hold only within one node, because the driver mounts with `nolock` | [Access and locking](../features/access.md) |
-| Volume health never reaches the claim on a supported Kubernetes version | [Inventory and health](../operate/observe.md#optional-inventory-and-health) |
+| The health monitor's result never reaches the claim on a supported Kubernetes version, as of 0.1.3 | [Inventory and health](../operate/observe.md#optional-inventory-and-health) |
 | `adDomain` is a layout parameter and grants no access | [`adDomain`](storageclass-parameters.md#addomain) |
 
 ## Next
