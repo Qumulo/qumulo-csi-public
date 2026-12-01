@@ -34,6 +34,15 @@ concurrency:
 permissions:
   contents: read
 
+# Every `run:` step in bash with -o pipefail. Without a `shell:` GitHub runs
+# steps as `bash -e {0}`, which has no pipefail, so `make test 2>&1 | tee
+# test.log` took tee's exit status: a failing unit test, lint or csi-sanity
+# run left its step green, and main showed green with a doccheck test failing.
+# `shell: bash` is `bash --noprofile --norc -eo pipefail {0}`.
+defaults:
+  run:
+    shell: bash
+
 env:
   # The go directive in go.mod is a floor, not a pin: `auto` lets the runner
   # fetch a matching toolchain rather than failing when the preinstalled Go is

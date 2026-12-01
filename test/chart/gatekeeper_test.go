@@ -107,15 +107,15 @@ func TestHelmTestPodsFollowTheControllerSCC(t *testing.T) {
 }
 
 // The volume test pod mounts through the node plugin, so it must land only
-// where the node DaemonSet runs. With node.nodeSelector set (the client's
-// hydra_storage pool) a pod scheduled elsewhere waited on "driver name ... not
+// where the node DaemonSet runs. With node.nodeSelector set (a dedicated
+// storage-node pool) a pod scheduled elsewhere waited on "driver name ... not
 // found in the list of registered CSI drivers" until helm test timed out
-// (OCP 4.22, 2026-11-06).
+// (OCP 4.22).
 func TestVolumeTestPodRunsWhereTheNodePluginRuns(t *testing.T) {
 	for _, args := range [][]string{
 		nil,
-		{"--set-string", "node.nodeSelector.hydra_storage=true"},
-		{"--set-string", "node.nodeSelector.hydra_storage=true", "--set", "node.tolerations=null",
+		{"--set-string", "node.nodeSelector.storage-node=true"},
+		{"--set-string", "node.nodeSelector.storage-node=true", "--set", "node.tolerations=null",
 			"--set", "node.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].key=zone",
 			"--set", "node.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].operator=Exists"},
 	} {

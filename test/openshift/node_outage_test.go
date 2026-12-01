@@ -11,9 +11,9 @@
 // the server is confirmed gone, then `umount -l` -- is what lets a pod on a
 // dead array terminate inside its grace period and leaves no mount behind on
 // the node. Everything that tests it today either scripts the mounter (the 40
-// cases in pkg/driver) or needs a Kubernetes cluster and a fault injector
-// (test/openshift/live). The first cannot see
-// what the kernel does; the second cannot run unattended.
+// cases in pkg/driver) or needs a Kubernetes cluster and a fault injector.
+// The first cannot see what the kernel does; the second cannot run
+// unattended.
 //
 // These two run the ladder against a real NFS mount on this host, with the
 // array made genuinely unreachable by a firewall rule, and need no cluster at

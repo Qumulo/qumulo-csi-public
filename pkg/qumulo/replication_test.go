@@ -29,10 +29,10 @@ const sourceStatusBody = `{
   "snapshot_policies": [{"id": 7, "target_expiration": "same_as_policy"}],
   "state": "ESTABLISHED",
   "end_reason": "",
-  "source_cluster_name": "CSI-TEST-1",
+  "source_cluster_name": "QUMULO-A",
   "source_cluster_uuid": "5453f61e-19e2-4000-a9bd-71fc9eba3e6b",
   "source_root_path": "/csi/volumes/pvc-25f8328e/",
-  "target_cluster_name": "CSI-TEST-2",
+  "target_cluster_name": "QUMULO-B",
   "target_cluster_uuid": "b7e1642d-a379-4784-829d-46f6a6d2d9e8",
   "target_root_path": "/csi/volumes/pvc-25f8328e/",
   "target_root_read_only": true,
@@ -45,7 +45,7 @@ const sourceStatusBody = `{
   "next_active_time": "",
   "replication_job_status": {"percent_complete": 42.5, "bytes_transferred": "1048576"},
   "queued_snapshot_count": 0,
-  "recovery_point_snapshot": {"id": 499, "name": "replication_to_CSI-TEST-2"}
+  "recovery_point_snapshot": {"id": 499, "name": "replication_to_QUMULO-B"}
 }`
 
 // targetStatusBody is the same relationship from the target end. The source

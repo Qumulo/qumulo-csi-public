@@ -457,13 +457,13 @@ func TestProxyAndTrustedCAAreOptional(t *testing.T) {
 	opts := openShiftValues(t)
 	opts.Sets = []string{
 		"controller.proxy.httpsProxy=http://proxy.example:3128",
-		"controller.proxy.noProxy=10.0.0.13",
+		"controller.proxy.noProxy=192.0.2.10",
 		"openshift.trustedCABundle=true",
 	}
 	on := Render(t, opts)
 	env := controllerEnv(on)
 	assert.Contains(t, env, "http://proxy.example:3128")
-	assert.Contains(t, env, "10.0.0.13,.svc,.cluster.local,$(KUBERNETES_SERVICE_HOST)",
+	assert.Contains(t, env, "192.0.2.10,.svc,.cluster.local,$(KUBERNETES_SERVICE_HOST)",
 		"NO_PROXY must keep the driver's own Kubernetes API calls direct")
 	assert.Contains(t, env, "/etc/qumulo-ca/ca-bundle.crt")
 

@@ -86,7 +86,7 @@ func TestDashboardConfigMapCarriesTheShippedJSON(t *testing.T) {
 // renders these templates with the OLD chart's defaults, so metrics.dashboard
 // is missing altogether. The template must read that as "no dashboard", not
 // stop the upgrade with "nil pointer evaluating interface {}.enabled"
-// (UPG-14 / INS-09 on OpenShift, 28 Nov 2026). Simulated here by a copy of
+// (seen upgrading from 0.1.0 on OpenShift). Simulated here by a copy of
 // the chart whose values.yaml has no metrics.dashboard block.
 func TestDashboardMissingFromReusedOldValues(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "chart")

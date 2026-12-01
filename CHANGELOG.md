@@ -10,17 +10,64 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [Unreleased]
 
-## [0.1.3] - unreleased
+### Added
+
+- Every release checks that customers can pull what it publishes, with no
+  credentials: each image the chart deploys before the chart is pushed, and the
+  published chart and every image it names right after. The weekly rescan runs
+  the same check. A package that is not public stops the release.
+- The release workflow creates the GitHub Release itself, titled
+  `v<VERSION>`, with the version's CHANGELOG section as its notes and the
+  packaged chart and a checksums file attached. It refuses to build when that
+  section is missing, empty or not dated.
+
+### Changed
+
+- A release is built only from the tag `v<VERSION>`; a run from any other ref,
+  a branch included, is refused, so the provenance of every release verifies
+  against its tag.
+- The version check also holds the chart's `version` and every
+  `--version X.Y.Z` in the README and docs to `VERSION`.
+- The commit-author check also runs on every push to `main` and `release_*`.
+- CI steps run with `pipefail`, so a failing `make test`, lint or csi-sanity
+  run fails its check instead of passing through `tee`.
+- `qumulo-csi-repoint` no longer calls itself Preview; its help and the docs
+  say it is not published in a release and is run from a source checkout.
+
+### Removed
+
+- The OpenShift live-check scripts (`test/openshift/live/`). They were written
+  for one lab and could not run anywhere else; the maintainers run live checks
+  before each release.
+
+### Fixed
+
+- Docs: a restore into a claim smaller than its snapshot is refused with
+  `OutOfRange`, not accepted; size restore claims from the source volume, since
+  `restoreSize` can read low right after a large write.
+- Docs: revert snapshots left without an expiry come from builds before 0.1.1,
+  not 0.1.3; the supported-features page names the current driver version; the
+  StatefulSet field list includes `revisionHistoryLimit`; the
+  `CSIStorageCapacity` example prints the columns it shows; the snapshot
+  controller install is linked; the health monitor's limits are dated; every
+  page is in the site navigation; the Kerberos section covers `gssproxy` for
+  non-root pods and naming the array by DNS name; FIPS support is stated.
+- Docs and examples no longer say the images are private or ask for a pull
+  secret, and examples use neutral addresses and node labels.
+- The `helm test` volume check's `ubi-minimal` image is pinned to a build with
+  the `sqlite-libs` HIGH vulnerabilities fixed.
+
+## [0.1.3] - 2026-11-29
 
 ### Added
 
-- The release workflow scans both driver images before it publishes anything
-  (CI-01). Both are built from the release commit and scanned with Trivy; a
+- The release workflow scans both driver images before it publishes anything.
+  Both are built from the release commit and scanned with Trivy; a
   fixable HIGH or CRITICAL fails the release before anything reaches the
   registry, so a known vulnerability can no longer be published. Previously
   the only gating scan ran on pull requests and the release path had none.
 - `image-rescan.yml` rescans the latest released images every Monday and on
-  demand (CI-02). It pulls each image by tag rather than rebuilding, so it
+  demand. It pulls each image by tag rather than rebuilding, so it
   reports what a customer who pulled that tag actually has. A fixable HIGH or
   CRITICAL fails the run; the remedy is a new VERSION, because released tags
   are never moved. The scheduled scan covers `VERSION`: the latest release is
@@ -47,7 +94,7 @@ Each release covers the driver images and the Helm chart together: the chart
   `metrics.dashboard` block; the template now treats a missing block as
   "dashboard off". Renders with the current defaults are unchanged.
 
-## [0.1.2] - unreleased
+## [0.1.2] - 2026-11-26
 
 The first release built and published from this repository. The driver code
 is that of 0.1.1.
@@ -64,12 +111,7 @@ is that of 0.1.1.
 - `release-sidecar.yml` publishes the csi-addons sidecar rebuild on its own
   tag, `v0.15.1-qumulo.2`, which the chart pins by digest.
 
-## [0.1.1] - unreleased
-
-<!--
-Date to be set at publication. Everything below is on `main` and is what 0.1.1
-will carry; nothing has been published yet and neither repository has tags.
--->
+## [0.1.1] - 2026-11-20
 
 ### Added
 

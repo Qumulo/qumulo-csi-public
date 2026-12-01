@@ -17,8 +17,10 @@ import (
 // log and the flag help, "Preview" on the docs features page, "production-
 // ready" in the FAQ and "GA" on the recover page -- four answers to one
 // question. It is now "Supported, opt-in" everywhere a user reads it, and
-// qumulo-csi-repoint, which ships in no release image, is "Preview". These
-// tests keep the four from drifting apart again.
+// qumulo-csi-repoint carries no maturity label: it is part of a supported
+// feature, but no release publishes it, so every page that describes it says
+// so and shows how to run it from a checkout. These tests keep all of that
+// from drifting apart again.
 
 // dfxDRUserFacing are the files a user reads that describe replication.
 var dfxDRUserFacing = []string{
@@ -99,18 +101,44 @@ func TestDefect_DRLabelIsTheSameEverywhere(t *testing.T) {
 	}
 }
 
-func TestDefect_DRRepointIsPreview(t *testing.T) {
+// dfxRepointNotPublished is the availability statement every page that
+// describes qumulo-csi-repoint must carry, matched across line breaks.
+var dfxRepointNotPublished = regexp.MustCompile(`(?i)no\s+release\s+publishes\s+it\s+as\s+a\s+binary\s+or\s+an\s+image`)
+
+// dfxRepointShipsClaim catches wording that would tell a customer the tool
+// ships: a release image, binary or package of qumulo-csi-repoint.
+var dfxRepointShipsClaim = regexp.MustCompile(`(?i)qumulo-csi-repoint[^.\n]{0,80}\b(is|are) (published|released|shipped)\b|qumulo-csi-repoint:[0-9v]`)
+
+// TestDefect_DRRepointAvailabilityIsStated: qumulo-csi-repoint used to be
+// labelled Preview, which contradicted a supported feature, but the label was
+// also carrying a fact customers need -- no workflow builds or publishes the
+// tool. The label is gone; the fact must stay on every page that describes
+// the tool, with the command to run it from source, and the tool's own help
+// must say the same.
+func TestDefect_DRRepointAvailabilityIsStated(t *testing.T) {
 	for _, rel := range []string{
 		"docs/reference/supported-features.md",
 		"docs/features/disaster-recovery.md",
 		"docs/protect/replicate.md",
 	} {
-		if !strings.Contains(dfxRead(t, rel), "**Preview**") {
-			t.Errorf("%s does not mark qumulo-csi-repoint as **Preview**", rel)
+		page := dfxRead(t, rel)
+		if !dfxRepointNotPublished.MatchString(page) {
+			t.Errorf("%s does not say that no release publishes qumulo-csi-repoint", rel)
+		}
+		if !strings.Contains(page, "go run ./cmd/qumulo-csi-repoint") {
+			t.Errorf("%s does not show how to run qumulo-csi-repoint from a checkout", rel)
+		}
+		if m := dfxRepointShipsClaim.FindString(page); m != "" {
+			t.Errorf("%s implies qumulo-csi-repoint ships in a release: %q", rel, m)
 		}
 	}
 	help := dfxRead(t, "cmd/qumulo-csi-repoint/main.go")
-	if !strings.Contains(help, "(Preview)") || strings.Contains(help, "(PROTOTYPE)") {
-		t.Errorf("qumulo-csi-repoint help should say (Preview), not (PROTOTYPE)")
+	if !strings.Contains(help, "not published in a release; run from a source checkout") {
+		t.Errorf("qumulo-csi-repoint help does not say it is not published and runs from a source checkout")
+	}
+	for _, label := range []string{"(Preview)", "(PROTOTYPE)", "PREVIEW:"} {
+		if strings.Contains(help, label) {
+			t.Errorf("qumulo-csi-repoint help still carries the %s label", label)
+		}
 	}
 }

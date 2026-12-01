@@ -6,7 +6,8 @@
 // Command qumulo-csi-repoint builds and switches to the DR-side objects for
 // volumes protected by Qumulo replication.
 //
-// PREVIEW: not shipped in a release image; run from a source checkout.
+// Not published in any release, as a binary or an image: run it from a source
+// checkout (go run ./cmd/qumulo-csi-repoint).
 // Written against the measurements in the DR validation lab and exercised
 // against manifests and unit tests, then run against the lab's EKS cluster
 // and array pair in both directions. See
@@ -346,7 +347,8 @@ func parseFlags(subcommand string, args []string, stderr io.Writer) (options, er
 }
 
 func usage(w io.Writer) {
-	writeText(w, `qumulo-csi-repoint -- DR-side objects for Qumulo-replicated volumes (Preview)
+	writeText(w, `qumulo-csi-repoint -- DR-side objects for Qumulo-replicated volumes
+(not published in a release; run from a source checkout)
 
   qumulo-csi-repoint mirror   [flags]   build the DR PV/PVC pair for each protected volume
   qumulo-csi-repoint switch   [flags]   move workloads onto the promoted copy
