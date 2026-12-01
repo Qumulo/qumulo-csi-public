@@ -10,6 +10,11 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-03
+
+A docs, chart and release-process release. The driver behaves as in 0.1.3;
+the only code change is the `qumulo-csi-repoint` help text.
+
 ### Added
 
 - Every release checks that customers can pull what it publishes, with no
@@ -54,8 +59,22 @@ Each release covers the driver images and the Helm chart together: the chart
   non-root pods and naming the array by DNS name; FIPS support is stated.
 - Docs and examples no longer say the images are private or ask for a pull
   secret, and examples use neutral addresses and node labels.
+- Docs: the verify page shows output captured from a real install, and says
+  that on a first install a sidecar can restart once or twice while the driver
+  image is still pulling.
 - The `helm test` volume check's `ubi-minimal` image is pinned to a build with
   the `sqlite-libs` HIGH vulnerabilities fixed.
+
+### Upgrading
+
+- `helm upgrade` from 0.1.3 with `--version 0.1.4` changes no Kubernetes object
+  except the image tags and the chart labels; the `helm test` volume check uses
+  the new `ubi-minimal` pin.
+- The `v0.1.3` git tag names the 0.1.2 source commit (`33a03df`): 0.1.3 was
+  published from `main` while the tag stayed on the earlier commit, so
+  `gh attestation verify --source-ref refs/tags/v0.1.3` fails for the 0.1.3
+  images and chart. 0.1.4 is built from its own tag `v0.1.4` and verifies
+  against it.
 
 ## [0.1.3] - 2026-11-29
 
@@ -310,7 +329,8 @@ No release tags exist in either repository yet, so the compare links below
 resolve only once v0.1.0 and v0.1.1 are tagged.
 -->
 
-[Unreleased]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.0...v0.1.1

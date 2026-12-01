@@ -1,9 +1,9 @@
 # Supported features
 
 What works and what it does not do — the authoritative capability list for
-driver **0.1.3**.
+driver **0.1.4**.
 
-Driver **0.1.3** · CSI spec **v1.13.0** · Kubernetes **1.35+** ·
+Driver **0.1.4** · CSI spec **v1.13.0** · Kubernetes **1.35+** ·
 Platforms **linux/amd64**, **linux/arm64** (both validated natively) ·
 Plugin name `csi.qumulo.com`
 
