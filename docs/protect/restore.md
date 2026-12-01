@@ -60,8 +60,19 @@ snapshot's mode, owner, group and mtime.
     `OutOfRange` event naming the minimum, before anything is staged — for
     example "holds at least 1258291244 bytes of files, more than the
     1073741824 bytes requested". Request at least the size the event names.
-    `.status.restoreSize` on the `VolumeSnapshot` reports the same larger
-    figure, so it is a sound basis for sizing the claim.
+
+!!! warning "Size the claim from the source volume, not from `restoreSize`"
+    For a snapshot this driver took, `.status.restoreSize` on the
+    `VolumeSnapshot` is the source volume's quota usage at the time of the
+    snapshot. That figure can also read low for a while after a large write,
+    so a claim sized from it can be refused. Ask for at least as much as the
+    source volume holds, or the minimum an `OutOfRange` event names.
+
+    The file sizes are added up for at most 60 seconds. A snapshot too large
+    to add up in that time is checked against the array's own figure alone,
+    with a warning in the controller log, so a very large snapshot taken
+    straight after a big write is the one case where a too-small claim can
+    still pass the check. Sizing from the source volume avoids it.
 
 !!! warning "A restore cannot cross REST endpoints"
     `CreateVolume` dials the endpoint of the **StorageClass the new PVC

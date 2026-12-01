@@ -87,6 +87,10 @@ out of sight and moved into place, so it is never visible half-finished.
     `Pending` with an `OutOfRange` event naming the minimum, before anything
     is staged. Ask for at least the size the event names.
 
+    Size the claim from the source volume, not from the snapshot's
+    `restoreSize`, which can read low right after a big write too — see
+    [Restore](../protect/restore.md).
+
 ## Snapshots on a schedule
 
 Any storage class can attach a Qumulo snapshot policy, so every volume it
