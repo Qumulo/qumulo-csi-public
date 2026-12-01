@@ -20,7 +20,7 @@ import (
 
 // `failover` and `failback`: one command per direction.
 //
-// Measured on the lab pair (see also docs/protect/recover.md), a failover with the prototype driver
+// Measured on the lab pair (see also docs/protect/recover.md), a failover with an earlier driver build
 // and the csi-addons controller v0.15.0 is four operator actions, and failback
 // is the same four the other way:
 //
