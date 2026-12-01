@@ -136,6 +136,7 @@ Defects, as opposed to deliberate limits, are listed in
 | TLS to the Qumulo REST API | Verified end to end, including against a private or self-signed CA (`qumulo.caBundle.existingConfigMap`). |
 | Fails closed | A wrong CA produces a certificate error and the PVC stays Pending. There is no fallback to an unverified connection. |
 | Credential handling | API tokens live in Kubernetes Secrets and are resolved per request; no credential is cached across clusters. |
+| FIPS | Runs on FIPS-enabled clusters; **not** built with FIPS-validated crypto. The driver starts and works on a host in FIPS mode, but its own binaries are built against the standard Go crypto libraries, so it cannot be claimed as FIPS 140 validated. Where validated crypto is a requirement, treat this as unmet. |
 
 ## 7. Node service and availability
 

@@ -87,6 +87,8 @@ nav:
       - Install the driver: get-started/install.md
       - Verify the installation: get-started/verify.md
       - Create your first volume: get-started/first-volume.md
+      - Install from rendered manifests: get-started/manifests.md
+      - Install in an air-gapped environment: get-started/air-gapped.md
       - Uninstall the driver: operate/uninstall.md
   - OpenShift:
       - Install on OpenShift: get-started/openshift.md
@@ -103,6 +105,21 @@ nav:
       - Protocol and mount options: features/mount-options.md
       - Security: features/security.md
       - Observability: features/observability.md
+  - Provision:
+      - Provision a volume dynamically: provision/dynamic.md
+      - Import an existing directory: provision/import.md
+      - Expand a volume: provision/expand.md
+      - Dedicated exports and access control: provision/dedicated-export.md
+      - Troubleshoot provisioning: provision/troubleshoot.md
+  - Protect:
+      - Snapshot a volume: protect/snapshot.md
+      - Restore from a snapshot: protect/restore.md
+      - Replicate to a DR array: protect/replicate.md
+      - Recover from data loss: protect/recover.md
+  - Operate:
+      - Observe what the driver is doing: operate/observe.md
+      - Monitor the driver: operate/monitor.md
+      - Collect logs: operate/logs.md
   - Configuration:
       - Storage class:
           - provision/storageclass/index.md
@@ -115,9 +132,12 @@ nav:
   - Use cases:
       - Shared storage for many pods: use-cases/shared-storage.md
   - Reference:
+      - Architecture: reference/architecture.md
       - StorageClass parameters: reference/storageclass-parameters.md
       - Chart values: reference/chart-values.md
       - Supported features: reference/supported-features.md
+      - Metrics: reference/metrics.md
+      - Known issues: reference/known-issues.md
       - Troubleshoot Guide: operate/troubleshoot-mounts.md
       - FAQ: reference/faq.md
   - Appendix: appendix.md

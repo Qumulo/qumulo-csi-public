@@ -70,9 +70,11 @@ kubectl -n qumulo-csi get secret <pull-secret> -o jsonpath='{.type}{"\n"}'
 After fixing the Secret, delete the failing pods so they retry at once rather
 than at the end of their back-off.
 
-**Prevention.** Note the GitHub token's expiry — the token keeps the driver
-*installable*, not running, so this surfaces at the worst moment. Copy images
-with `docker buildx imagetools create`.
+**Prevention.** The published images are public and need no credential, so
+nothing here expires. If you mirror them into a private registry, note that
+registry credential's expiry — it keeps the driver *installable*, not running,
+so it surfaces at the worst moment. Copy images with
+`docker buildx imagetools create`.
 
 ---
 
