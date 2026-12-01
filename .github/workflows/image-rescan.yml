@@ -38,6 +38,12 @@
 # the support policy changes and not a list to keep up to date. A version in it
 # that is not published is reported and skipped rather than failing the run, so
 # a stale entry costs nothing.
+#
+# A second job pulls the published chart and every image it names with no
+# credentials at all (test/release/check-anonymous-pull.sh), the way a
+# customer does. The scan job logs in, so on its own it cannot see a package
+# that is private to the organization: the csi-addons sidecar was, from 26 to
+# 29 Nov 2026, and nothing here noticed. The same versions are checked.
 name: Rescan published images
 
 on:
@@ -147,4 +153,41 @@ jobs:
             echo "no published image was scanned; check REGISTRY and the version list" >&2
             exit 1
           fi
+          exit "$failed"
+
+  customer-pull:
+    name: chart and images pull with no credentials
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # No packages permission and no login step: this job holds no credential
+    # for ghcr.io, and the script consults none anyway.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Pinned exactly, as in release.yml.
+      - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
+        with:
+          version: v3.21.4
+      - name: Pull each release as a customer would
+        env:
+          ASKED: ${{ inputs.versions }}
+          # As the scan job does: a version not published yet is skipped.
+          SKIP_UNPUBLISHED: '1'
+        run: |
+          set -uo pipefail
+          if [ -n "${ASKED:-}" ]; then
+            versions="$ASKED"
+          else
+            versions="$(cat VERSION)"
+            if [ -f test/release/supported-versions.txt ]; then
+              versions="$versions $(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' test/release/supported-versions.txt | tr '\n' ' ')"
+            fi
+          fi
+          failed=0
+          for v in $(printf '%s\n' $versions | awk 'NF && !seen[$0]++'); do
+            echo "::group::$v"
+            ./test/release/check-anonymous-pull.sh chart "oci://${REGISTRY}/charts/qumulo-csi-driver" "$v" || failed=1
+            echo "::endgroup::"
+          done
           exit "$failed"

@@ -37,10 +37,11 @@ if [ "${#images[@]}" -eq 0 ]; then
   exit 1
 fi
 
-# TRIVY_USERNAME / TRIVY_PASSWORD, when set, are handed to Trivy for private
-# registries: the chart's csi-addons sidecar is our own rebuild on
-# ghcr.io/qumulo, which is not anonymously pullable. `-e NAME` passes a
-# variable only when it is set, and never puts its value on a command line.
+# TRIVY_USERNAME / TRIVY_PASSWORD, when set, are handed to Trivy for a
+# private registry or mirror. Every image the published chart pins is public
+# (check-anonymous-pull.sh holds it to that); CI still passes its read-only
+# token to avoid ghcr.io's anonymous rate limit. `-e NAME` passes a variable
+# only when it is set, and never puts its value on a command line.
 trivy() {
   docker run --rm -e TRIVY_USERNAME -e TRIVY_PASSWORD -v "$cache:/root/.cache" "$trivy_image" "$@"
 }

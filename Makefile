@@ -210,8 +210,8 @@ secret-scan-staged:
 # means something relative to a specific base, and this repo has no one
 # branch that would be the right base for every PR -- main and release_0_1_0
 # diverged early and main is not what any of these land on. The workflow
-# passes the PR's actual base SHA; a local run has to say what it means by
-# "new" too.
+# passes the PR's actual base SHA, or on a push the ref's previous state; a
+# local run has to say what it means by "new" too.
 #
 # The range is BASE_REF..HEAD and nothing is excluded from it. For a while it
 # excluded commits already on a release branch, because main and the release
@@ -790,6 +790,14 @@ helm-lint: chart-version-check
 
 # The chart's appVersion is the driver version it deploys, so it has to track
 # the VERSION file. Drift here ships a chart that pulls the wrong image tag.
+#
+# The chart's own version and every `--version X.Y.Z` an install page tells a
+# customer to type are held to VERSION too. A bump that changes VERSION but
+# not these (a21a006, 29 Nov 2026) left main red and was released by hand
+# from a branch instead of from its tag; this makes the whole bump one PR
+# that is either complete or red. Only `--version` followed by a version
+# number is matched, so a page that says `--version <VERSION>` is fine.
+VERSION_DOCS ?= README.md $(CHART_DIR)/README.md docs
 .PHONY: chart-version-check
 chart-version-check:
 	@chart_version=$$(grep '^appVersion:' $(CHART_DIR)/Chart.yaml | sed 's/.*"\(.*\)".*/\1/'); \
@@ -798,6 +806,20 @@ chart-version-check:
 	  exit 1; \
 	fi; \
 	echo "appVersion $$chart_version matches VERSION"
+	@chart_ver=$$(sed -n -E 's/^version:[[:space:]]*"?([^"[:space:]]+)"?.*/\1/p' $(CHART_DIR)/Chart.yaml); \
+	if [ "$$chart_ver" != "$(VERSION)" ]; then \
+	  echo "Chart.yaml version ($$chart_ver) does not match VERSION ($(VERSION))"; \
+	  exit 1; \
+	fi; \
+	echo "chart version $$chart_ver matches VERSION"
+	@stale=$$(grep -rnoE -- '--version[ =][0-9]+\.[0-9]+\.[0-9]+[^ `"]*' $(VERSION_DOCS) 2>/dev/null | \
+	  grep -vE -- '--version[ =]$(subst .,\.,$(VERSION))$$' || true); \
+	if [ -n "$$stale" ]; then \
+	  echo "install instructions name a chart version other than VERSION ($(VERSION)):"; \
+	  echo "$$stale" | sed 's/^/  /'; \
+	  exit 1; \
+	fi; \
+	echo "install instructions name --version $(VERSION)"
 
 # A chart for one release: version and appVersion are both $(VERSION), so the
 # packaged chart defaults to the images a release publishes -- `0.1.1`, the
@@ -856,10 +878,32 @@ release-check:
 	./test/release/check-published-images.sh $(CHART_DIR) \
 	  --set image.controller.repository=$(IMAGE_CONTROLLER) --set image.node.repository=$(IMAGE_NODE)
 
-# The whole release: multi-arch images, every platform present, the chart,
-# then the published images run with their charts' args.
+# What a customer pulls, pulled the way a customer pulls it: no credentials.
+# chart-push's own image check, and every other check in release.yml and
+# image-rescan.yml, runs logged in to ghcr.io, so a package private to the
+# organization passed all of them -- the csi-addons sidecar was private from
+# 26 to 29 Nov 2026 and every check stayed green. This one consults no
+# credential at all (see test/release/check-anonymous-pull.sh).
+#
+# anonymous-pull-check: every image the chart deploys -- each one pinned in
+# values.yaml and this release's two images -- before the chart is pushed, so
+# a chart is never published naming an image a customer cannot pull.
+# chart-pull-check: the published chart itself, then every image it names,
+# after the push. Both need the network; neither is part of `ci`.
+.PHONY: anonymous-pull-check
+anonymous-pull-check:
+	./test/release/check-anonymous-pull.sh values $(CHART_DIR)/values.yaml \
+	  $(IMAGE_CONTROLLER):$(VERSION) $(IMAGE_NODE):$(VERSION)
+
+.PHONY: chart-pull-check
+chart-pull-check:
+	./test/release/check-anonymous-pull.sh chart $(CHART_REPOSITORY)/$(BINARY) $(VERSION)
+
+# The whole release: multi-arch images, every platform present, every image
+# pullable with no credentials, the chart, the chart pullable with no
+# credentials, then the published images run with their charts' args.
 .PHONY: release
-release: release-guard docker-buildx docker-verify-manifest chart-push release-check
+release: release-guard docker-buildx docker-verify-manifest anonymous-pull-check chart-push chart-pull-check release-check
 	@echo "released $(VERSION): helm install <name> $(CHART_REPOSITORY)/$(BINARY) --version $(VERSION)"
 
 .PHONY: helm-template
