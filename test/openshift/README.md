@@ -158,7 +158,7 @@ allow.
 Where a policy engine (Gatekeeper) also keeps RoleBindings and
 ClusterRoleBindings for a platform team, start from
 `test/openshift/values/openshift-values-gatekeeper.yaml`: a custom
-`restricted-csi` controller SCC, the platform's node SCC, `hydra_storage`
+`restricted-csi` controller SCC, the platform's node SCC, `storage-node`
 nodes only, and `rbac.createBindings: false`. `gatekeeper_test.go` checks that
 the install then holds no binding, and that the platform's bindings plus the
 install are object for object the default install.
