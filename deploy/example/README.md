@@ -19,10 +19,10 @@ parameter, every chart value, what to do when a step fails
     an NFS export -- the driver creates volumes *under* it, not the
     directory itself
 - `helm` 3.13+ and `kubectl`, both pointed at that cluster
-- Access to the driver images on the GitHub Container Registry: a GitHub
-  account in the Qumulo organization, and a classic personal access token
-  with the `read:packages` scope, SSO-authorized for that organization. Step 1
-  turns it into a pull secret.
+- Network access from every node to `ghcr.io`. The driver images are public:
+  they pull with no GitHub account, no token and no pull secret. A pull
+  secret is needed only when you install from a private mirror -- see
+  [Install in an air-gapped environment](../../docs/get-started/air-gapped.md).
 
 Don't have a real Qumulo cluster to test against? [`test/sanity/`](../../test/sanity/)
 runs the driver's own protocol conformance suite against an in-memory stand-in
