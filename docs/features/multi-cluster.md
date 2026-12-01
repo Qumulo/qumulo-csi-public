@@ -76,12 +76,24 @@ sidecars:
     enabled: true
 ```
 
+On its own, `kubectl get csistoragecapacity` prints only the object's name
+and creation time — the type carries no printer columns — so name the columns
+you want:
+
 ```console
-$ kubectl -n qumulo-csi get csistoragecapacity
-NAME          STORAGECLASS   CAPACITY
-csisc-4k2xp   qumulo-a       80Ti
-csisc-9m7rd   qumulo-b       4Ti
+$ kubectl -n qumulo-csi get csistoragecapacity \
+    -o custom-columns=NAME:.metadata.name,STORAGECLASS:.storageClassName,CAPACITY:.capacity
+NAME          STORAGECLASS     CAPACITY
+csisc-2cv77   qumulo-a-nfs3    465570Gi
+csisc-9gqbf   qumulo-a-nfs41   465570Gi
+csisc-dfthj   qumulo-b-nfs3    465560Gi
+...
 ```
+
+The names are generated, and there is one object per StorageClass that uses
+this driver — so on a cluster with many classes the list is long, and it is
+the `STORAGECLASS` column, not the row count, that tells you which array each
+figure came from.
 
 !!! note "This is for looking at, not for scheduling"
     An NFS share is reachable identically from every machine, so there is no
