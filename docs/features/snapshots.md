@@ -78,14 +78,14 @@ out of sight and moved into place, so it is never visible half-finished.
     Cross-cluster restore is refused. Two arrays behind one name number their
     snapshots independently, so the driver will not guess.
 
-!!! warning "Size the restore claim from the source volume"
+!!! note "A claim too small for its snapshot is refused"
     A snapshot taken immediately after a large write can be reported by the
     array far smaller than the data it holds — 24 KiB for about 1.2 GB in
-    testing — because the figure has not settled yet. The capacity check uses
-    that figure, so a claim smaller than the real content is accepted, and the
-    restored volume then sits over its own quota. The data restores correctly;
-    only the sizing check is fooled. Ask for at least as much as the source
-    volume held.
+    testing — because the figure has not settled yet. The driver does not
+    trust that figure alone: it also adds up the snapshot's file sizes and
+    uses the larger of the two. A claim smaller than that leaves the PVC
+    `Pending` with an `OutOfRange` event naming the minimum, before anything
+    is staged. Ask for at least the size the event names.
 
 ## Snapshots on a schedule
 
