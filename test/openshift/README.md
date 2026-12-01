@@ -59,8 +59,8 @@ overlap another live case on the same machine. Run it with
 
 Those cases assert the install as it ships. **A failure there is a finding
 about the install, not a test to relax** — and, as above, they are checks
-against a model. The live half is `live/storage_outage.py` and
-`live/storage_outage_poweroff.py`, and the `pkg/driver` side parses a captured
+against a model. The same outages are also checked on a real cluster before
+each release (see [Live checks](#live-checks)), and the `pkg/driver` side parses a captured
 RHCOS/CRI-O mountinfo (`pkg/driver/testdata/rhcos-mountinfo-crio.txt`) so the
 shared-superblock guard is exercised against real RHCOS text rather than only
 against injected values.
@@ -68,8 +68,8 @@ against injected values.
 ## Cluster changes
 
 `node_lifecycle_test.go` covers a fifth: **nodes added, removed and rebooted
-while applications run.** The behaviour is checked live, by the node-lifecycle
-scripts in `live/` (NL-01 to NL-09). What those lean on is a handful of install
+while applications run.** The behaviour is checked live before each release
+(see [Live checks](#live-checks)). What those checks lean on is a handful of install
 properties that roll out cleanly whether they are right or not, and only show
 up the day a node changes, so they are asserted here:
 
@@ -297,12 +297,10 @@ shape `test/chart` uses.
 
 ## Live checks
 
-`live/` holds the same three claims checked on a real cluster and array:
-install and uninstall, the upgrade from a pre-OpenShift release, the service
-accounts' rights, and an application-security matrix. It also holds the
-storage-outage checks and the node-lifecycle checks (nodes added, removed and
-rebooted under running writers); the regression suite runs the node-lifecycle
-checks as its `openshift-live` profile. See [live/README.md](live/README.md).
+Checks that need a real OpenShift cluster and Qumulo array -- install and
+uninstall, upgrades, outages and node lifecycle -- are run by the maintainers
+before each release. They depend on a particular lab and are not part of this
+repository; everything here runs offline or on this host.
 
 ## Running
 

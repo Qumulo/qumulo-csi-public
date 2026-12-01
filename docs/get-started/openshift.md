@@ -270,7 +270,7 @@ oc get proxy cluster -o jsonpath='{.status}'
 controller:
   proxy:
     httpsProxy: http://proxy.example.com:3128
-    noProxy: 10.0.0.13        # arrays reached directly, if any
+    noProxy: 192.0.2.10        # arrays reached directly, if any
 ```
 
 The Kubernetes API, `.svc` and `.cluster.local` are always added to the

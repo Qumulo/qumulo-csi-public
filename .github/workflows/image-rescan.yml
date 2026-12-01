@@ -1,6 +1,6 @@
-# CI-02 (CSI-CMP-14): rescan the PUBLISHED images on a schedule.
+# Rescan the PUBLISHED images on a schedule.
 #
-# The release gate (CI-01, in release.yml) scans what we are about to publish.
+# The release gate (in release.yml) scans what we are about to publish.
 # It says nothing about what we published last month: a vulnerability disclosed
 # after a release is invisible until something looks again. This workflow is
 # that something.
@@ -49,7 +49,7 @@ name: Rescan published images
 on:
   schedule:
     # 06:00 UTC every Monday. Weekly, so a disclosure is seen within 7 days and
-    # well inside the 31 days CI-02 asks for, with room for a missed run.
+    # well inside a 31-day rescan target, with room for a missed run.
     - cron: '0 6 * * 1'
   workflow_dispatch:
     inputs:

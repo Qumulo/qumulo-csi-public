@@ -181,7 +181,7 @@ jobs:
           fi
           test "$taken" -eq 0 || { echo "${VERSION} is already published; released tags are never moved. Bump VERSION." >&2; exit 1; }
 
-      # CI-01 (CSI-CMP-13): nothing is published until a CVE scan of these exact
+      # Nothing is published until a CVE scan of these exact
       # images passes. The release target builds and publishes in one step -- a
       # multi-arch manifest list can only be produced by pushing -- so the gate
       # cannot sit between its build and its push. Instead both images are built
@@ -194,7 +194,7 @@ jobs:
       # on top of it, which are the same for both platforms, and the Go binary
       # is static with no package metadata to scan. The cost is one extra local
       # build; the alternative is publishing first and scanning afterwards,
-      # which is the hole CI-01 is about.
+      # which is the hole this gate closes.
       - name: Build the images for scanning
         env:
           RH_ORG_ID: ${{ secrets.RH_ORG_ID }}
@@ -246,7 +246,7 @@ jobs:
           {
             echo "### Pre-release image CVE scan (Trivy)"
             echo
-            echo "A fixable HIGH/CRITICAL finding fails the release before anything is published (CI-01)."
+            echo "A fixable HIGH/CRITICAL finding fails the release before anything is published."
             echo
             for pair in "controller:trivy-controller.txt" "controller (fixable HIGH/CRITICAL):trivy-controller-high.txt" \
                         "node:trivy-node.txt" "node (fixable HIGH/CRITICAL):trivy-node-high.txt"; do
