@@ -120,11 +120,11 @@ func TestPlatformAppliedBindingsRestoreTheSameInstall(t *testing.T) {
 	}
 }
 
-// TestClientValuesAreAdmitted: under the client's settings the controller runs
-// under restricted-csi (a copy of restricted-v2: a uid from the namespace
-// range, nothing privileged) with no fixed uid, and the node plugin is pinned
-// to the platform team's SCC, on hydra_storage nodes only.
-func TestClientValuesAreAdmitted(t *testing.T) {
+// TestGatekeeperValuesAreAdmitted: under the Gatekeeper reference values the
+// controller runs under restricted-csi (a copy of restricted-v2: a uid from
+// the namespace range, nothing privileged) with no fixed uid, and the node
+// plugin is pinned to the platform team's SCC, on storage-node nodes only.
+func TestGatekeeperValuesAreAdmitted(t *testing.T) {
 	manifest := Render(t, gatekeeperValues(t))
 
 	ctl := manifest.Named(t, "Deployment", "-controller")
@@ -141,8 +141,8 @@ func TestClientValuesAreAdmitted(t *testing.T) {
 	assert.Equal(t, gkSCC, requiredSCC(t, node))
 	assert.Empty(t, manifest.Kinds("SecurityContextConstraints"))
 	for _, w := range []Object{ctl, node} {
-		assert.Equal(t, "true", w.Dig("spec", "template", "spec", "nodeSelector", "hydra_storage"),
-			"%s is not kept on hydra_storage nodes", w.Name())
+		assert.Equal(t, "true", w.Dig("spec", "template", "spec", "nodeSelector", "storage-node"),
+			"%s is not kept on storage-node nodes", w.Name())
 	}
 
 	// helm test runs under the same SCC as the controller, without a uid.

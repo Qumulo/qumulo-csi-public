@@ -314,7 +314,7 @@ func (e *clusterExecutor) PreflightDNS(ctx context.Context, flips []dnsFlip, ttl
 // customer running BIND, Infoblox or a cloud that is not AWS gets. When a zone
 // id *is* given, the change goes through the `aws` CLI rather than an SDK: the
 // alternative is a new module dependency in the driver's go.mod for a
-// Preview operator command, and the CLI is already on the machine of anyone
+// source-only operator command, and the CLI is already on the machine of anyone
 // who has a hosted zone id to hand.
 //
 // The exact change batch is printed before it is applied, every time, so what

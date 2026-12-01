@@ -96,14 +96,16 @@ image:
   controller:
     repository: ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller
     # Defaults to the chart's appVersion, which is the release version and the
-    # only tag a released image carries: "0.1.1", never "0.1.1-<commit>". To
-    # pin the exact image, append its digest: "0.1.1@sha256:<digest>".
+    # only tag a released image carries: "<version>", never
+    # "<version>-<commit>". To pin the exact image, append its digest:
+    # "<version>@sha256:<digest>".
     tag: ""
     # Empty lets the chart choose from the tag. A bare release tag such
-    # as "0.1.1" is moved by every publish of that version, so it is pulled
-    # Always: a node that cached an earlier 0.1.1 would otherwise keep running
-    # it, under a chart that may pass it flags it does not know. A digest, or
-    # a locally built tag carrying a "-" suffix ("0.1.1-<commit>", what
+    # as "<version>" is moved by every publish of that version, so it is
+    # pulled Always: a node that cached an earlier build of it would otherwise
+    # keep running it, under a chart that may pass it flags it does not know.
+    # A digest, or a locally built tag carrying a "-" suffix
+    # ("<version>-<commit>", what
     # `make docker-build` applies and never publishes), names one image for
     # good, so it is pulled IfNotPresent. Set a value to override; a locally
     # loaded image needs IfNotPresent or Never.

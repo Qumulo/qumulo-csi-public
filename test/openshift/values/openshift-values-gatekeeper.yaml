@@ -36,11 +36,11 @@ rbac:
   checkBindings: true
 
 # Only nodes with the Qumulo storage network. Quoted: a nodeSelector value must
-# be a string, and `--set ...hydra_storage=true` would make it a boolean the
+# be a string, and `--set ...storage-node=true` would make it a boolean the
 # API server refuses (use --set-string on the command line).
 node:
   nodeSelector:
-    hydra_storage: "true"
+    storage-node: "true"
 controller:
   nodeSelector:
-    hydra_storage: "true"
+    storage-node: "true"
