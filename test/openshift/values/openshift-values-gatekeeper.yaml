@@ -14,7 +14,7 @@
 #         --set rbac.createBindings=true --show-only templates/rbac-bindings.yaml
 #
 # Validated on OCP 4.22 by test/openshift/gatekeeper_test.go (admission model)
-# and live on the OCP lab (reports in the PR).
+# and on a live OpenShift 4.22 cluster.
 
 openshift:
   enabled: true

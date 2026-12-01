@@ -142,9 +142,9 @@ func TestADrainAlwaysLeavesAControllerReplica(t *testing.T) {
 // Two replicas on one node make that node's drain or loss an outage for every
 // storage operation. The chart asks the scheduler to spread them, softly
 // -- a hard rule would leave the second replica Pending on a single-worker
-// cluster. Soft means it can still happen (seen on the OCP lab, INS-01), which
-// is why live/controller_disruption.py drains the node with the most replicas
-// rather than assuming one each.
+// cluster. Soft means both replicas can still share a node, so a disruption
+// check must drain the node with the most replicas rather than assume one
+// each.
 func TestControllerReplicasPreferSeparateNodes(t *testing.T) {
 	deployment := Render(t, openShiftValues(t)).Named(t, "Deployment", "-controller")
 

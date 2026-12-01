@@ -54,7 +54,7 @@ func renderReadyTest(t *testing.T, args ...string) string {
 
 var oneClass = []string{
 	"--set", "storageClasses[0].name=chart-class", "--set", "storageClasses[0].basePath=/csi/volumes",
-	"--set", "storageClasses[0].secretName=qumulo-api-token", "--set", "storageClasses[0].server=10.0.0.13",
+	"--set", "storageClasses[0].secretName=qumulo-api-token", "--set", "storageClasses[0].server=192.0.2.10",
 }
 
 func TestHelmTestFilesAreInTheChart(t *testing.T) {
