@@ -228,7 +228,7 @@ func (s *ControllerServer) capacityClientFor(
 			parsed.Server, err, coParamProvisionerSecretName, coParamProvisionerSecretNamespace)
 	}
 
-	data, err := s.driver.SecretReader.GetSecret(ctx, ref.Namespace, ref.Name)
+	data, err := s.capacitySecret(ctx, ref)
 	if err != nil {
 		if IsSecretNotFound(err) {
 			return nil, "", status.Errorf(codes.FailedPrecondition,
@@ -378,6 +378,54 @@ var noQuotaHints sync.Map
 
 // noQuotaHintTTL is how long a "no quota" answer is trusted.
 const noQuotaHintTTL = 5 * time.Minute
+
+// capacitySecret reads the Secret a class names, or answers from a successful
+// read of the same Secret less than secretHintTTL ago.
+//
+// Every GetCapacity read its Secret from the Kubernetes API, and that read is
+// what paced the whole capacity loop. The controller's Kubernetes client is
+// limited to clientQPS (20) requests a second, so GetCapacity could never run
+// faster than 20 a second and each call spent about 50 ms waiting on its own
+// client while the array answered in under 5. csi-provisioner queues a fresh
+// refresh of every class after each CreateVolume and DeleteVolume, so after
+// a burst of provisioning its capacity queue held thousands of entries (14,000
+// after 100 claims created and deleted, 146,000 after 5,000) and drained them
+// at that 20 a second. A StorageClass created meanwhile got no
+// CSIStorageCapacity until its turn came, and a WaitForFirstConsumer pod on it
+// stayed unschedulable ("did not have enough free storage") for minutes.
+//
+// The hints live on the ControllerServer, in memory only, and are never
+// logged. A hint only, like freeSpaceHints and noQuotaHints: only a successful read is
+// remembered, so a class whose Secret is missing or refused still fails with
+// its own classified error on every poll, and a Secret created later is seen
+// on the next one. A rotated or edited Secret takes effect within the TTL --
+// the price of the hint, and the same window freeSpaceHints already gives a
+// revoked token. Rule 4 is kept: nothing watches the API; an expired hint is
+// simply read again. Losing the hint costs one read.
+func (s *ControllerServer) capacitySecret(ctx context.Context, ref secretRef) (map[string][]byte, error) {
+	if v, ok := s.secretHints.Load(ref); ok {
+		if hint := v.(secretHint); capacityNow().Sub(hint.at) < secretHintTTL {
+			return hint.data, nil
+		}
+	}
+	data, err := s.driver.SecretReader.GetSecret(ctx, ref.Namespace, ref.Name)
+	if err == nil {
+		s.secretHints.Store(ref, secretHint{data: data, at: capacityNow()})
+	}
+	return data, err
+}
+
+// secretHint is one remembered Secret read and when it was made.
+type secretHint struct {
+	data map[string][]byte
+	at   time.Time
+}
+
+// secretHintTTL is how long a Secret read is reused by GetCapacity. Long
+// enough that one poll of every class reads each Secret once, short enough
+// that a rotated token is picked up well inside csi-provisioner's one-minute
+// poll.
+const secretHintTTL = 10 * time.Second
 
 // capacityNow is the clock the hint is aged by; tests replace it.
 var capacityNow = time.Now
