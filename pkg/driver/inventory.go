@@ -400,7 +400,7 @@ func (s *ControllerServer) clientForClass(
 		return nil, &secretReadError{ref: ref, err: err}
 	}
 
-	token, err := tokenFromSecret(data, ref)
+	token, err := tokenForEndpoint(data, ref, class.params.Server, class.params.APIURL)
 	if err != nil {
 		return nil, err
 	}

@@ -167,17 +167,34 @@ func secretRefFromParams(params map[string]string) (secretRef, error) {
 	return ref, nil
 }
 
-// tokenFromSecret pulls the Qumulo API token out of a Secret's data.
-func tokenFromSecret(data map[string][]byte, ref secretRef) (string, error) {
-	token := strings.TrimSpace(string(data[secretKeyToken]))
-	if token == "" {
-		keys := make([]string, 0, len(data))
-		for key := range data {
-			keys = append(keys, key)
-		}
-		slices.Sort(keys)
-		return "", fmt.Errorf("secret %s has no %q key (it has: %s)",
-			ref, secretKeyToken, strings.Join(keys, ", "))
+// tokenForEndpoint picks the Qumulo API token for the cluster a client for
+// (server, apiURL) dials, out of a Secret's data.
+//
+// It applies clientFor's rule: the token keyed by the host this call dials,
+// then the plain "token" key. A Secret serving several arrays -- the layout the
+// chart README shows for replication, a token per array keyed by address --
+// therefore gives each array its own token, and a Secret with only a "token"
+// key behaves as it always has. Capacity and inventory used to read the
+// "token" key alone, so with such a Secret they sent one array's token to
+// another (HTTP 401), and a Secret keyed by address only failed outright.
+//
+// Like clientFor, it never falls back to the StorageClass server's key when
+// the endpoint is another host. The error names the keys looked for and the
+// keys the Secret has, never a value.
+func tokenForEndpoint(data map[string][]byte, ref secretRef, server, apiURL string) (string, error) {
+	host := hostOfURL(dialledEndpoint(server, apiURL))
+	var keyed string
+	if host != "" {
+		keyed = string(data[host])
 	}
-	return token, nil
+	if token := firstNonEmpty(keyed, string(data[secretKeyToken])); token != "" {
+		return token, nil
+	}
+	keys := make([]string, 0, len(data))
+	for key := range data {
+		keys = append(keys, key)
+	}
+	slices.Sort(keys)
+	return "", fmt.Errorf("secret %s has neither a key named %q, the host this call dials, nor a %q key (it has: %s)",
+		ref, host, secretKeyToken, strings.Join(keys, ", "))
 }

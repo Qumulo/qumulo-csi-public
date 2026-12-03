@@ -1426,6 +1426,17 @@ func (s *ControllerServer) rollbackVolume(ctx context.Context, client qumulo.Cli
 	}
 }
 
+// dialledEndpoint is the base URL a client for (server, apiURL) dials: apiURL
+// when set, else the server on the default API port. Shared by clientFor and
+// tokenForEndpoint so the host a token is looked up under is always the host
+// the call reaches.
+func dialledEndpoint(server, apiURL string) string {
+	if base := strings.TrimRight(strings.TrimSpace(apiURL), "/"); base != "" {
+		return base
+	}
+	return "https://" + net.JoinHostPort(server, defaultAPIPort)
+}
+
 // clientFor builds a Qumulo API client for the cluster a single request names.
 //
 // This is what makes the controller stateless across clusters: the endpoint
@@ -1456,10 +1467,7 @@ func (s *ControllerServer) clientFor(server, apiURL string, secrets map[string]s
 				"Set the server parameter on the StorageClass")
 	}
 
-	baseURL := strings.TrimRight(strings.TrimSpace(apiURL), "/")
-	if baseURL == "" {
-		baseURL = "https://" + net.JoinHostPort(server, defaultAPIPort)
-	}
+	baseURL := dialledEndpoint(server, apiURL)
 
 	// The token keyed by the host this call dials, then the plain "token"
 	// key: the rule the replication service already applies to its Secret
