@@ -362,7 +362,7 @@ func TestGetCapacityCredentialFailuresAreFailedPrecondition(t *testing.T) {
 			reader: &fakeSecretReader{secrets: map[string]map[string][]byte{
 				"ns/s": {"password": []byte("nope")},
 			}},
-			wantMsg: `has no "token" key`,
+			wantMsg: `nor a "token" key (it has: password)`,
 		},
 		{
 			name: "secret reference is templated",

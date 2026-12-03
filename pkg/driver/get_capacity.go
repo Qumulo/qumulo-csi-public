@@ -262,7 +262,7 @@ func (s *ControllerServer) capacityClientFor(
 			"GetCapacity: reading Secret %s for cluster %q: %v", ref, parsed.Server, err)
 	}
 
-	token, err := tokenFromSecret(data, ref)
+	token, err := tokenForEndpoint(data, ref, parsed.Server, parsed.APIURL)
 	if err != nil {
 		return nil, "", status.Errorf(codes.FailedPrecondition,
 			"GetCapacity: no credential for cluster %q: %v", parsed.Server, err)
