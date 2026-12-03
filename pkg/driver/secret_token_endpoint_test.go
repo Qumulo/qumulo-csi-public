@@ -21,8 +21,8 @@ import (
 func TestTokenForEndpointPicksTheDialledHostsToken(t *testing.T) {
 	ref := secretRef{Namespace: "qumulo-csi", Name: "tokens"}
 	multi := map[string][]byte{
-		"10.0.0.13":            []byte("token-a"),
-		"10.0.14.5":            []byte("token-cnq"),
+		"192.0.2.10":           []byte("token-a"),
+		"198.51.100.50":        []byte("token-cnq"),
 		"qumulo-b.example.com": []byte("token-b-name"),
 		"fd00::7":              []byte("token-v6"),
 		secretKeyToken:         []byte("token-a"),
@@ -37,28 +37,28 @@ func TestTokenForEndpointPicksTheDialledHostsToken(t *testing.T) {
 		wantErr string
 	}{
 		{name: "only a token key: unchanged behaviour",
-			data: map[string][]byte{secretKeyToken: []byte("only")}, server: "10.0.0.13", want: "only"},
-		{name: "host key equal to token", data: multi, server: "10.0.0.13", want: "token-a"},
+			data: map[string][]byte{secretKeyToken: []byte("only")}, server: "192.0.2.10", want: "only"},
+		{name: "host key equal to token", data: multi, server: "192.0.2.10", want: "token-a"},
 		{name: "host key differs from token: the dialled array's token wins",
-			data: multi, server: "10.0.14.5", want: "token-cnq"},
+			data: multi, server: "198.51.100.50", want: "token-cnq"},
 		{name: "host keys only, no token key",
-			data: map[string][]byte{"10.0.14.5": []byte("token-cnq")}, server: "10.0.14.5", want: "token-cnq"},
+			data: map[string][]byte{"198.51.100.50": []byte("token-cnq")}, server: "198.51.100.50", want: "token-cnq"},
 		{name: "apiUrl names another host: its key, never the server's",
-			data: multi, server: "10.0.14.5", apiURL: "https://10.0.0.13:8000", want: "token-a"},
+			data: multi, server: "198.51.100.50", apiURL: "https://192.0.2.10:8000", want: "token-a"},
 		{name: "apiUrl host has no key: token, not the server's key",
-			data:   map[string][]byte{"10.0.14.5": []byte("token-cnq"), secretKeyToken: []byte("fallback")},
-			server: "10.0.14.5", apiURL: "https://mgmt.example.com:8000/", want: "fallback"},
+			data:   map[string][]byte{"198.51.100.50": []byte("token-cnq"), secretKeyToken: []byte("fallback")},
+			server: "198.51.100.50", apiURL: "https://mgmt.example.com:8000/", want: "fallback"},
 		{name: "hostname server", data: multi, server: "qumulo-b.example.com", want: "token-b-name"},
 		{name: "IPv6 server", data: multi, server: "fd00::7", want: "token-v6"},
 		{name: "IPv6 apiUrl with port", data: multi, server: "x", apiURL: "https://[fd00::7]:8000", want: "token-v6"},
 		{name: "whitespace around the value is trimmed",
-			data: map[string][]byte{"10.0.14.5": []byte("  token-cnq\n")}, server: "10.0.14.5", want: "token-cnq"},
+			data: map[string][]byte{"198.51.100.50": []byte("  token-cnq\n")}, server: "198.51.100.50", want: "token-cnq"},
 		{name: "blank host key falls through to token",
-			data:   map[string][]byte{"10.0.14.5": []byte("  "), secretKeyToken: []byte("fallback")},
-			server: "10.0.14.5", want: "fallback"},
+			data:   map[string][]byte{"198.51.100.50": []byte("  "), secretKeyToken: []byte("fallback")},
+			server: "198.51.100.50", want: "fallback"},
 		{name: "neither key: names both keys and the Secret's keys, no values",
-			data: map[string][]byte{"10.9.9.9": []byte("secret-value")}, server: "10.0.14.5",
-			wantErr: `secret qumulo-csi/tokens has neither a key named "10.0.14.5", the host this call dials, nor a "token" key (it has: 10.9.9.9)`},
+			data: map[string][]byte{"203.0.113.60": []byte("secret-value")}, server: "198.51.100.50",
+			wantErr: `secret qumulo-csi/tokens has neither a key named "198.51.100.50", the host this call dials, nor a "token" key (it has: 203.0.113.60)`},
 	}
 
 	for _, tc := range cases {
@@ -78,9 +78,9 @@ func TestTokenForEndpointPicksTheDialledHostsToken(t *testing.T) {
 // TestDialledEndpointMatchesClientFor pins the shared endpoint rule: the host a
 // token is looked up under is the host clientFor dials.
 func TestDialledEndpointMatchesClientFor(t *testing.T) {
-	require.Equal(t, "https://10.0.0.13:8000", dialledEndpoint("10.0.0.13", ""))
+	require.Equal(t, "https://192.0.2.10:8000", dialledEndpoint("192.0.2.10", ""))
 	require.Equal(t, "https://[fd00::7]:8000", dialledEndpoint("fd00::7", ""))
-	require.Equal(t, "https://mgmt.example.com:8000", dialledEndpoint("10.0.0.13", " https://mgmt.example.com:8000/ "))
+	require.Equal(t, "https://mgmt.example.com:8000", dialledEndpoint("192.0.2.10", " https://mgmt.example.com:8000/ "))
 }
 
 // recordingDriver builds a ControllerServer whose clients remember the
@@ -117,14 +117,14 @@ func newRecordingCapacityServer(t *testing.T, reader SecretReader, used *[]token
 func TestGetCapacityUsesTheDialledArraysTokenFromAMultiArraySecret(t *testing.T) {
 	reader := &fakeSecretReader{secrets: map[string]map[string][]byte{
 		"qumulo-csi/qumulo-replication-tokens": {
-			"10.0.0.13":    []byte("token-a"),
-			"10.0.2.7":     []byte("token-b"),
-			"10.0.14.5":    []byte("token-cnq"),
-			secretKeyToken: []byte("token-a"),
+			"192.0.2.10":    []byte("token-a"),
+			"192.0.2.20":    []byte("token-b"),
+			"198.51.100.50": []byte("token-cnq"),
+			secretKeyToken:  []byte("token-a"),
 		},
 	}}
 
-	for server, want := range map[string]string{"10.0.14.5": "token-cnq", "10.0.2.7": "token-b", "10.0.0.13": "token-a"} {
+	for server, want := range map[string]string{"198.51.100.50": "token-cnq", "192.0.2.20": "token-b", "192.0.2.10": "token-a"} {
 		t.Run(server, func(t *testing.T) {
 			var used []tokenUse
 			srv := newRecordingCapacityServer(t, reader, &used)
@@ -145,12 +145,12 @@ func TestGetCapacityUsesTheDialledArraysTokenFromAMultiArraySecret(t *testing.T)
 // Secret keyed by address needs no "token" key; capacity used to refuse it.
 func TestGetCapacityAcceptsASecretKeyedByAddressOnly(t *testing.T) {
 	reader := &fakeSecretReader{secrets: map[string]map[string][]byte{
-		"qumulo-csi/by-address": {"10.0.14.5": []byte("token-cnq")},
+		"qumulo-csi/by-address": {"198.51.100.50": []byte("token-cnq")},
 	}}
 	var used []tokenUse
 	srv := newRecordingCapacityServer(t, reader, &used)
 	_, err := srv.GetCapacity(context.Background(), &csi.GetCapacityRequest{
-		Parameters: capacityParams("10.0.14.5", "/csi/vol", "qumulo-csi", "by-address"),
+		Parameters: capacityParams("198.51.100.50", "/csi/vol", "qumulo-csi", "by-address"),
 	})
 	require.NoError(t, err)
 	require.Equal(t, "token-cnq", used[0].token)
@@ -160,16 +160,16 @@ func TestGetCapacityAcceptsASecretKeyedByAddressOnly(t *testing.T) {
 // FailedPrecondition, naming what was looked for.
 func TestGetCapacityStillRefusesASecretWithNoUsableKey(t *testing.T) {
 	reader := &fakeSecretReader{secrets: map[string]map[string][]byte{
-		"qumulo-csi/other": {"10.0.0.13": []byte("token-a")},
+		"qumulo-csi/other": {"192.0.2.10": []byte("token-a")},
 	}}
 	var used []tokenUse
 	srv := newRecordingCapacityServer(t, reader, &used)
 	_, err := srv.GetCapacity(context.Background(), &csi.GetCapacityRequest{
-		Parameters: capacityParams("10.0.14.5", "/csi/vol", "qumulo-csi", "other"),
+		Parameters: capacityParams("198.51.100.50", "/csi/vol", "qumulo-csi", "other"),
 	})
 	require.Error(t, err)
 	require.Equal(t, codes.FailedPrecondition, status.Code(err))
-	require.Contains(t, err.Error(), `key named "10.0.14.5"`)
+	require.Contains(t, err.Error(), `key named "198.51.100.50"`)
 	require.NotContains(t, err.Error(), "token-a")
 	require.Empty(t, used, "no client may be built without a credential for the dialled array")
 }
@@ -180,17 +180,17 @@ func TestGetCapacityStillRefusesASecretWithNoUsableKey(t *testing.T) {
 func TestClientForClassUsesEachClassesArrayToken(t *testing.T) {
 	reader := &fakeSecretReader{secrets: map[string]map[string][]byte{
 		"qumulo-csi/qumulo-replication-tokens": {
-			"10.0.0.13":    []byte("token-a"),
-			"10.0.14.5":    []byte("token-cnq"),
-			secretKeyToken: []byte("token-a"),
+			"192.0.2.10":    []byte("token-a"),
+			"198.51.100.50": []byte("token-cnq"),
+			secretKeyToken:  []byte("token-a"),
 		},
 	}}
 	var used []tokenUse
 	srv := newRecordingCapacityServer(t, reader, &used)
 
 	for _, tc := range []struct{ name, server, apiURL, want string }{
-		{"qumulo-nfs41", "10.0.0.13", "", "token-a"},
-		{"qumulo-cnq-nfs3", "10.0.14.5", "https://10.0.14.5:8000", "token-cnq"},
+		{"qumulo-nfs41", "192.0.2.10", "", "token-a"},
+		{"qumulo-cnq-nfs3", "198.51.100.50", "https://198.51.100.50:8000", "token-cnq"},
 	} {
 		class := managedClass{
 			name:   tc.name,
