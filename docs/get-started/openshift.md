@@ -18,7 +18,7 @@ proxy and CA failures, monitoring and uninstall — see
 | | Supported |
 |---|---|
 | OpenShift Container Platform | 4.22 |
-| Kubernetes | 1.35 and later |
+| Kubernetes | 1.35 (the version OpenShift 4.22 ships) |
 | Node operating system | RHCOS 9.8 |
 | NFS | 4.1 and 3 |
 | Architectures | `x86_64`, `aarch64` |

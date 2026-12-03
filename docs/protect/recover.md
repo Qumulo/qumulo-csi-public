@@ -93,6 +93,7 @@ Details and the handle format: [Restore from a backup tool's snapshot](restore.m
 | A corrupt volume | restore to a **new** PVC and cut over; do not restore over the live one |
 | An array unreachable | the `hard` mount pauses and resumes; pods block rather than losing data |
 | An array or site lost | promote the DR copy, then repoint claims |
+| A planned move to the DR array | **stop every writer first** — appends made after the freeze are lost without any error ([why](../reference/known-issues.md#appends-made-after-a-planned-freeze-are-not-replicated)) — then [promote](replicate.md#planned-versus-forced-failover) |
 | A driver release gone wrong | roll the Helm release back with `helm rollback` |
 
 !!! note "What is **not** backed up by any of this"

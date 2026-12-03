@@ -3,7 +3,7 @@
 What works and what it does not do — the authoritative capability list for
 driver **0.1.4**.
 
-Driver **0.1.4** · CSI spec **v1.13.0** · Kubernetes **1.35+** ·
+Driver **0.1.4** · CSI spec **v1.13.0** · Kubernetes **1.35, 1.36** (tested) ·
 Platforms **linux/amd64**, **linux/arm64** (both validated natively) ·
 Plugin name `csi.qumulo.com`
 
@@ -18,7 +18,7 @@ default) or as its own dedicated NFS export (`dedicated-export`).
 
 | Platform | Supported | Notes |
 |---|---|---|
-| Kubernetes | 1.35 and later | `kubeVersion: ">=1.35.0-0"`; the end-to-end matrix is 1.35.6 and 1.36.0 |
+| Kubernetes | 1.35 and 1.36 | Tested on 1.35.6 and 1.36.0. The chart requires 1.35 or later (`kubeVersion: ">=1.35.0-0"`), so it installs on a later version, but a later version is untested. |
 | OpenShift Container Platform | 4.22 | Same chart, same `helm install`. The chart detects OpenShift and renders its own least-privilege SCC for the node plugin. 4.21 and older ship Kubernetes 1.34 and are refused. |
 | Node operating system | RHCOS 9.8 validated on OpenShift; any Linux with `mount.nfs` elsewhere | |
 | Architectures | `linux/amd64`, `linux/arm64` | both validated natively |
