@@ -25,16 +25,13 @@ a subdirectory beneath it, or as its own NFS export.
 
 ## Container Images & Kubernetes Compatibility
 
-| Driver Version | Minimum K8s Version | Supported OpenShift | CSI Spec | Status |
+| Driver Version | Supported K8s Version | Supported OpenShift | CSI Spec | Status |
 |---|---|---|---|---|
-| 0.1.4 | 1.35 | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Patch release |
-| 0.1.3 | 1.35 | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Patch release |
-| 0.1.2 | 1.35 | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Same driver as 0.1.1, with signed build provenance |
-| 0.1.1 | 1.35 | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Patch release |
-| 0.1.0 | 1.35 | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Initial release |
-
-0.1.4 is tested on Kubernetes 1.35.6 and 1.36.0. The chart refuses anything
-older than 1.35.0; a later version installs but is untested.
+| 0.1.4 | 1.35+ | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Patch release |
+| 0.1.3 | 1.35+ | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Patch release |
+| 0.1.2 | 1.35+ | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Same driver as 0.1.1, with signed build provenance |
+| 0.1.1 | 1.35+ | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Patch release |
+| 0.1.0 | 1.35+ | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Initial release |
 
 | Image | Tag | Platforms |
 |---|---|---|

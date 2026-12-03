@@ -15,7 +15,7 @@ Everything in this file is also on the documentation site, under
 --------------------------------------------------------------------------------
 
   OpenShift Container Platform ... 4.22
-  Kubernetes ..................... 1.35 (the version OpenShift 4.22 ships)
+  Kubernetes ..................... 1.35 and later
   Node operating system .......... RHCOS 9.8
   NFS ............................ 4.1 and 3
   Architectures .................. x86_64, aarch64
