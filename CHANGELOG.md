@@ -10,16 +10,6 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [Unreleased]
 
-### Fixed
-
-- Capacity reporting (`GetCapacity`) and the inventory RPCs (`ListVolumes`,
-  `ControllerGetVolume`) now pick a class's token the way every other RPC
-  does: the Secret key named after the array the call dials, then `token`.
-  They read `token` alone, so a Secret holding a token per array -- the layout
-  the chart README shows for replication -- sent one array's token to another
-  (HTTP 401, and `ListVolumes` failed as a whole), and a Secret keyed by
-  address only was refused. A Secret with only a `token` key behaves as before.
-
 ## [0.1.4] - 2026-12-03
 
 A docs, chart and release-process release. The driver behaves as in 0.1.3;
@@ -60,6 +50,13 @@ the only code change is the `qumulo-csi-repoint` help text.
   image is still pulling.
 - The `helm test` volume check's `ubi-minimal` image is pinned to a build with
   the `sqlite-libs` HIGH vulnerabilities fixed.
+- Capacity reporting (`GetCapacity`) and the inventory RPCs (`ListVolumes`,
+  `ControllerGetVolume`) now pick a class's token the way every other RPC
+  does: the Secret key named after the array the call dials, then `token`.
+  They read `token` alone, so a Secret holding a token per array -- the layout
+  the chart README shows for replication -- sent one array's token to another
+  (HTTP 401, and `ListVolumes` failed as a whole), and a Secret keyed by
+  address only was refused. A Secret with only a `token` key behaves as before.
 
 ### Upgrading
 
