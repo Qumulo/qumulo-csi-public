@@ -4,8 +4,7 @@
 
 ??? question "Which Kubernetes versions are supported?"
     1.35 and 1.36, tested on 1.35.6 and 1.36.0. The chart requires 1.35 or
-    later (`kubeVersion: ">=1.35.0-0"`), so it installs on a later version, but
-    a later version is untested. See
+    later (`kubeVersion: ">=1.35.0-0"`), See
     [Prerequisites](../get-started/prerequisites.md).
 
 ??? question "Can one installation serve more than one Qumulo cluster?"
