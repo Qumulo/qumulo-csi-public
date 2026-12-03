@@ -29,7 +29,7 @@ a subdirectory beneath it, or as its own NFS export.
 |---|---|---|---|---|
 | 0.1.4 | 1.35+ | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Patch release |
 | 0.1.3 | 1.35+ | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Patch release |
-| 0.1.2 | 1.35+ | OCP 4.22 (RHCOS 9.8) | v1.13.0 | First release built from this repository |
+| 0.1.2 | 1.35+ | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Same driver as 0.1.1, with signed build provenance |
 | 0.1.1 | 1.35+ | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Patch release |
 | 0.1.0 | 1.35+ | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Initial release |
 

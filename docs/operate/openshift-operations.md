@@ -222,7 +222,7 @@ command above.
 
 !!! note "Not yet a pre-install hook"
     Creating the SCC in a Helm `pre-install` hook would remove the window
-    entirely. That change is open and not made in 0.1.0.
+    entirely. That change is open.
 
 ## Upgrades
 

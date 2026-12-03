@@ -27,33 +27,19 @@ the only code change is the `qumulo-csi-repoint` help text.
 
 ### Added
 
-- Every release checks that customers can pull what it publishes, with no
-  credentials: each image the chart deploys before the chart is pushed, and the
-  published chart and every image it names right after. The weekly rescan runs
-  the same check. A package that is not public stops the release.
-- The release workflow creates the GitHub Release itself, titled
-  `v<VERSION>`, with the version's CHANGELOG section as its notes and the
-  packaged chart and a checksums file attached. It refuses to build when that
-  section is missing, empty or not dated.
+- Every release checks that the chart and every image it deploys can be
+  pulled with no credentials, before and after publishing. The weekly rescan
+  repeats the check.
+- Every release has a GitHub Release titled `v<VERSION>`, with that version's
+  CHANGELOG section as its notes and the packaged chart and a checksums file
+  attached.
 
 ### Changed
 
-- A release is built only from the tag `v<VERSION>`; a run from any other ref,
-  a branch included, is refused, so the provenance of every release verifies
-  against its tag.
-- The version check also holds the chart's `version` and every
-  `--version X.Y.Z` in the README and docs to `VERSION`.
-- The commit-author check also runs on every push to `main` and `release_*`.
-- CI steps run with `pipefail`, so a failing `make test`, lint or csi-sanity
-  run fails its check instead of passing through `tee`.
+- Each release is built from its tag `v<VERSION>`, so its provenance verifies
+  against that tag.
 - `qumulo-csi-repoint` no longer calls itself Preview; its help and the docs
   say it is not published in a release and is run from a source checkout.
-
-### Removed
-
-- The OpenShift live-check scripts (`test/openshift/live/`). They were written
-  for one lab and could not run anywhere else; the maintainers run live checks
-  before each release.
 
 ### Fixed
 
@@ -68,7 +54,7 @@ the only code change is the `qumulo-csi-repoint` help text.
   page is in the site navigation; the Kerberos section covers `gssproxy` for
   non-root pods and naming the array by DNS name; FIPS support is stated.
 - Docs and examples no longer say the images are private or ask for a pull
-  secret, and examples use neutral addresses and node labels.
+  secret.
 - Docs: the verify page shows output captured from a real install, and says
   that on a first install a sidecar can restart once or twice while the driver
   image is still pulling.
@@ -80,30 +66,21 @@ the only code change is the `qumulo-csi-repoint` help text.
 - `helm upgrade` from 0.1.3 with `--version 0.1.4` changes no Kubernetes object
   except the image tags and the chart labels; the `helm test` volume check uses
   the new `ubi-minimal` pin.
-- The `v0.1.3` git tag names the 0.1.2 source commit (`33a03df`): 0.1.3 was
-  published from `main` while the tag stayed on the earlier commit, so
-  `gh attestation verify --source-ref refs/tags/v0.1.3` fails for the 0.1.3
-  images and chart. 0.1.4 is built from its own tag `v0.1.4` and verifies
-  against it.
+- The `v0.1.3` git tag names the 0.1.2 source commit (`33a03df`), so
+  `gh attestation verify --source-ref refs/tags/v0.1.3` does not verify the
+  0.1.3 images and chart. 0.1.4 supersedes 0.1.3; it is built from its tag
+  `v0.1.4` and verifies against it.
 
 ## [0.1.3] - 2026-11-29
 
 ### Added
 
-- The release workflow scans both driver images before it publishes anything.
-  Both are built from the release commit and scanned with Trivy; a
-  fixable HIGH or CRITICAL fails the release before anything reaches the
-  registry, so a known vulnerability can no longer be published. Previously
-  the only gating scan ran on pull requests and the release path had none.
-- `image-rescan.yml` rescans the latest released images every Monday and on
-  demand. It pulls each image by tag rather than rebuilding, so it
-  reports what a customer who pulled that tag actually has. A fixable HIGH or
-  CRITICAL fails the run; the remedy is a new VERSION, because released tags
-  are never moved. The scheduled scan covers `VERSION`: the latest release is
-  the supported one. An older tag can be scanned on demand by running the
-  workflow with that version, and `test/release/supported-versions.txt` is an
-  optional override for when an older release genuinely needs covering on the
-  schedule -- it is absent by default, and absent means `VERSION` alone.
+- Both driver images are scanned with Trivy before a release is published; a
+  fixable HIGH or CRITICAL stops the release.
+- The latest released images are rescanned every week, pulled by tag exactly
+  as a customer pulls them. A fixable HIGH or CRITICAL found later is fixed in
+  a new version: a released tag is never moved, so a version always names the
+  same images.
 
 ### Changed
 
@@ -112,8 +89,7 @@ the only code change is the `qumulo-csi-repoint` help text.
   cluster. false is the right choice for shared NFS volumes: with true the
   kubelet mounts a volume with one pod's SELinux context, and pods with
   different contexts could not share it. The field is mutable, so
-  `helm upgrade` applies it without a reinstall. Asked for by an OpenShift
-  compliance review (an explicit setting rather than a default).
+  `helm upgrade` applies it without a reinstall.
 
 ### Fixed
 
@@ -125,20 +101,19 @@ the only code change is the `qumulo-csi-repoint` help text.
 
 ## [0.1.2] - 2026-11-26
 
-The first release built and published from this repository. The driver code
-is that of 0.1.1.
+The driver code is that of 0.1.1. This release adds signed build
+provenance.
 
 ### Added
 
-- `release.yml` builds both driver images (`linux/amd64`, `linux/arm64`) and
-  the Helm chart from this repository and publishes them to
-  `ghcr.io/qumulo/qumulo-csi-public` on a `v<VERSION>` tag. It refuses a
-  version that is already published, so a released tag is never moved.
+- Both driver images (`linux/amd64`, `linux/arm64`) and the Helm chart are
+  published to `ghcr.io/qumulo/qumulo-csi-public`. A published version is
+  never republished, so a released tag is never moved.
 - Signed build provenance (SLSA, Sigstore) for both images, the chart and the
   csi-addons sidecar, pushed next to each artifact. Verify with
   `gh attestation verify oci://<image>:<tag> --owner Qumulo`.
-- `release-sidecar.yml` publishes the csi-addons sidecar rebuild on its own
-  tag, `v0.15.1-qumulo.2`, which the chart pins by digest.
+- The csi-addons sidecar rebuild is published on its own tag,
+  `v0.15.1-qumulo.2`, which the chart pins by digest.
 
 ## [0.1.1] - 2026-11-20
 
@@ -220,11 +195,10 @@ is that of 0.1.1.
   `--version 0.1.1`. The commit is still compiled into the driver and reported
   by `qumulo-csi-driver -version`; it is no longer part of any published name.
   See *Upgrading*.
-- Internal tracker identifiers no longer appear in anything the driver emits.
-  0.1.0 carried them in log messages, command-line help and the chart's
-  installation refusals, as a bracketed code at the end of a sentence. The
-  wording is otherwise unchanged; only those codes are gone. Any alerting or
-  log parsing that matched on them needs updating.
+- Log messages, command-line help and the chart's installation refusals no
+  longer end with a bracketed reference code. The wording is otherwise
+  unchanged. Any alerting or log parsing that matched on those codes needs
+  updating.
 - Go 1.27.3 → 1.27.4.
 
 ### Removed
@@ -292,8 +266,8 @@ is that of 0.1.1.
 
 ### Security
 
-- CI fails the build on any fixable HIGH or CRITICAL CVE in any image the chart
-  deploys — driver images, sidecars and test images alike.
+- A build is not released while any image the chart deploys — driver images,
+  sidecars and test images alike — has a fixable HIGH or CRITICAL CVE.
 - Go 1.27.4 for a `net/http` advisory.
 - `golang.org/x/net` `v0.60.0` → `v0.62.0` for two advisories. Also
   `golang.org/x/sys` `v0.49.0`, `golang.org/x/term` `v0.47.0`,
@@ -334,14 +308,7 @@ is that of 0.1.1.
   restore, replication and disaster recovery, mount options, access control,
   and Prometheus metrics. Requires Kubernetes 1.35.0 or later.
 
-<!--
-No release tags exist in either repository yet, so the compare links below
-resolve only once v0.1.0 and v0.1.1 are tagged.
--->
-
 [Unreleased]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.4...HEAD
-[0.1.4]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.3...v0.1.4
-[0.1.3]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.2...v0.1.3
-[0.1.2]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.1...v0.1.2
-[0.1.1]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.0
+[0.1.4]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.4
+[0.1.3]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.3
+[0.1.2]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.2
