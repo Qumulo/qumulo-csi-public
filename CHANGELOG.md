@@ -12,8 +12,9 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [0.1.4] - 2026-12-03
 
-A docs, chart and release-process release. The driver behaves as in 0.1.3;
-the only code change is the `qumulo-csi-repoint` help text.
+A docs, chart and release-process release, with two capacity-reporting fixes
+in the controller: per-array Secret tokens, and capacity reporting catching up
+slowly after many volumes are created or deleted. See Fixed.
 
 ### Added
 
@@ -57,6 +58,13 @@ the only code change is the `qumulo-csi-repoint` help text.
   the chart README shows for replication -- sent one array's token to another
   (HTTP 401, and `ListVolumes` failed as a whole), and a Secret keyed by
   address only was refused. A Secret with only a `token` key behaves as before.
+- After many volumes were created or deleted, a pod using a newly created
+  StorageClass could stay unschedulable for minutes ("did not have enough free
+  storage") while capacity reporting caught up. Each capacity check read the
+  StorageClass's Secret from the Kubernetes API, which held capacity reporting
+  to 20 checks a second. The controller now reuses a Secret it read in the
+  last 10 seconds, so a changed token takes effect within 10 seconds; a
+  missing or unreadable Secret is still read on every check.
 
 ### Upgrading
 

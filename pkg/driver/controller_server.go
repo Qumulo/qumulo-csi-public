@@ -61,6 +61,10 @@ type ControllerServer struct {
 	// a directory the first call is about to roll back.
 	createLocks *keyedLocks
 
+	// secretHints remembers GetCapacity's recent Secret reads, by namespace
+	// and name. See capacitySecret.
+	secretHints sync.Map
+
 	// restoreProgress carries a restore's walk bookkeeping from one attempt
 	// to the next. See restoreProgress.
 	restoreProgress *restoreProgress
