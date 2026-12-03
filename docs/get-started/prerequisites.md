@@ -10,8 +10,7 @@ Everything to have ready before [installing](install.md).
 
 ## Checklist
 
-- [ ] Kubernetes 1.35 or 1.36 (tested on 1.35.6 and 1.36.0; the chart refuses
-      anything older than 1.35.0, and a later version installs but is untested)
+- [ ] Kubernetes 1.35
 - [ ] Helm 3.13 or later
 - [ ] Cluster-admin rights on the Kubernetes cluster
 - [ ] A Qumulo cluster your worker nodes can reach over **NFS**
