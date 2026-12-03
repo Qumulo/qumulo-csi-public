@@ -31,19 +31,8 @@ the only code change is the `qumulo-csi-repoint` help text.
 - A release is built only from the tag `v<VERSION>`; a run from any other ref,
   a branch included, is refused, so the provenance of every release verifies
   against its tag.
-- The version check also holds the chart's `version` and every
-  `--version X.Y.Z` in the README and docs to `VERSION`.
-- The commit-author check also runs on every push to `main` and `release_*`.
-- CI steps run with `pipefail`, so a failing `make test`, lint or csi-sanity
-  run fails its check instead of passing through `tee`.
 - `qumulo-csi-repoint` no longer calls itself Preview; its help and the docs
   say it is not published in a release and is run from a source checkout.
-
-### Removed
-
-- The OpenShift live-check scripts (`test/openshift/live/`). They were written
-  for one lab and could not run anywhere else; the maintainers run live checks
-  before each release.
 
 ### Fixed
 
@@ -58,7 +47,7 @@ the only code change is the `qumulo-csi-repoint` help text.
   page is in the site navigation; the Kerberos section covers `gssproxy` for
   non-root pods and naming the array by DNS name; FIPS support is stated.
 - Docs and examples no longer say the images are private or ask for a pull
-  secret, and examples use neutral addresses and node labels.
+  secret.
 - Docs: the verify page shows output captured from a real install, and says
   that on a first install a sidecar can restart once or twice while the driver
   image is still pulling.
