@@ -10,6 +10,18 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [Unreleased]
 
+### Fixed
+
+- The bundled dashboard no longer shows a blank page in the OpenShift console
+  (Observe > Dashboards). Its "Qumulo array" variable held its query as an
+  object, which the console's dashboard plugin cannot read. The query is now
+  plain text, which Grafana also reads.
+- The dashboard's three table panels (Build, Reported state, Volumes without
+  protection) now draw in the OpenShift console instead of showing "panel.styles
+  attribute not found". The console reads table columns only from the older
+  `styles` list, which the tables now carry as well; Grafana ignores it.
+- Chart tests now fail on either problem.
+
 ## [0.1.4] - 2026-12-03
 
 A docs, chart and release-process release, with two capacity-reporting fixes

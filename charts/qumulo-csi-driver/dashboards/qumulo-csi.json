@@ -209,7 +209,49 @@
       },
       "options": {
         "showHeader": true
-      }
+      },
+      "styles": [
+        {
+          "alias": "Pod",
+          "pattern": "pod",
+          "type": "string"
+        },
+        {
+          "alias": "Version",
+          "pattern": "version",
+          "type": "string"
+        },
+        {
+          "alias": "Commit",
+          "pattern": "commit",
+          "type": "string"
+        },
+        {
+          "alias": "Build date",
+          "pattern": "build_date",
+          "type": "string"
+        },
+        {
+          "alias": "Go version",
+          "pattern": "go_version",
+          "type": "string"
+        },
+        {
+          "alias": "Driver",
+          "pattern": "driver_name",
+          "type": "string"
+        },
+        {
+          "alias": "",
+          "pattern": "Time",
+          "type": "hidden"
+        },
+        {
+          "alias": "",
+          "pattern": "Value",
+          "type": "hidden"
+        }
+      ]
     },
     {
       "id": 5,
@@ -865,7 +907,29 @@
       },
       "options": {
         "showHeader": true
-      }
+      },
+      "styles": [
+        {
+          "alias": "Relationship",
+          "pattern": "relationship_id",
+          "type": "string"
+        },
+        {
+          "alias": "State",
+          "pattern": "state",
+          "type": "string"
+        },
+        {
+          "alias": "",
+          "pattern": "Time",
+          "type": "hidden"
+        },
+        {
+          "alias": "",
+          "pattern": "Value",
+          "type": "hidden"
+        }
+      ]
     },
     {
       "id": 18,
@@ -982,7 +1046,29 @@
       },
       "options": {
         "showHeader": true
-      }
+      },
+      "styles": [
+        {
+          "alias": "Volume name",
+          "pattern": "volume_name",
+          "type": "string"
+        },
+        {
+          "alias": "Volume ID",
+          "pattern": "volume_id",
+          "type": "string"
+        },
+        {
+          "alias": "",
+          "pattern": "Time",
+          "type": "hidden"
+        },
+        {
+          "alias": "",
+          "pattern": "Value",
+          "type": "hidden"
+        }
+      ]
     },
     {
       "id": 19,
@@ -1239,10 +1325,7 @@
         "multi": true,
         "name": "cluster",
         "options": [],
-        "query": {
-          "query": "label_values(csi_qumulo_api_requests_total, cluster)",
-          "refId": "A"
-        },
+        "query": "label_values(csi_qumulo_api_requests_total, cluster)",
         "refresh": 2,
         "regex": "",
         "skipUrlSync": false,

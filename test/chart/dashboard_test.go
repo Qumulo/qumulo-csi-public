@@ -155,6 +155,11 @@ type dashPanel struct {
 	Yaxes []struct {
 		Format string `json:"format"`
 	} `json:"yaxes"`
+	Styles []struct {
+		Alias   string `json:"alias"`
+		Pattern string `json:"pattern"`
+		Type    string `json:"type"`
+	} `json:"styles"`
 	Panels []dashPanel `json:"panels"`
 }
 
@@ -190,11 +195,58 @@ func TestDashboardPanelsAreTypesTheOpenShiftConsoleDraws(t *testing.T) {
 			require.NotEmpty(t, p.Yaxes, "graph %d %q has no yaxes: the console reads its unit from yaxes[0].format", p.ID, p.Title)
 			assert.True(t, consoleUnits[p.Yaxes[0].Format], "graph %d %q unit %q is not one the console formats", p.ID, p.Title, p.Yaxes[0].Format)
 		}
+		if p.Type == "table" {
+			// The console draws a table only from the old Grafana "styles"
+			// list (monitoring-plugin table.tsx): without it the panel shows
+			// "panel.styles attribute not found". It shows a column only when
+			// its style has an alias and a pattern not starting with "/".
+			require.NotEmpty(t, p.Styles, "table %d %q has no styles: the console shows an error instead of the table", p.ID, p.Title)
+			visible := 0
+			for _, s := range p.Styles {
+				assert.NotEmpty(t, s.Pattern, "table %d %q has a style with no pattern", p.ID, p.Title)
+				if s.Type != "hidden" && s.Alias != "" && !strings.HasPrefix(s.Pattern, "/") {
+					visible++
+				}
+			}
+			assert.NotZero(t, visible, "table %d %q has no column the console would show", p.ID, p.Title)
+		}
 		if p.Type == "singlestat" {
 			// The console shows only the first series of a singlestat query.
 			assert.Len(t, p.Targets, 1, "singlestat %d %q: the console reads one query", p.ID, p.Title)
 			assert.Regexp(t, `^\s*(min|max|sum|avg|count)\s*\(`, p.Targets[0].Expr,
 				"singlestat %d %q must aggregate to one series: the console shows only the first", p.ID, p.Title)
+		}
+	}
+}
+
+// The console copies a query variable's "query" as it is and runs string
+// operations on it (monitoring-plugin useLegacyDashboards.ts and
+// evaluateVariableTemplate in variable-utils.ts). Grafana's newer object form,
+// {"query": "...", "refId": "A"}, makes that throw a TypeError, and the
+// console shows a blank page with no panels. Grafana reads the plain string
+// form too, so the string form serves both importers.
+func TestDashboardVariableQueriesAreStrings(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join(chartPath, "dashboards", "qumulo-csi.json"))
+	require.NoError(t, err)
+	var d struct {
+		Templating struct {
+			List []struct {
+				Name       string          `json:"name"`
+				Type       string          `json:"type"`
+				Query      json.RawMessage `json:"query"`
+				Definition string          `json:"definition"`
+			} `json:"list"`
+		} `json:"templating"`
+	}
+	require.NoError(t, json.Unmarshal(raw, &d))
+	require.NotEmpty(t, d.Templating.List)
+	for _, v := range d.Templating.List {
+		var q string
+		require.NoError(t, json.Unmarshal(v.Query, &q),
+			"variable %q: query must be a JSON string, not %s; the OpenShift console fails on any other form", v.Name, v.Query)
+		assert.NotEmpty(t, strings.TrimSpace(q), "variable %q has an empty query", v.Name)
+		if v.Type == "query" && v.Definition != "" {
+			assert.Equal(t, v.Definition, q, "variable %q: definition and query differ", v.Name)
 		}
 	}
 }
