@@ -251,6 +251,54 @@ func TestDashboardVariableQueriesAreStrings(t *testing.T) {
 	}
 }
 
+// docs/reference/metrics.md links a copy of the dashboard for people who
+// import it by hand. A fix made to the chart's file alone leaves them the
+// broken one.
+func TestDashboardDocsCopyIsTheChartsDashboard(t *testing.T) {
+	chart, err := os.ReadFile(filepath.Join(chartPath, "dashboards", "qumulo-csi.json"))
+	require.NoError(t, err)
+	docs, err := os.ReadFile(filepath.Join("..", "..", "docs", "assets", "qumulo-csi-dashboard.json"))
+	require.NoError(t, err)
+	assert.Equal(t, string(chart), string(docs),
+		"docs/assets/qumulo-csi-dashboard.json differs from the chart's dashboards/qumulo-csi.json: copy it over")
+}
+
+// The array selector must list an array before the driver has called it --
+// a fresh install, or an idle cluster whose request series have been retired
+// -- so it reads csi_qumulo_array_info, which the controller exports from its
+// StorageClasses at startup. It reads the request series as well, for an
+// array no StorageClass names, such as a replication target.
+//
+// The console turns label_values(X, label) into count(X) by (label) with a
+// greedy regex split at the last ", ", so the selector must hold no ", ".
+func TestDashboardArraySelectorListsConfiguredArrays(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join(chartPath, "dashboards", "qumulo-csi.json"))
+	require.NoError(t, err)
+	var d struct {
+		Templating struct {
+			List []struct {
+				Name  string `json:"name"`
+				Query string `json:"query"`
+			} `json:"list"`
+		} `json:"templating"`
+	}
+	require.NoError(t, json.Unmarshal(raw, &d))
+	var query string
+	for _, v := range d.Templating.List {
+		if v.Name == "cluster" {
+			query = v.Query
+		}
+	}
+	require.NotEmpty(t, query, "the dashboard has no cluster variable")
+	for _, series := range []string{"csi_qumulo_array_info", "csi_qumulo_api_requests_total"} {
+		assert.Contains(t, query, series, "the array selector does not read %s", series)
+	}
+	m := regexp.MustCompile(`^label_values\((.*), (.*)\)$`).FindStringSubmatch(query)
+	require.NotNil(t, m, "the console reads only label_values(<selector>, <label>)")
+	assert.Equal(t, "cluster", m[2])
+	assert.NotContains(t, m[1], ", ", "the console would split the selector at this comma")
+}
+
 // process_* and go_* are exported by every Go program the cluster monitoring
 // scrapes; unfiltered, a panel charts all of them, not the driver.
 func TestDashboardProcessPanelsAreFilteredToTheDriver(t *testing.T) {

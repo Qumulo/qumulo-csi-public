@@ -156,6 +156,15 @@ This repository contains a custom Kubernetes Container Storage Interface (CSI) D
      `controller.inventory.enabled`, default off, and a controller without it
      behaves exactly as before.
 
+   One StorageClass read sits on the near side of that line and is **not**
+   opt-in: the controller lists this driver's StorageClasses at start and
+   every 5 minutes for the `csi_qumulo_array_info` metric, which names each
+   array they provision against so a dashboard can list arrays before any
+   volume exists. It reads the `server` and `apiUrl` parameters only: it
+   resolves no Secret, builds no client and contacts no array, so it
+   discovers an address and nothing more. A paged List, never a watch
+   (Rule 4).
+
    One PersistentVolume read sits on the near side of that line and is **not**
    opt-in: `DeleteVolume` lists this driver's PVs (a paged List, once per
    delete that has something to remove, shared by two checks) and refuses

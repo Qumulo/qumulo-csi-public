@@ -566,6 +566,17 @@ func run(ctx context.Context, cfg config, deps startupDeps) error {
 			} else {
 				go registry.RunVolumeReconcile(ctx, volumeRecordLister(pvs, cfg.driverName))
 			}
+			// csi_qumulo_array_info: the arrays this driver's StorageClasses
+			// name, so the dashboard's array selector is filled before any
+			// volume exists. Parameters only -- no Secret, no call to an
+			// array -- which is why, unlike inventory, it is not opt-in
+			// (rule 0). A paged List on a timer, never a watch (rule 4).
+			if classes, err := deps.classClient(); err != nil {
+				slog.Warn("cannot reach the Kubernetes API, so csi_qumulo_array_info stays empty and the "+
+					"dashboard's array selector lists only arrays the driver has called", "error", err)
+			} else {
+				go registry.RunArrayInventory(ctx, configuredArrayLister(classes, cfg.driverName))
+			}
 		}
 		slog.Info("serving prometheus metrics", "address", cfg.metricsAddress,
 			"paths", "/metrics,/healthz")
@@ -656,6 +667,19 @@ func volumeRecordLister(pvs *k8s.PersistentVolumeClient, driverName string) func
 			})
 		}
 		return records, nil
+	}
+}
+
+// configuredArrayLister adapts a StorageClass lister to what
+// metrics.Registry.RunArrayInventory reads: the arrays this driver's classes
+// provision against, labelled as every other per-array series is.
+func configuredArrayLister(classes driver.StorageClassLister, driverName string) func(context.Context) ([]string, error) {
+	return func(ctx context.Context) ([]string, error) {
+		infos, err := classes.ListStorageClasses(ctx, driverName)
+		if err != nil {
+			return nil, err
+		}
+		return driver.ConfiguredArrays(infos), nil
 	}
 }
 

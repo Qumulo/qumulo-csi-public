@@ -10,6 +10,21 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [Unreleased]
 
+### Added
+
+- New metric `csi_qumulo_array_info{cluster}`, one series per array this
+  driver's StorageClasses provision against. The controller reads it from the
+  class parameters at start and every 5 minutes, with no credential and no
+  call to the array, so it exists before any volume is created and on an idle
+  cluster. It says an array is configured, not that it is reachable.
+
+### Changed
+
+- The dashboard's array selector now lists the arrays in
+  `csi_qumulo_array_info` as well as those the driver has called. It used to
+  be empty until the driver had called an array, and again after an hour with
+  no calls.
+
 ### Fixed
 
 - The bundled dashboard no longer shows a blank page in the OpenShift console
