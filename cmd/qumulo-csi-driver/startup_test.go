@@ -248,15 +248,15 @@ func TestConfiguredArrayListerReadsThisDriversClasses(t *testing.T) {
 		return p
 	}
 	clientset := fake.NewClientset(
-		class("nfs41", "csi.qumulo.com", paths(map[string]string{"server": "10.0.0.13"})),
-		class("nfs3", "csi.qumulo.com", paths(map[string]string{"server": "10.0.0.13", "protocol": "nfs3"})),
-		class("dr", "csi.qumulo.com", paths(map[string]string{"server": "10.0.0.20", "apiUrl": "https://dr.example.com:8443"})),
-		class("other-driver", "other.csi.example.com", paths(map[string]string{"server": "10.9.9.9"})),
+		class("nfs41", "csi.qumulo.com", paths(map[string]string{"server": "array-a.example.com"})),
+		class("nfs3", "csi.qumulo.com", paths(map[string]string{"server": "array-a.example.com", "protocol": "nfs3"})),
+		class("dr", "csi.qumulo.com", paths(map[string]string{"server": "array-b.example.com", "apiUrl": "https://dr.example.com:8443"})),
+		class("other-driver", "other.csi.example.com", paths(map[string]string{"server": "other-array.example.com"})),
 	)
 
 	arrays, err := configuredArrayLister(k8s.NewStorageClassClientFor(clientset), "csi.qumulo.com")(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, []string{"10.0.0.13:8000", "dr.example.com:8443"}, arrays)
+	assert.Equal(t, []string{"array-a.example.com:8000", "dr.example.com:8443"}, arrays)
 
 	clientset.PrependReactor("list", "storageclasses", func(k8stesting.Action) (bool, runtime.Object, error) {
 		return true, nil, errors.New("apiserver unavailable")

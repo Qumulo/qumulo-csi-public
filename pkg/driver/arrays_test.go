@@ -37,42 +37,42 @@ func TestConfiguredArrays(t *testing.T) {
 		},
 		{
 			name:    "server only dials the default API port",
-			classes: []StorageClassInfo{arrayClass("a", map[string]string{"server": "10.0.0.13"})},
-			want:    []string{"10.0.0.13:8000"},
+			classes: []StorageClassInfo{arrayClass("a", map[string]string{"server": "array-a.example.com"})},
+			want:    []string{"array-a.example.com:8000"},
 		},
 		{
 			name: "apiUrl replaces the server's endpoint",
 			classes: []StorageClassInfo{arrayClass("a", map[string]string{
-				"server": "10.0.0.13", "apiUrl": "https://qumulo.example.com:8443/",
+				"server": "array-a.example.com", "apiUrl": "https://qumulo.example.com:8443/",
 			})},
 			want: []string{"qumulo.example.com:8443"},
 		},
 		{
 			name: "parameter names match in any case, as CreateVolume reads them",
 			classes: []StorageClassInfo{arrayClass("a", map[string]string{
-				"Server": "10.0.0.13", "APIURL": "https://q.example.com:9000",
+				"Server": "array-a.example.com", "APIURL": "https://q.example.com:9000",
 			})},
 			want: []string{"q.example.com:9000"},
 		},
 		{
 			name: "two classes on one array list it once, sorted",
 			classes: []StorageClassInfo{
-				arrayClass("nfs41", map[string]string{"server": "10.0.0.20"}),
-				arrayClass("nfs3", map[string]string{"server": "10.0.0.13", "protocol": "nfs3"}),
-				arrayClass("nfs41-b", map[string]string{"server": "10.0.0.13"}),
+				arrayClass("nfs41", map[string]string{"server": "array-b.example.com"}),
+				arrayClass("nfs3", map[string]string{"server": "array-a.example.com", "protocol": "nfs3"}),
+				arrayClass("nfs41-b", map[string]string{"server": "array-a.example.com"}),
 			},
-			want: []string{"10.0.0.13:8000", "10.0.0.20:8000"},
+			want: []string{"array-a.example.com:8000", "array-b.example.com:8000"},
 		},
 		{
 			name: "a class CreateVolume would refuse names no array",
 			classes: []StorageClassInfo{
 				arrayClass("no-server", map[string]string{}),
-				arrayClass("http-api", map[string]string{"server": "10.0.0.30", "apiUrl": "http://10.0.0.30:8000"}),
-				arrayClass("typo", map[string]string{"server": "10.0.0.40", "storeRealPth": "/x"}),
-				{Name: "no-paths", Parameters: map[string]string{"server": "10.0.0.50"}},
-				arrayClass("good", map[string]string{"server": "10.0.0.13"}),
+				arrayClass("http-api", map[string]string{"server": "array-c.example.com", "apiUrl": "http://array-c.example.com:8000"}),
+				arrayClass("typo", map[string]string{"server": "array-d.example.com", "storeRealPth": "/x"}),
+				{Name: "no-paths", Parameters: map[string]string{"server": "array-e.example.com"}},
+				arrayClass("good", map[string]string{"server": "array-a.example.com"}),
 			},
-			want: []string{"10.0.0.13:8000"},
+			want: []string{"array-a.example.com:8000"},
 		},
 	}
 	for _, tc := range cases {
@@ -87,7 +87,7 @@ func TestConfiguredArrays(t *testing.T) {
 // endpoint clientFor dials.
 func TestConfiguredArraysMatchTheRequestMetricsLabel(t *testing.T) {
 	for _, params := range []map[string]string{
-		{"server": "10.0.0.13"},
+		{"server": "array-a.example.com"},
 		{"server": "qumulo.example.com", "apiUrl": "https://api.example.com:8443"},
 	} {
 		class := arrayClass("c", params)
