@@ -27,6 +27,7 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 	corev1 "k8s.io/api/core/v1"
+	storagev1 "k8s.io/api/storage/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -233,6 +234,35 @@ func TestVolumeRecordListerReadsThisDriversVolumes(t *testing.T) {
 	})
 	_, err = volumeRecordLister(k8s.NewPersistentVolumeClientFor(clientset), "csi.qumulo.com")(t.Context())
 	require.Error(t, err)
+}
+
+func TestConfiguredArrayListerReadsThisDriversClasses(t *testing.T) {
+	class := func(name, provisioner string, params map[string]string) *storagev1.StorageClass {
+		return &storagev1.StorageClass{ObjectMeta: metav1.ObjectMeta{Name: name}, Provisioner: provisioner, Parameters: params}
+	}
+	paths := func(extra map[string]string) map[string]string {
+		p := map[string]string{"storeRealPath": "/csi", "storeExportPath": "/csi"}
+		for k, v := range extra {
+			p[k] = v
+		}
+		return p
+	}
+	clientset := fake.NewClientset(
+		class("nfs41", "csi.qumulo.com", paths(map[string]string{"server": "array-a.example.com"})),
+		class("nfs3", "csi.qumulo.com", paths(map[string]string{"server": "array-a.example.com", "protocol": "nfs3"})),
+		class("dr", "csi.qumulo.com", paths(map[string]string{"server": "array-b.example.com", "apiUrl": "https://dr.example.com:8443"})),
+		class("other-driver", "other.csi.example.com", paths(map[string]string{"server": "other-array.example.com"})),
+	)
+
+	arrays, err := configuredArrayLister(k8s.NewStorageClassClientFor(clientset), "csi.qumulo.com")(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, []string{"array-a.example.com:8000", "dr.example.com:8443"}, arrays)
+
+	clientset.PrependReactor("list", "storageclasses", func(k8stesting.Action) (bool, runtime.Object, error) {
+		return true, nil, errors.New("apiserver unavailable")
+	})
+	_, err = configuredArrayLister(k8s.NewStorageClassClientFor(clientset), "csi.qumulo.com")(t.Context())
+	require.Error(t, err, "a failed list is an error, not an empty set of arrays")
 }
 
 func TestRunRefusesAConfigItCannotServe(t *testing.T) {

@@ -22,6 +22,10 @@ Enable with `metrics.enabled: true` — see
     read — see
     [Replication](#replication).
 
+    One series is read from Kubernetes rather than from an array:
+    `csi_qumulo_array_info` lists the arrays the StorageClasses name, from
+    controller start — see [Arrays](#arrays).
+
 ## Build
 
 | Series | Type | Labels | Updates |
@@ -142,10 +146,22 @@ group when the verdict came from the group's relationship.
 
 | Series | Type | Labels | Updates |
 |---|---|---|---|
+| `csi_qumulo_array_info` | gauge, always 1 | `cluster` | at controller start and every 5 minutes, from this driver's StorageClasses |
 | `csi_qumulo_cluster_capacity_bytes` | gauge | `cluster` | whenever a call reads `/v1/file-system` |
 | `csi_qumulo_cluster_free_bytes` | gauge | `cluster` | same |
 
-In practice that is `GetCapacity`, which `csi-provisioner` polls once per
+`csi_qumulo_array_info` has one series per array a StorageClass of this
+driver provisions against, with `cluster` the host and port the driver dials
+(`apiUrl` when set, otherwise `server` on port 8000) — the same value every
+other per-array series carries. The controller reads it from the class
+parameters only: no Secret, no call to the array. So it exists before any
+volume is created and after the request series of an idle array have been
+retired, which is what the dashboard's array selector needs. It says an
+array is configured, not that it answers — that is
+`csi_qumulo_api_reachable`. A class `CreateVolume` would refuse is left out.
+Each controller replica exports it.
+
+The capacity series move only when a call reads capacity. In practice that is `GetCapacity`, which `csi-provisioner` polls once per
 StorageClass when `sidecars.capacity.enabled` is on. With capacity reporting
 off these move only when something else reads cluster capacity.
 
@@ -317,6 +333,10 @@ The chart's `dashboards/qumulo-csi.json` (a copy:
 `metrics.dashboard.enabled` (labelled for the kube-prometheus-stack Grafana
 sidecar by default; see [Monitoring](../operate/monitor.md#dashboard) for the
 OpenShift console). It has a `datasource` variable and needs no editing.
+Its array selector lists the arrays in `csi_qumulo_array_info` and in
+`csi_qumulo_api_requests_total`, so it is filled from install and also
+offers an array no StorageClass names but the driver has called, such as a
+replication target.
 
 ## What is not exported
 

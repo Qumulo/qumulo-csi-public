@@ -17,6 +17,12 @@
 // the driver actually saw, not a fresh sample -- which is why every gauge
 // here is documented with when it updates.
 //
+// One series is the exception, and it polls no array: csi_qumulo_array_info
+// lists the arrays this driver's StorageClasses name, read from Kubernetes on
+// a timer (see arrays.go). It is configuration, not a reading, so it needs no
+// credential and contacts nothing, and it is what gives a dashboard its array
+// list before any volume exists.
+//
 // Two collection points feed the whole set:
 //
 //   - UnaryServerInterceptor, chained onto the gRPC server, times every CSI
@@ -85,6 +91,8 @@ type Registry struct {
 	inventoryClassCredential *prometheus.GaugeVec
 
 	restoreStaging *prometheus.CounterVec
+
+	arrays *configuredArrays
 
 	replication *replicationCollector
 
@@ -222,6 +230,8 @@ func New(info version.Info) *Registry {
 		replication: newReplicationCollector(),
 
 		endpoints: newEndpointTracker(),
+
+		arrays: newConfiguredArrays(),
 	}
 
 	buildInfo := prometheus.NewGaugeVec(prometheus.GaugeOpts{
@@ -250,6 +260,7 @@ func New(info version.Info) *Registry {
 		r.clusterFreeBytes,
 		r.inventoryClassCredential,
 		r.restoreStaging,
+		r.arrays.info,
 		r.replication,
 		// Go runtime and process series. Not strictly ours, but a driver with
 		// no memory or goroutine numbers is the first thing an operator asks
