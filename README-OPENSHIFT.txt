@@ -3,8 +3,11 @@ QUMULO CSI DRIVER 0.1.5 -- INSTALL ON OPENSHIFT
 ================================================================================
 
 This file is a standalone installation guide for OpenShift Container Platform.
-The chart and both container images are pulled from a public registry, so there
-is no mirroring step, no pull secret and no disconnected-install procedure.
+The chart and both container images are pulled from the public registry,
+ghcr.io/qumulo/qumulo-csi-public, so a connected cluster needs no mirroring
+step and no pull secret. For a disconnected cluster, see "Install in an
+air-gapped environment" on the documentation site: it mirrors the images and
+the chart, and sets up the ImageTagMirrorSet and ImageDigestMirrorSet.
 
 Everything in this file is also on the documentation site, under
 "Install on OpenShift".
@@ -26,8 +29,7 @@ Everything in this file is also on the documentation site, under
   "helm install" refuses the chart rather than installing something that
   cannot work.
 
-  Validated on 28 October 2026 against OpenShift 4.22 with SELinux enforcing,
-  on both NFS 4.1 and NFS 3.
+  Tested on OpenShift 4.22 with SELinux enforcing, on both NFS 4.1 and NFS 3.
 
 
 --------------------------------------------------------------------------------
@@ -36,7 +38,7 @@ Everything in this file is also on the documentation site, under
 
   On the OpenShift cluster:
 
-    - The workers can reach the public registry. A cluster behind a proxy
+    - The workers can reach ghcr.io. A cluster behind a proxy
       reaches it through the cluster-wide Proxy, which the kubelet already
       uses. That is separate from the controller's own proxy settings in
       section 8.
@@ -59,9 +61,8 @@ Everything in this file is also on the documentation site, under
     - An API token with rights to manage directories, quotas, exports and
       snapshots.
 
-  Qumulo support gives you the public registry address and the exact chart
-  version for your release. Throughout this file they appear as
-  <public-registry>/<org> and 0.1.5.
+  This file installs chart version 0.1.5. Qumulo gives you the exact
+  version for your release; use it wherever 0.1.5 appears below.
 
 
 --------------------------------------------------------------------------------
@@ -147,20 +148,23 @@ Everything in this file is also on the documentation site, under
 --------------------------------------------------------------------------------
 
   helm install qumulo-csi \
-    oci://<public-registry>/<org>/charts/qumulo-csi-driver \
+    oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
     --version 0.1.5 \
     --namespace qumulo-csi \
     --values qumulo-values.yaml
 
   To see what the install will pull before you run it:
 
-  helm show values oci://<public-registry>/<org>/charts/qumulo-csi-driver \
+  helm show values oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
     --version 0.1.5 | grep -A2 'repository:'
 
   If you render manifests offline instead of installing directly -- helm
   template, Argo CD, any GitOps pipeline -- the render cannot see the cluster,
   does not detect OpenShift, and silently leaves the SCC out. Set
-  openshift.enabled: true in qumulo-values.yaml for those.
+  openshift.enabled: true in qumulo-values.yaml for those, and pass
+  --kube-version with the cluster's Kubernetes version (for example
+  --kube-version 1.35.0): with no cluster to ask, older Helm 3 releases
+  assume a Kubernetes version below 1.35 and refuse the chart.
 
 
 --------------------------------------------------------------------------------
@@ -234,8 +238,7 @@ Everything in this file is also on the documentation site, under
 9. WHAT APPLICATION PODS NEED
 --------------------------------------------------------------------------------
 
-  Tested 28 October 2026 with NFS 4.1 and NFS 3, on OpenShift 4.22 with
-  SELinux enforcing.
+  Tested with NFS 4.1 and NFS 3, on OpenShift 4.22 with SELinux enforcing.
 
   NO SPECIAL SETTINGS FOR MOST APPS. A pod under OpenShift's default SCC,
   restricted-v2, runs with a random user ID and group 0. It can read and write

@@ -99,7 +99,7 @@ so the listing itself needs no network:
 
 ```bash
 helm template qumulo-csi ./qumulo-csi-driver-0.1.5.tgz \
-  --values values.yaml \
+  --kube-version 1.35.0 --values values.yaml \
   | grep -E '^\s+image:' | sort -u
 ```
 

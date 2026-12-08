@@ -47,6 +47,16 @@ Fixed.
   attribute not found". The console reads table columns only from the older
   `styles` list, which the tables now carry as well; Grafana ignores it.
 - Chart tests now fail on either problem.
+- The chart's `home` and the images' `url` label now point to this
+  repository, `github.com/Qumulo/qumulo-csi-public`.
+- Docs: the offline `helm template` commands (rendered manifests, air-gapped
+  image listing, OpenShift RBAC bindings) pass `--kube-version`. Without it,
+  older Helm 3 releases assume a Kubernetes version below 1.35 and refuse the
+  chart.
+- Docs: `README-OPENSHIFT.txt` names the public registry, points disconnected
+  clusters to the air-gapped guide, and drops the stale validation dates. The
+  verify page no longer shows one release's image digests; it says where each
+  release lists its own.
 
 ## [0.1.4] - 2026-12-03
 

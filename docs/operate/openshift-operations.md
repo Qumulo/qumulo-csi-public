@@ -323,7 +323,7 @@ you will install with:
 
 ```bash
 helm template qumulo-csi <chart> -n qumulo-csi -f values.yaml \
-  --set rbac.createBindings=true \
+  --kube-version 1.35.0 --set rbac.createBindings=true \
   --show-only templates/rbac-bindings.yaml > qumulo-csi-bindings.yaml
 oc apply -f qumulo-csi-bindings.yaml        # as the platform team
 ```
@@ -373,7 +373,7 @@ upgrade stops and names any that is missing.
 
     ```bash
     helm template qumulo-csi <chart> -n qumulo-csi -f values.yaml \
-      --set rbac.createBindings=true --show-only templates/rbac-bindings.yaml \
+      --kube-version 1.35.0 --set rbac.createBindings=true --show-only templates/rbac-bindings.yaml \
       | oc annotate -f - helm.sh/resource-policy=keep --overwrite
     ```
 
