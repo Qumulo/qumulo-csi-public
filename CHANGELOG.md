@@ -51,10 +51,6 @@ Fixed.
   image listing, OpenShift RBAC bindings) pass `--kube-version`. Without it,
   older Helm 3 releases assume a Kubernetes version below 1.35 and refuse the
   chart.
-- Docs: `README-OPENSHIFT.txt` names the public registry, points disconnected
-  clusters to the air-gapped guide, and drops the stale validation dates. The
-  verify page no longer shows one release's image digests; it says where each
-  release lists its own.
 
 ## [0.1.4] - 2026-12-03
 
