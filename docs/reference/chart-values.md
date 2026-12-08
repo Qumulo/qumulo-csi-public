@@ -32,7 +32,7 @@ Release-wide settings, set as Helm values. Per-volume settings are
 
 !!! tip "Pin the digest for a reproducible install"
     `tag: "<version>@sha256:<digest>"` — for example
-    `tag: "0.1.4@sha256:<digest>"`. The tag names one exact version, never a
+    `tag: "0.1.5@sha256:<digest>"`. The tag names one exact version, never a
     range: `0.1.x` is not a valid image tag, and pinning to a range would
     defeat the point. A locally built image has no registry in its name, so
     set `repository` to the bare name.
@@ -203,7 +203,7 @@ See [Install on OpenShift](../get-started/openshift.md).
 | `tests.ready.image` | string | `""` → the controller image | a mirror of the controller image; the test runs `qumulo-csi-driver ready-check` |
 | `tests.storageClass` | string | `""` | turns on the volume test, on this class |
 | `tests.size` | quantity | `1Gi` | the volume test's claim size |
-| `tests.image` | string | `registry.access.redhat.com/ubi9/ubi-minimal:9.9@sha256:…` | the volume test's image: a POSIX shell, `cat` and `sync` |
+| `tests.image` | string | `registry.access.redhat.com/ubi9/ubi-micro:9.9@sha256:…` | the volume test's image: a POSIX shell, `cat` and `sync` |
 | `tests.imagePullPolicy` | `Always`, `IfNotPresent`, `Never` | `IfNotPresent` | |
 
 The readiness test checks the controller is Available, every node pod is Ready

@@ -124,7 +124,7 @@ LABEL name="qumulo-csi-driver-controller" \
       description="Controller service of the Qumulo CSI driver: provisions, snapshots and replicates volumes on Qumulo clusters." \
       io.k8s.display-name="Qumulo CSI driver (controller)" \
       io.k8s.description="Controller service of the Qumulo CSI driver: provisions, snapshots and replicates volumes on Qumulo clusters." \
-      url="https://github.com/qumulo/qumulo-csi-driver" \
+      url="https://github.com/Qumulo/qumulo-csi-public" \
       vcs-ref="${GIT_COMMIT}"
 
 # A uid of the same value distroless :nonroot shipped, stated numerically
@@ -251,7 +251,7 @@ LABEL name="qumulo-csi-driver-node" \
       description="Node service of the Qumulo CSI driver: mounts Qumulo NFS exports into pods." \
       io.k8s.display-name="Qumulo CSI driver (node)" \
       io.k8s.description="Node service of the Qumulo CSI driver: mounts Qumulo NFS exports into pods." \
-      url="https://github.com/qumulo/qumulo-csi-driver" \
+      url="https://github.com/Qumulo/qumulo-csi-public" \
       vcs-ref="${GIT_COMMIT}"
 
 # tini is PID 1 and the driver its child. umount(8) and mount(8) fork

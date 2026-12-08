@@ -16,7 +16,7 @@ Expect two controller pods (one leader, one standby) and one node pod per
 node, all with every container ready.
 
 Output from a three-node cluster with the chart installed exactly as in
-[Install](install.md) (`helm install qumulo-csi ...`, chart 0.1.3):
+[Install](install.md) (`helm install qumulo-csi ...`):
 
 ```console
 NAME                                                       READY   STATUS    RESTARTS   AGE
@@ -84,14 +84,18 @@ kubectl -n qumulo-csi get pods \
 
 ```console
 POD                                                        IMAGE
-qumulo-csi-qumulo-csi-driver-controller-6bdd97988d-7wdmp   ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller@sha256:8f3edd707493f3a0d6816fed4c053af3252defab8c7bc7e0bdaecbe6805c8f52
-qumulo-csi-qumulo-csi-driver-controller-6bdd97988d-8t4nw   ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller@sha256:8f3edd707493f3a0d6816fed4c053af3252defab8c7bc7e0bdaecbe6805c8f52
-qumulo-csi-qumulo-csi-driver-node-bcphw                    ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node@sha256:192aad0ea9b01cb49eaff9a1152de4ef110a2fb6bd4a03b68bccd22697a76ca2
-qumulo-csi-qumulo-csi-driver-node-lfnb8                    ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node@sha256:192aad0ea9b01cb49eaff9a1152de4ef110a2fb6bd4a03b68bccd22697a76ca2
-qumulo-csi-qumulo-csi-driver-node-rj42h                    ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node@sha256:192aad0ea9b01cb49eaff9a1152de4ef110a2fb6bd4a03b68bccd22697a76ca2
+qumulo-csi-qumulo-csi-driver-controller-6bdd97988d-7wdmp   ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller@sha256:<controller-digest>
+qumulo-csi-qumulo-csi-driver-controller-6bdd97988d-8t4nw   ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller@sha256:<controller-digest>
+qumulo-csi-qumulo-csi-driver-node-bcphw                    ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node@sha256:<node-digest>
+qumulo-csi-qumulo-csi-driver-node-lfnb8                    ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node@sha256:<node-digest>
+qumulo-csi-qumulo-csi-driver-node-rj42h                    ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node@sha256:<node-digest>
 ```
 
-These are the 0.1.3 digests; another release shows its own.
+Every controller pod shows the same digest, and every node pod the same
+digest. Compare them with the release's own: the
+[GitHub Release](https://github.com/Qumulo/qumulo-csi-public/releases) for
+your version (`v<version>`) has a `checksums.txt` that lists the controller
+and node image digests.
 
 The digest is what was really pulled, whatever tag was asked for — worth
 checking after a mirrored or per-build install.

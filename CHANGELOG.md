@@ -10,6 +10,12 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-08
+
+A dashboard release: the bundled dashboard now draws in the OpenShift
+console, and a new metric lists the configured arrays. See Added, Changed and
+Fixed.
+
 ### Added
 
 - New metric `csi_qumulo_array_info{cluster}`, one series per array this
@@ -20,6 +26,11 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ### Changed
 
+- The `helm test` volume check now runs in `ubi9/ubi-micro:9.9` instead of
+  `ubi9/ubi-minimal:9.9`. Every `ubi-minimal` 9.9 build ships libzstd
+  `1.5.5-1.el9`, which has a fixable HIGH CVE (CVE-2026-124851); `ubi-micro`
+  carries no libzstd and has the shell, `cat` and `sync` the check needs.
+  Air-gapped installs mirror the new image instead of the old one.
 - The dashboard's array selector now lists the arrays in
   `csi_qumulo_array_info` as well as those the driver has called. It used to
   be empty until the driver had called an array, and again after an hour with
@@ -36,6 +47,10 @@ Each release covers the driver images and the Helm chart together: the chart
   attribute not found". The console reads table columns only from the older
   `styles` list, which the tables now carry as well; Grafana ignores it.
 - Chart tests now fail on either problem.
+- Docs: the offline `helm template` commands (rendered manifests, air-gapped
+  image listing, OpenShift RBAC bindings) pass `--kube-version`. Without it,
+  older Helm 3 releases assume a Kubernetes version below 1.35 and refuse the
+  chart.
 
 ## [0.1.4] - 2026-12-03
 
@@ -340,7 +355,8 @@ provenance.
   restore, replication and disaster recovery, mount options, access control,
   and Prometheus metrics. Requires Kubernetes 1.35.0 or later.
 
-[Unreleased]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.5
 [0.1.4]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.4
 [0.1.3]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.3
 [0.1.2]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.2

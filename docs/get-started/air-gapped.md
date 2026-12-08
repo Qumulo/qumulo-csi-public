@@ -3,7 +3,7 @@
 Installing on a cluster that cannot reach `ghcr.io`. The driver itself needs no
 internet access at runtime — it talks only to the Qumulo cluster and the
 Kubernetes API — so the whole problem is getting the two images and the chart
-inside. All three are named after the release, `0.1.4` below; keep the tags
+inside. All three are named after the release, `0.1.5` below; keep the tags
 identical on your mirror, because the chart asks for the images of its own
 release.
 
@@ -29,12 +29,12 @@ From a host that can reach both registries:
 ```bash
 # <-- EDIT: your registry
 docker buildx imagetools create \
-  -t registry.example.com/qumulo-csi-driver-controller:0.1.4 \
-  ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller:0.1.4
+  -t registry.example.com/qumulo-csi-driver-controller:0.1.5 \
+  ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller:0.1.5
 
 docker buildx imagetools create \
-  -t registry.example.com/qumulo-csi-driver-node:0.1.4 \
-  ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node:0.1.4
+  -t registry.example.com/qumulo-csi-driver-node:0.1.5 \
+  ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node:0.1.5
 ```
 
 !!! warning "Use `imagetools create`, not pull-and-push"
@@ -46,7 +46,7 @@ docker buildx imagetools create \
 Confirm both platforms arrived:
 
 ```bash
-docker buildx imagetools inspect registry.example.com/qumulo-csi-driver-node:0.1.4 \
+docker buildx imagetools inspect registry.example.com/qumulo-csi-driver-node:0.1.5 \
   | grep -E 'Digest|Platform'
 ```
 
@@ -57,13 +57,13 @@ Where no host can reach both sides, move an OCI layout on media:
 ```bash
 # outside
 skopeo copy --all \
-  docker://ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node:0.1.4 \
-  oci-archive:qumulo-csi-driver-node-0.1.4.tar
+  docker://ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node:0.1.5 \
+  oci-archive:qumulo-csi-driver-node-0.1.5.tar
 
 # inside
 skopeo copy --all \
-  oci-archive:qumulo-csi-driver-node-0.1.4.tar \
-  docker://registry.example.com/qumulo-csi-driver-node:0.1.4
+  oci-archive:qumulo-csi-driver-node-0.1.5.tar \
+  docker://registry.example.com/qumulo-csi-driver-node:0.1.5
 ```
 
 `--all` is what carries every platform. Repeat for the controller image, for
@@ -74,10 +74,10 @@ with `helm pull` ([step 2](#2-bring-the-chart-in)).
 
 ```bash
 # outside: pull the published chart as a file
-helm pull oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver --version 0.1.4 # <-- EDIT
+helm pull oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver --version 0.1.5 # <-- EDIT
 ```
 
-Carry `qumulo-csi-driver-0.1.4.tgz` inside with the images. Pass `--version`
+Carry `qumulo-csi-driver-0.1.5.tgz` inside with the images. Pass `--version`
 explicitly: without it Helm resolves whichever version the registry happens to
 serve, which need not be the one you mirrored.
 
@@ -98,8 +98,8 @@ Do this with the chart you have already brought inside ([step 2](#2-bring-the-ch
 so the listing itself needs no network:
 
 ```bash
-helm template qumulo-csi ./qumulo-csi-driver-0.1.4.tgz \
-  --values values.yaml \
+helm template qumulo-csi ./qumulo-csi-driver-0.1.5.tgz \
+  --kube-version 1.35.0 --values values.yaml \
   | grep -E '^\s+image:' | sort -u
 ```
 
@@ -108,7 +108,7 @@ Mirror each image the listing names, with the same `imagetools create` or
 [step 1](#1-mirror-the-images). These are the chart's defaults for this
 release:
 
-| Sidecar | Default image (chart `0.1.4`) |
+| Sidecar | Default image (chart `0.1.5`) |
 | --- | --- |
 | `provisioner` | `registry.k8s.io/sig-storage/csi-provisioner:v6.4.1@sha256:9e76a2c599ffd7a66f08feeb62ddec61e3545eaa442f8f8f6a495569c0b06829` |
 | `resizer` | `registry.k8s.io/sig-storage/csi-resizer:v2.3.1@sha256:d5b040c2f6ffb25127169feeb845aaf1fa3279e510d71fbebe386b5becc625cc` |
@@ -117,7 +117,7 @@ release:
 | `snapshotter` | `registry.k8s.io/sig-storage/csi-snapshotter:v8.7.1@sha256:b534b99edb61a5f95e297da8e2a133d36e27ad098e2f643393986e86f093d425` |
 | `healthMonitor` | `registry.k8s.io/sig-storage/csi-external-health-monitor-controller:v0.19.0@sha256:8aaa848b50f27a4d96dda8a267fe8d9d89e49877d126db22048c039688f12b57` |
 | `csiAddons` | `ghcr.io/qumulo/qumulo-csi-public/csi-addons-k8s-sidecar:v0.15.1-qumulo.2@sha256:2bf6a27c2ecf0ac3f6792249d16727f21650ed62316e6481b0a66b927844cf92` |
-| `tests.image` (volume test) | `registry.access.redhat.com/ubi9/ubi-minimal:9.9@sha256:5b61e076a4f213441175e0b7b48f4c0ddd574760d78fddb098c426e0417d1fe3` |
+| `tests.image` (volume test) | `registry.access.redhat.com/ubi9/ubi-micro:9.9@sha256:dbd325b96bcd432dd42816d31412bdf1dc0fb973b79ed310344bc23c76c068db` |
 
 Then override each one. Each `image` is a **single, complete reference
 string**, not an object:
@@ -140,7 +140,7 @@ sidecars:
     image: registry.example.com/qumulo-csi-public/csi-addons-k8s-sidecar:v0.15.1-qumulo.2@sha256:2bf6a27c2ecf0ac3f6792249d16727f21650ed62316e6481b0a66b927844cf92
 
 tests:
-  image: registry.example.com/ubi9/ubi-minimal:9.9@sha256:5b61e076a4f213441175e0b7b48f4c0ddd574760d78fddb098c426e0417d1fe3
+  image: registry.example.com/ubi9/ubi-micro:9.9@sha256:dbd325b96bcd432dd42816d31412bdf1dc0fb973b79ed310344bc23c76c068db
 ```
 
 !!! warning "Keep the tag, and copy the whole image index"
@@ -182,9 +182,9 @@ image:
     ```yaml
     image:
       controller:
-        tag: "0.1.4@sha256:<digest>"
+        tag: "0.1.5@sha256:<digest>"
       node:
-        tag: "0.1.4@sha256:<digest>"
+        tag: "0.1.5@sha256:<digest>"
     ```
 
 ## 5. Private CA
@@ -209,7 +209,7 @@ The node plugin never calls the REST API, so it gets no CA mount.
 ## 6. Install
 
 ```bash
-helm install qumulo-csi ./qumulo-csi-driver-0.1.4.tgz \
+helm install qumulo-csi ./qumulo-csi-driver-0.1.5.tgz \
   --namespace qumulo-csi --values values.yaml
 ```
 

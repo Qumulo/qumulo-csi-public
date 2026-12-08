@@ -10,7 +10,7 @@ cluster with a directory that is already NFS-exported; each volume is created as
 a subdirectory beneath it, or as its own NFS export.
 
 - **CSI plugin name:** `csi.qumulo.com`
-- **Project status:** 0.1.4
+- **Project status:** 0.1.5
 - **License:** [Qumulo CSI Driver License](LICENSE)
 
 ## Documentation
@@ -27,6 +27,7 @@ a subdirectory beneath it, or as its own NFS export.
 
 | Driver Version | Supported K8s Version | Supported OpenShift | CSI Spec | Status |
 |---|---|---|---|---|
+| 0.1.5 | 1.35+ | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Patch release |
 | 0.1.4 | 1.35+ | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Patch release |
 | 0.1.3 | 1.35+ | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Patch release |
 | 0.1.2 | 1.35+ | OCP 4.22 (RHCOS 9.8) | v1.13.0 | Same driver as 0.1.1, with signed build provenance |
@@ -35,8 +36,8 @@ a subdirectory beneath it, or as its own NFS export.
 
 | Image | Tag | Platforms |
 |---|---|---|
-| `ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller` | `0.1.4` | `linux/amd64`, `linux/arm64` |
-| `ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node` | `0.1.4` | `linux/amd64`, `linux/arm64` |
+| `ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller` | `0.1.5` | `linux/amd64`, `linux/arm64` |
+| `ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node` | `0.1.5` | `linux/amd64`, `linux/arm64` |
 
 The images and the chart are public: no registry login, no pull secret. See
 [step 2 of the installation guide](docs/get-started/install.md#2-the-published-chart-and-images).

@@ -23,13 +23,19 @@ locally and apply the output.
 
 ```bash
 # <-- EDIT: --version is the release's, from Qumulo or the chart package page
+# <-- EDIT: --kube-version is your cluster's Kubernetes version
 helm template qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-  --version 0.1.4 \
+  --version 0.1.5 \
+  --kube-version 1.35.0 \
   --namespace qumulo-csi \
   --values values.yaml \
   --skip-tests \
   > qumulo-csi.yaml
 ```
+
+Keep `--kube-version`. With no cluster to ask, Helm renders for the Kubernetes
+version it was built with, and older Helm 3 releases assume one below 1.35, the
+chart's minimum, so the render is refused.
 
 Render the published chart, not the `charts/` folder of a checkout: the folder
 chart follows the branch it was checked out from, so the manifests you commit
@@ -69,7 +75,7 @@ Re-render from the same values file on every upgrade, and diff before applying:
 
 ```bash
 helm template qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-  --version 0.1.4 \
+  --version 0.1.5 --kube-version 1.35.0 \
   --namespace qumulo-csi --values values.yaml --skip-tests > qumulo-csi.new.yaml
 diff -u qumulo-csi.yaml qumulo-csi.new.yaml
 ```

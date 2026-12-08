@@ -6,8 +6,8 @@ type: application
 # version is the chart's own version; appVersion is the driver's, and tracks
 # the VERSION file at the repo root -- `make helm-lint` fails if they drift.
 # appVersion is quoted so YAML cannot read it as a number.
-version: 0.1.4
-appVersion: "0.1.4"
+version: 0.1.5
+appVersion: "0.1.5"
 
 # The chart requires Kubernetes 1.35.0+.
 #
@@ -74,7 +74,7 @@ keywords:
   - qumulo
   - nfs
   - storage
-home: https://github.com/qumulo/qumulo-csi-driver
+home: https://github.com/Qumulo/qumulo-csi-public
 # Qumulo's own site icon. Shown by the OpenShift console and Artifact Hub.
 icon: https://www.datocms-assets.com/195389/1770871323-image-62.png
 
@@ -83,8 +83,8 @@ icon: https://www.datocms-assets.com/195389/1770871323-image-62.png
 # the OpenShift catalogue. Metadata only: no template reads it, so the
 # rendered install is the same with or without this block.
 #
-# supportURL is the public support portal, not `home`: the repository is
-# private, so customers cannot open its issues page.
+# supportURL is the support portal, not `home`: support cases go through
+# Qumulo Care, not the repository's issues page.
 #
 # testedOpenShiftVersion is written by hand and is not read by chart-verifier,
 # whose report takes the tested version from its own chart-testing run.
