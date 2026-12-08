@@ -26,6 +26,11 @@ Fixed.
 
 ### Changed
 
+- The `helm test` volume check now runs in `ubi9/ubi-micro:9.9` instead of
+  `ubi9/ubi-minimal:9.9`. Every `ubi-minimal` 9.9 build ships libzstd
+  `1.5.5-1.el9`, which has a fixable HIGH CVE (CVE-2026-124851); `ubi-micro`
+  carries no libzstd and has the shell, `cat` and `sync` the check needs.
+  Air-gapped installs mirror the new image instead of the old one.
 - The dashboard's array selector now lists the arrays in
   `csi_qumulo_array_info` as well as those the driver has called. It used to
   be empty until the driver had called an array, and again after an hour with

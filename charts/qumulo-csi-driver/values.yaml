@@ -1205,5 +1205,5 @@ tests:
   size: 1Gi
   # The volume test's image: any image with a POSIX shell, cat and sync.
   # Pinned by tag and multi-arch index digest, like the sidecars.
-  image: registry.access.redhat.com/ubi9/ubi-minimal:9.9@sha256:5b61e076a4f213441175e0b7b48f4c0ddd574760d78fddb098c426e0417d1fe3
+  image: registry.access.redhat.com/ubi9/ubi-micro:9.9@sha256:dbd325b96bcd432dd42816d31412bdf1dc0fb973b79ed310344bc23c76c068db
   imagePullPolicy: IfNotPresent

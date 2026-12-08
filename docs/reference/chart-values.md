@@ -203,7 +203,7 @@ See [Install on OpenShift](../get-started/openshift.md).
 | `tests.ready.image` | string | `""` → the controller image | a mirror of the controller image; the test runs `qumulo-csi-driver ready-check` |
 | `tests.storageClass` | string | `""` | turns on the volume test, on this class |
 | `tests.size` | quantity | `1Gi` | the volume test's claim size |
-| `tests.image` | string | `registry.access.redhat.com/ubi9/ubi-minimal:9.9@sha256:…` | the volume test's image: a POSIX shell, `cat` and `sync` |
+| `tests.image` | string | `registry.access.redhat.com/ubi9/ubi-micro:9.9@sha256:…` | the volume test's image: a POSIX shell, `cat` and `sync` |
 | `tests.imagePullPolicy` | `Always`, `IfNotPresent`, `Never` | `IfNotPresent` | |
 
 The readiness test checks the controller is Available, every node pod is Ready

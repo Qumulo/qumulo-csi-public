@@ -95,7 +95,7 @@ to print and exits 1 on a pass. Two tests:
   copies of it; elsewhere it is 65532), so the
   class's `mountPermissions` must let a non-root user write: the default
   `0777` does, a `0750` class fails, as it fails real non-root applications.
-  `tests.image` (default `registry.access.redhat.com/ubi9/ubi-minimal:9.9`, pinned by digest)
+  `tests.image` (default `registry.access.redhat.com/ubi9/ubi-micro:9.9`, pinned by digest)
   needs a POSIX shell, `cat` and `sync`.
 
 A failed test keeps its pod (and the volume test its claim):
