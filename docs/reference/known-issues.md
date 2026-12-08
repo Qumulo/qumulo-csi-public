@@ -4,7 +4,7 @@ Defects an operator can hit in a supported configuration: what happens, who is
 affected, and what to do. Each entry says whether you can work around it here
 or whether it needs a change on the Qumulo cluster.
 
-Current as of driver **0.1.4**. Design boundaries that are not defects are at
+Current as of driver **0.1.5**. Design boundaries that are not defects are at
 the end, because they are often reported as bugs.
 
 | Issue | Severity | Workaround |
@@ -126,7 +126,7 @@ before deleting:
 | A restore takes several `CreateVolume` attempts before the claim binds, because Qumulo has no tree-clone API and each file is copied server-side | [Restore](../protect/restore.md) |
 | `ReadWriteOnce` is not enforced: this driver publishes no `VolumeAttachment`, so Kubernetes cannot hold a second node off | [Access modes](../features/access.md#share-one-volume-between-many-pods) |
 | NFSv3 locks hold only within one node, because the driver mounts with `nolock` | [Access and locking](../features/access.md) |
-| The health monitor's result never reaches the claim on a supported Kubernetes version, as of 0.1.4 | [Inventory and health](../operate/observe.md#optional-inventory-and-health) |
+| The health monitor's result never reaches the claim on a supported Kubernetes version, as of 0.1.5 | [Inventory and health](../operate/observe.md#optional-inventory-and-health) |
 | `adDomain` is a layout parameter and grants no access | [`adDomain`](storageclass-parameters.md#addomain) |
 
 ## Next

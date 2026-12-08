@@ -66,7 +66,7 @@ storageClasses:
 
 ```bash
 helm upgrade qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-  --version 0.1.4 \
+  --version 0.1.5 \
   --namespace qumulo-csi \
   --values values.yaml
 ```

@@ -10,6 +10,12 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-08
+
+A dashboard release: the bundled dashboard now draws in the OpenShift
+console, and a new metric lists the configured arrays. See Added, Changed and
+Fixed.
+
 ### Added
 
 - New metric `csi_qumulo_array_info{cluster}`, one series per array this
@@ -340,7 +346,8 @@ provenance.
   restore, replication and disaster recovery, mount options, access control,
   and Prometheus metrics. Requires Kubernetes 1.35.0 or later.
 
-[Unreleased]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.5
 [0.1.4]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.4
 [0.1.3]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.3
 [0.1.2]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.2

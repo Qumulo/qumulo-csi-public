@@ -120,7 +120,7 @@ reconciliation and audit. The health-monitor sidecar polls
 no Secret of its own, so it can only reach an array the inventory knows about,
 and the chart refuses one setting without the other.
 
-!!! warning "The health monitor's result does not reach the claim, as of 0.1.4"
+!!! warning "The health monitor's result does not reach the claim, as of 0.1.5"
     The driver's own health RPCs work: it implements them per CSI v1.13
     (`GET_VOLUME_HEALTH`), and the health monitor reads them. What is missing
     is the Kubernetes field the monitor records its answer in,
