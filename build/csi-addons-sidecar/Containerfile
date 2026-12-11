@@ -10,7 +10,7 @@
 #
 # What changes from upstream, and nothing else:
 #   - the Go toolchain: our pinned golang:1.27.5 instead of 1.26.8;
-#   - golang.org/x/net bumped to v0.62.0 (go mod tidy + vendor follow it);
+#   - golang.org/x/net bumped to v0.64.0 (go mod tidy + vendor follow it);
 #   - the runtime base: UBI micro, like the driver's own images, instead of
 #     distroless, for OpenShift certification's BasedOnUbi check.
 # The sidecar's code is upstream's, at the commit of the v0.15.1 tag, checked
@@ -28,7 +28,7 @@ ARG TARGETOS
 ARG TARGETARCH
 ARG CSI_ADDONS_TAG=v0.15.1
 ARG CSI_ADDONS_COMMIT=f7f0778d4f532ebfdbade80b693b0c8161520e9c
-ARG XNET_VERSION=v0.62.0
+ARG XNET_VERSION=v0.64.0
 
 # The build context is upstream's tree at CSI_ADDONS_COMMIT, fetched and
 # checked by hash on the build host (make csi-addons-sidecar-src). Not the Go
@@ -75,9 +75,9 @@ ARG CSI_ADDONS_TAG=v0.15.1
 ARG CSI_ADDONS_COMMIT=f7f0778d4f532ebfdbade80b693b0c8161520e9c
 LABEL name="qumulo-csi-addons-k8s-sidecar" \
       vendor="Qumulo, Inc." \
-      version="${CSI_ADDONS_TAG}-qumulo.2" \
+      version="${CSI_ADDONS_TAG}-qumulo.3" \
       summary="csi-addons k8s-sidecar, rebuilt from upstream with CVE fixes" \
-      description="Upstream csi-addons k8s-sidecar ${CSI_ADDONS_TAG} (${CSI_ADDONS_COMMIT}) rebuilt with Go 1.27.5 and golang.org/x/net v0.62.0 on UBI 9 micro." \
+      description="Upstream csi-addons k8s-sidecar ${CSI_ADDONS_TAG} (${CSI_ADDONS_COMMIT}) rebuilt with Go 1.27.5 and golang.org/x/net v0.64.0 on UBI 9 micro." \
       io.k8s.display-name="csi-addons k8s-sidecar (Qumulo rebuild)" \
       org.opencontainers.image.source="https://github.com/csi-addons/kubernetes-csi-addons" \
       org.opencontainers.image.revision="${CSI_ADDONS_COMMIT}" \

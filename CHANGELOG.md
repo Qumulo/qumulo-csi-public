@@ -15,6 +15,10 @@ Each release covers the driver images and the Helm chart together: the chart
 - Go 1.27.4 → 1.27.5 and `golang.org/x/net` v0.62.0 → v0.64.0, for the
   `net/http`, `encoding/json` and `mime/multipart` advisories GO-2026-7037,
   -7038, -7039, -7049, -7051 and -7052 that govulncheck reports.
+- The csi-addons sidecar recipe now builds `v0.15.1-qumulo.3`: upstream
+  v0.15.1 rebuilt with Go 1.27.5 and `golang.org/x/net` v0.64.0, which clears
+  the same Go and x/net CVEs from both of its binaries. The chart keeps
+  pinning `-qumulo.2` until `release-sidecar.yml` publishes `-qumulo.3`.
 
 ### Fixed
 
