@@ -99,13 +99,23 @@ container runtime binds it into the container, and that bind need not keep the
 read-only flag — runc 1.4.3 (containerd 2.3.4) was measured giving the pod a
 bind that reads `rw`. What refuses writes is the NFS superblock under it.
 
-The node plugin checks that superblock after every read-only mount via
-`/proc/self/mountinfo`. If the kernel left either read-write, the publish is
-refused with `FailedPrecondition` naming both option lists, and the mount is
-taken away — so a pod never starts on a writable volume it asked to be
-read-only.
+The node plugin checks the mount and that superblock after every read-only
+mount via `/proc/self/mountinfo`:
 
-!!! tip "Also set `readOnly: true` on the pod's `volumeMount`"
+- **Both read-only:** the publish is accepted.
+- **The mount read-only, the superblock read-write, and the request itself
+  read-only** (`readOnly: true` on the pod's `persistentVolumeClaim` volume,
+  or on the PV): the publish is accepted. The kubelet binds the volume
+  read-only into the container, and that bind refuses writes. This is the case
+  when another pod on the same node already has the same export mounted
+  read-write, as the two mounts can share one superblock — for example a
+  restore checked read-only beside the workload that writes it.
+- **Anything else**, such as `ro` only in the class's `mountOptions` over a
+  read-write superblock: the publish is refused with `FailedPrecondition`
+  naming both option lists, and the mount is taken away — so a pod never
+  starts on a writable volume it asked to be read-only.
+
+!!! tip "Set `readOnly: true` on the pod's volume and on its `volumeMount`"
     ```yaml
     containers:
       - name: app
@@ -113,15 +123,23 @@ read-only.
           - name: data
             mountPath: /data
             readOnly: true
+    volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: restored-data
+          readOnly: true
     ```
-    That makes the kubelet ask the runtime for a read-only bind as well.
+    The volume's flag makes the request read-only, so the publish is accepted
+    even beside a read-write mount of the same export. The `volumeMount`'s
+    flag asks the runtime for a read-only bind as well.
 
 !!! warning "On RHCOS, `ro` in `mountOptions` alone is refused"
     On RHCOS 9.8 the kernel does not leave the superblock read-only for a
     `mountOptions`-only `ro`, so the check above refuses the publish. Set
-    `readOnly: true` on the pod's volume or `volumeMounts` — the supported way
-    to get a read-only volume on OpenShift. This is the check working, not a
-    defect.
+    `readOnly: true` on the pod's `persistentVolumeClaim` volume — the
+    supported way to get a read-only volume on OpenShift. A `volumeMount`'s
+    `readOnly` alone does not reach the driver. This is the check working,
+    not a defect.
 
 ## One connection per array address, per node
 

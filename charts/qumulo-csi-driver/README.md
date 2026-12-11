@@ -828,18 +828,29 @@ read-only on the node. That alone is less than it looks:
   (containerd 2.3.4) was measured giving the pod a bind that reads `rw`. What
   then refuses writes is the NFS superblock under it, which `ro` also makes
   read-only.
-* The node plugin checks that superblock after every read-only mount
-  (`/proc/self/mountinfo`; `/proc/mounts` cannot tell the mount's flag from
-  the superblock's). If the kernel left either read-write, the publish is
-  refused with `FailedPrecondition` naming both option lists, and the mount
-  is taken away, so the pod does not start on a writable volume. A republish
-  of a mount already in use is refused the same way but left mounted.
-  The message asks for the node's `uname -r`: one lab's kernel was seen to do
-  this, and why is not yet known.
+* The node plugin checks the mount and that superblock after every read-only
+  mount (`/proc/self/mountinfo`; `/proc/mounts` cannot tell the mount's flag
+  from the superblock's):
+  * **Both read-only:** the publish is accepted.
+  * **The mount read-only, the superblock read-write, and the request itself
+    read-only** -- `readOnly: true` on the pod's `persistentVolumeClaim`
+    volume, or on the PV: the publish is accepted. The kubelet then binds the
+    volume read-only into the container, and that bind refuses writes. This
+    is the case when another pod on the same node already has the same export
+    mounted read-write, as the two mounts can share one superblock, and on
+    RHCOS 9.8, whose kernel leaves every NFS superblock read-write.
+  * **Anything else**, such as `ro` only in the class's `mountOptions` over a
+    read-write superblock: the publish is refused with `FailedPrecondition`
+    naming both option lists, and the mount is taken away, so the pod does
+    not start on a writable volume. A republish of a mount already in use is
+    refused the same way but left mounted. The message asks for the node's
+    `uname -r`.
 
-**For a volume that must not be written, also set `readOnly: true` on the
-pod's `volumeMount`.** That makes the kubelet ask the runtime for a read-only
-bind, which holds whatever the superblock does:
+**For a volume that must not be written, set `readOnly: true` on the pod's
+`persistentVolumeClaim` volume, and on its `volumeMount`.** The first makes
+the request read-only, so the publish is accepted even beside a read-write
+mount of the same export; the second asks the runtime for a read-only bind,
+which holds whatever the superblock does:
 
 ```yaml
 containers:
@@ -847,6 +858,11 @@ containers:
   volumeMounts:
   - name: data
     mountPath: /data
+    readOnly: true
+volumes:
+- name: data
+  persistentVolumeClaim:
+    claimName: restored-data
     readOnly: true
 ```
 

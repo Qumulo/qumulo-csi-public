@@ -259,7 +259,7 @@ sequenceDiagram
   N->>K8: mount -t nfs -o <options> server:/export target
   K8->>Q: NFS mount
   opt read-only volume
-    N->>N: verify /proc/self/mountinfo shows mount AND superblock ro
+    N->>N: verify /proc/self/mountinfo shows mount ro, and superblock ro unless the request is readOnly
   end
   N-->>KL: OK
   KL->>KL: bind the target into the container

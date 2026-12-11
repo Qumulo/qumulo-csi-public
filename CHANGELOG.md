@@ -12,6 +12,15 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ### Fixed
 
+- The read-only volume docs (chart README, mount options, troubleshooting,
+  supported features) said a read-only publish is refused whenever the NFS
+  superblock is read-write. The driver accepts it when the request itself is
+  read-only (`readOnly: true` on the pod's `persistentVolumeClaim` volume or
+  on the PV), as when the same export is already mounted read-write on the
+  node. The docs now say so, and recommend `readOnly: true` on the pod's
+  volume as well as on its `volumeMount`, since the `volumeMount` flag alone
+  does not reach the driver.
+
 - Each install's dashboard now has its own uid and title,
   `qcsi-<namespace>-<release>` and `Qumulo CSI driver (<namespace>/<release>)`.
   Before, every install shipped the uid `qumulo-csi-driver`, so a second
