@@ -158,6 +158,8 @@ Release-wide settings, set as Helm values. Per-volume settings are
 | `metrics.prometheusRule.volumeNearQuotaRatio` | float | `0.9` | |
 | `metrics.dashboard.enabled` | bool | `false` | the Grafana dashboard as a ConfigMap; needs `metrics.enabled` |
 | `metrics.dashboard.namespace` | string | release namespace | `openshift-config-managed` for the OpenShift console |
+| `metrics.dashboard.uid` | string | `""` | empty: `qcsi-<namespace>-<release>`, hashed past 40 characters; set per cluster when clusters share a Grafana and the namespace and release name |
+| `metrics.dashboard.title` | string | `""` | empty: `Qumulo CSI driver (<namespace>/<release>)` |
 | `metrics.dashboard.labels` | map | `{grafana_dashboard: "1"}` | what the importer selects on; `console.openshift.io/dashboard: "true"` for OpenShift |
 | `metrics.dashboard.annotations` | map | `{}` | e.g. `grafana_folder` |
 

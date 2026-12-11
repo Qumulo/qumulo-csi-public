@@ -23,7 +23,26 @@ metadata:
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}
+{{- /*
+Each install gets its own dashboard uid and title. A fixed uid made every
+release's ConfigMap the same dashboard to Grafana, so a second release, or a
+second cluster importing into one Grafana, overwrote the first. The default is
+"qcsi-<namespace>-<release>"; a Grafana uid holds at most 40 characters, so a
+longer one keeps its first 22 and ends with a hash of the whole. Two clusters
+with the same namespace and release name still need metrics.dashboard.uid set
+apart, as the chart cannot know which cluster it is in. Everything else in
+dashboards/qumulo-csi.json is shipped as it is.
+*/}}
+{{- $install := printf "%s-%s" .Release.Namespace .Release.Name }}
+{{- $uid := $dashboard.uid | default (ternary (printf "qcsi-%s" $install) (printf "qcsi-%s-%s" (trunc 22 $install | trimSuffix "-") (sha256sum $install | trunc 12)) (le (len $install) 35)) }}
+{{- if not (regexMatch "^[A-Za-z0-9_-]{1,40}$" $uid) }}
+{{- fail (printf "metrics.dashboard.uid is %q: Grafana takes 1 to 40 letters, digits, \"-\" or \"_\"" $uid) }}
+{{- end }}
+{{- $title := $dashboard.title | default (printf "Qumulo CSI driver (%s/%s)" .Release.Namespace .Release.Name) }}
+{{- $json := .Files.Get "dashboards/qumulo-csi.json" }}
+{{- $json = regexReplaceAll "(?m)^  \"uid\": \"qumulo-csi-driver\"(,?)$" $json (printf "  \"uid\": %s${1}" (toJson $uid)) }}
+{{- $json = regexReplaceAll "(?m)^  \"title\": \"Qumulo CSI driver\",$" $json (printf "  \"title\": %s," (toJson $title)) }}
 data:
   qumulo-csi.json: |-
-    {{- .Files.Get "dashboards/qumulo-csi.json" | nindent 4 }}
+    {{- $json | nindent 4 }}
 {{- end }}

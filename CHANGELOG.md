@@ -12,6 +12,18 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ### Fixed
 
+- Each install's dashboard now has its own uid and title,
+  `qcsi-<namespace>-<release>` and `Qumulo CSI driver (<namespace>/<release>)`.
+  Before, every install shipped the uid `qumulo-csi-driver`, so a second
+  release, or a second cluster importing into one Grafana, overwrote the
+  first. Set them with the new `metrics.dashboard.uid` and
+  `metrics.dashboard.title`. A bookmark to the old uid needs updating once.
+- Every dashboard panel is now filtered by a new **Install** selector, which
+  picks an install by its namespace, so a Prometheus that scrapes several installs no
+  longer adds them up. The array selector variable is renamed from `cluster`
+  to `array`, so the OpenShift console no longer labels it "Cluster"; a saved
+  link with `var-cluster` needs `var-array` instead.
+
 - With `controller.hostNetwork: true`, a `controller.affinity` of your own
   (for example a node affinity alone) no longer drops the required
   anti-affinity that keeps the controller replicas on different nodes. Two

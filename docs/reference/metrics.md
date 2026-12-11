@@ -333,7 +333,9 @@ The chart's `dashboards/qumulo-csi.json` (a copy:
 `metrics.dashboard.enabled` (labelled for the kube-prometheus-stack Grafana
 sidecar by default; see [Monitoring](../operate/monitor.md#dashboard) for the
 OpenShift console). It has a `datasource` variable and needs no editing.
-Its array selector lists the arrays in `csi_qumulo_array_info` and in
+Each install is its own dashboard (uid `qcsi-<namespace>-<release>`, settable
+with `metrics.dashboard.uid`), and every panel is filtered by the
+`install` selector, which picks the install by its namespace. Its array selector lists the arrays in `csi_qumulo_array_info` and in
 `csi_qumulo_api_requests_total`, so it is filled from install and also
 offers an array no StorageClass names but the driver has called, such as a
 replication target.

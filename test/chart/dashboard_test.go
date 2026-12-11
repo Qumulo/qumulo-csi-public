@@ -63,23 +63,109 @@ func TestDashboardRendersOnlyWhenAskedForWithMetrics(t *testing.T) {
 	assert.Empty(t, renderDashboards(t, "metrics.enabled=true"), "metrics alone must not add the dashboard")
 }
 
-// What an importer receives: the chart's JSON byte for byte, under the label
-// the kube-prometheus-stack Grafana sidecar watches by default, in the
-// release namespace unless told otherwise.
+// What an importer receives: the chart's JSON byte for byte but for its uid
+// and title, which name the install, under the label the
+// kube-prometheus-stack Grafana sidecar watches by default, in the release
+// namespace unless told otherwise.
 func TestDashboardConfigMapCarriesTheShippedJSON(t *testing.T) {
-	want, err := os.ReadFile(filepath.Join(chartPath, "dashboards", "qumulo-csi.json"))
+	raw, err := os.ReadFile(filepath.Join(chartPath, "dashboards", "qumulo-csi.json"))
 	require.NoError(t, err)
+	want := strings.TrimRight(string(raw), "\n")
+	want = strings.Replace(want, `  "uid": "qumulo-csi-driver",`, `  "uid": "qcsi-qumulo-csi-qumulo-csi",`, 1)
+	want = strings.Replace(want, `  "title": "Qumulo CSI driver",`, `  "title": "Qumulo CSI driver (qumulo-csi/qumulo-csi)",`, 1)
 
 	cms := renderDashboards(t, "metrics.enabled=true", "metrics.dashboard.enabled=true")
 	require.Len(t, cms, 1)
 	cm := cms[0]
 	assert.Equal(t, "qumulo-csi", cm.Metadata.Namespace)
 	assert.Equal(t, "1", cm.Metadata.Labels["grafana_dashboard"])
-	got := cm.Data["qumulo-csi.json"]
-	assert.Equal(t, strings.TrimRight(string(want), "\n"), got, "the ConfigMap must carry dashboards/qumulo-csi.json unchanged")
-	var parsed map[string]any
-	require.NoError(t, json.Unmarshal([]byte(got), &parsed))
-	assert.Equal(t, "Qumulo CSI driver", parsed["title"])
+	assert.Equal(t, want, cm.Data["qumulo-csi.json"], "the ConfigMap must carry dashboards/qumulo-csi.json with only uid and title changed")
+}
+
+// dashboardIdentity renders the dashboard as release in namespace and returns
+// its uid and title.
+func dashboardIdentity(t *testing.T, release, namespace string, sets ...string) (uid, title string) {
+	t.Helper()
+	args := []string{"template", release, chartPath, "--namespace", namespace,
+		"--set", "metrics.enabled=true", "--set", "metrics.dashboard.enabled=true", "--show-only", "templates/dashboard.yaml"}
+	for _, s := range sets {
+		args = append(args, "--set", s)
+	}
+	out, err := exec.Command("helm", args...).CombinedOutput()
+	require.NoError(t, err, "helm template failed: %s", out)
+	var cm configMap
+	require.NoError(t, yaml.Unmarshal(out, &cm))
+	var d struct {
+		UID   string `json:"uid"`
+		Title string `json:"title"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(cm.Data["qumulo-csi.json"]), &d))
+	return d.UID, d.Title
+}
+
+// A fixed uid made every install the same dashboard to Grafana, so a second
+// release, or a second cluster importing into one Grafana, overwrote the
+// first. Each install now has its own uid and title, within Grafana's 40
+// characters, and both can be set.
+func TestDashboardIdentityIsPerInstall(t *testing.T) {
+	a, titleA := dashboardIdentity(t, "qumulo-csi", "qumulo-csi")
+	b, titleB := dashboardIdentity(t, "qumulo-csi", "storage")
+	assert.NotEqual(t, a, b, "two installs must not share a dashboard uid")
+	assert.NotEqual(t, titleA, titleB, "two installs must not share a dashboard title")
+	assert.Equal(t, "Qumulo CSI driver (storage/qumulo-csi)", titleB)
+
+	long1, _ := dashboardIdentity(t, "release-name-that-is-rather-long-one", "storage-team-production-namespace")
+	long2, _ := dashboardIdentity(t, "release-name-that-is-rather-long-two", "storage-team-production-namespace")
+	assert.LessOrEqual(t, len(long1), 40, "Grafana refuses a uid longer than 40 characters")
+	assert.NotEqual(t, long1, long2, "a long name is hashed, not cut, so two installs stay apart")
+	assert.Regexp(t, `^[A-Za-z0-9_-]+$`, long1)
+
+	uid, title := dashboardIdentity(t, "qumulo-csi", "qumulo-csi", "metrics.dashboard.uid=prod-east", "metrics.dashboard.title=Storage east")
+	assert.Equal(t, "prod-east", uid)
+	assert.Equal(t, "Storage east", title)
+
+	out, err := exec.Command("helm", "template", "qumulo-csi", chartPath, "--namespace", "qumulo-csi",
+		"--set", "metrics.enabled=true", "--set", "metrics.dashboard.enabled=true", "--set", "metrics.dashboard.uid=not a uid").CombinedOutput()
+	assert.Error(t, err, "a uid Grafana would refuse must stop the render: %s", out)
+}
+
+// Unfiltered, a panel added up every install a Prometheus scrapes -- every
+// release in a cluster, every cluster in a shared Prometheus -- so a failure
+// could not be traced to its install. Every series a panel reads is filtered
+// by the install variable, which picks the install by its namespace.
+func TestDashboardQueriesAreScopedToTheInstall(t *testing.T) {
+	series := regexp.MustCompile(`\b(csi_[a-z0-9_]+|process_[a-z_]+|go_[a-z_]+)\b(\{[^}]*\})?`)
+	for _, p := range shippedPanels(t) {
+		for _, tg := range p.Targets {
+			for _, m := range series.FindAllStringSubmatch(tg.Expr, -1) {
+				assert.Contains(t, m[2], `namespace=~"$install"`,
+					"panel %d %q reads %s without the install filter: %s", p.ID, p.Title, m[1], tg.Expr)
+			}
+		}
+	}
+}
+
+// The OpenShift console ties a dashboard variable named "namespace" to its
+// own Project picker and, with "All Projects", fills it with nothing, so
+// every panel filtered by it showed "No datapoints found" (OCP 4.22,
+// 2026-12-11). The install filter must go by another name.
+func TestDashboardHasNoVariableTheConsoleOverrides(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join(chartPath, "dashboards", "qumulo-csi.json"))
+	require.NoError(t, err)
+	var d struct {
+		Templating struct {
+			List []struct {
+				Name string `json:"name"`
+			} `json:"list"`
+		} `json:"templating"`
+	}
+	require.NoError(t, json.Unmarshal(raw, &d))
+	names := map[string]bool{}
+	for _, v := range d.Templating.List {
+		names[v.Name] = true
+	}
+	assert.False(t, names["namespace"], "the OpenShift console overrides a variable named namespace")
+	assert.True(t, names["install"], "the install filter is missing")
 }
 
 // `helm upgrade --reuse-values` from a chart older than the dashboard (0.1.0)
@@ -285,11 +371,11 @@ func TestDashboardArraySelectorListsConfiguredArrays(t *testing.T) {
 	require.NoError(t, json.Unmarshal(raw, &d))
 	var query string
 	for _, v := range d.Templating.List {
-		if v.Name == "cluster" {
+		if v.Name == "array" {
 			query = v.Query
 		}
 	}
-	require.NotEmpty(t, query, "the dashboard has no cluster variable")
+	require.NotEmpty(t, query, "the dashboard has no array variable")
 	for _, series := range []string{"csi_qumulo_array_info", "csi_qumulo_api_requests_total"} {
 		assert.Contains(t, query, series, "the array selector does not read %s", series)
 	}

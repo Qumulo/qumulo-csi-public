@@ -176,6 +176,15 @@
               "pattern": "^$|^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
               "description": "Namespace for the ConfigMap. Empty means the release namespace."
             },
+            "uid": {
+              "type": "string",
+              "pattern": "^$|^[A-Za-z0-9_-]{1,40}$",
+              "description": "The dashboard's Grafana uid. Empty: qcsi-<namespace>-<release>, hashed past 40 characters. Set it apart per cluster when several clusters with the same namespace and release name import into one Grafana."
+            },
+            "title": {
+              "type": "string",
+              "description": "The dashboard's title. Empty: Qumulo CSI driver (<namespace>/<release>)."
+            },
             "labels": {
               "type": "object",
               "additionalProperties": { "type": "string" },

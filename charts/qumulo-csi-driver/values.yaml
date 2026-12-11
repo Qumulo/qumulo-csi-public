@@ -505,6 +505,14 @@ metrics:
     enabled: false
     # Namespace for the ConfigMap. Empty means the release namespace.
     namespace: ""
+    # The dashboard's Grafana uid, so each install is its own dashboard and a
+    # second one never overwrites the first. Empty: qcsi-<namespace>-<release>
+    # (hashed past Grafana's 40 characters). Set it per cluster when several
+    # clusters with the same namespace and release name import into one
+    # Grafana: the chart cannot tell the clusters apart.
+    uid: ""
+    # The dashboard's title. Empty: "Qumulo CSI driver (<namespace>/<release>)".
+    title: ""
     labels:
       grafana_dashboard: "1"
     # Extra annotations, e.g. grafana_folder for the Grafana sidecar.
