@@ -661,8 +661,9 @@ controller:
   # becomes a port on its node -- 29652, metrics.port.provisioner, .resizer,
   # .snapshotter, and with them sidecars.csiAddons.controllerPort and
   # metrics.port.controller -- so the replicas are kept on different nodes
-  # (required anti-affinity, unless controller.affinity is set) and need
-  # replicaCount nodes. A NetworkPolicy does not cover these ports. On
+  # (a required anti-affinity, added to controller.affinity, never replaced
+  # by it) and need replicaCount nodes that controller.nodeSelector and
+  # controller.affinity allow. A NetworkPolicy does not cover these ports. On
   # OpenShift this selects openshift.controllerSCC hostnetwork-v2 and grants
   # it to the controller service account.
   hostNetwork: false
@@ -719,6 +720,10 @@ controller:
   priorityClassName: system-cluster-critical
   nodeSelector: {}
   tolerations: []
+  # Passed verbatim, except with hostNetwork: the chart then adds its
+  # required one-replica-per-node anti-affinity term to what is set here
+  # (once, keeping every rule of yours). Empty and without hostNetwork: a
+  # soft hostname anti-affinity between the replicas.
   affinity: {}
   podAnnotations: {}
 

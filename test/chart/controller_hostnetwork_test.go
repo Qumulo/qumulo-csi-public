@@ -8,11 +8,14 @@
 package chart
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gopkg.in/yaml.v3"
 )
 
 // controller.hostNetwork: a cluster whose
@@ -61,7 +64,133 @@ func TestControllerHostNetworkExplicitValuesWin(t *testing.T) {
 	assert.Contains(t, out, "dnsPolicy: Default")
 	assert.Contains(t, out, "type: Recreate")
 	assert.NotContains(t, out, "maxSurge")
-	assert.NotContains(t, out, "podAntiAffinity", "controller.affinity is passed verbatim")
+}
+
+// controllerAffinity renders the controller with a values file and returns the
+// pod's affinity.
+func controllerAffinity(t *testing.T, values string) map[string]any {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "values.yaml")
+	require.NoError(t, os.WriteFile(path, []byte(values), 0o644))
+	out := renderController(t, "--values", path)
+	// The file also renders a PodDisruptionBudget: take the Deployment.
+	dec := yaml.NewDecoder(strings.NewReader(out))
+	for {
+		var doc struct {
+			Kind string `yaml:"kind"`
+			Spec struct {
+				Template struct {
+					Spec struct {
+						Affinity map[string]any `yaml:"affinity"`
+					} `yaml:"spec"`
+				} `yaml:"template"`
+			} `yaml:"spec"`
+		}
+		require.NoError(t, dec.Decode(&doc), "no Deployment in:\n%s", out)
+		if doc.Kind == "Deployment" {
+			return doc.Spec.Template.Spec.Affinity
+		}
+	}
+}
+
+// hostNetworkTerm is the chart's required term, as controller.yaml renders it.
+var hostNetworkTerm = map[string]any{
+	"topologyKey": "kubernetes.io/hostname",
+	"labelSelector": map[string]any{"matchLabels": map[string]any{
+		"app.kubernetes.io/name":                 "qumulo-csi-driver",
+		"app.kubernetes.io/instance":             "qumulo-csi",
+		"app.kubernetes.io/component":            "controller",
+		"csi.qumulo.com/controller-host-network": "true",
+	}},
+}
+
+func requiredAntiAffinity(affinity map[string]any) []any {
+	anti, _ := affinity["podAntiAffinity"].(map[string]any)
+	terms, _ := anti["requiredDuringSchedulingIgnoredDuringExecution"].([]any)
+	return terms
+}
+
+// A controller.affinity of your own used to replace the chart's affinity
+// whole, so a node affinity alone dropped the required anti-affinity and two
+// host-network replicas could land on one node and fight over its ports.
+func TestControllerHostNetworkAddsAntiAffinityToCustomAffinity(t *testing.T) {
+	affinity := controllerAffinity(t, `
+controller:
+  hostNetwork: true
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - {key: storage, operator: Exists}
+`)
+	assert.Contains(t, affinity, "nodeAffinity", "your node affinity is kept")
+	assert.Equal(t, []any{hostNetworkTerm}, requiredAntiAffinity(affinity))
+}
+
+// Every anti-affinity rule of yours is kept, required and preferred, and the
+// chart's term is not added a second time when you already carry it.
+func TestControllerHostNetworkKeepsYourRulesWithoutDuplicates(t *testing.T) {
+	affinity := controllerAffinity(t, `
+controller:
+  hostNetwork: true
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: qumulo-csi-driver
+              app.kubernetes.io/instance: qumulo-csi
+              app.kubernetes.io/component: controller
+              csi.qumulo.com/controller-host-network: "true"
+        - topologyKey: topology.kubernetes.io/zone
+          labelSelector: {matchLabels: {app: other}}
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 50
+          podAffinityTerm:
+            topologyKey: kubernetes.io/hostname
+            labelSelector: {matchLabels: {app: noisy}}
+`)
+	required := requiredAntiAffinity(affinity)
+	require.Len(t, required, 2, "your two terms, the chart's not added again")
+	assert.Equal(t, hostNetworkTerm, required[0])
+	assert.Equal(t, "topology.kubernetes.io/zone", required[1].(map[string]any)["topologyKey"])
+	preferred := affinity["podAntiAffinity"].(map[string]any)["preferredDuringSchedulingIgnoredDuringExecution"]
+	assert.Len(t, preferred, 1, "your preferred term is kept")
+}
+
+// Your own anti-affinity term is kept and the chart's is added next to it.
+func TestControllerHostNetworkAppendsToYourAntiAffinity(t *testing.T) {
+	affinity := controllerAffinity(t, `
+controller:
+  hostNetwork: true
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - topologyKey: topology.kubernetes.io/zone
+          labelSelector: {matchLabels: {app: other}}
+`)
+	required := requiredAntiAffinity(affinity)
+	require.Len(t, required, 2)
+	assert.Equal(t, "topology.kubernetes.io/zone", required[0].(map[string]any)["topologyKey"])
+	assert.Equal(t, hostNetworkTerm, required[1])
+}
+
+// Without hostNetwork nothing changes: controller.affinity is passed
+// verbatim, and the default stays the soft anti-affinity.
+func TestControllerAffinityVerbatimWithoutHostNetwork(t *testing.T) {
+	affinity := controllerAffinity(t, `
+controller:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - {key: storage, operator: Exists}
+`)
+	assert.NotContains(t, affinity, "podAntiAffinity")
+	assert.Contains(t, affinity, "nodeAffinity")
 }
 
 func TestControllerHostNetworkValuesAreTyped(t *testing.T) {

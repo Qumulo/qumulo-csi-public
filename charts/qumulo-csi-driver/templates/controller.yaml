@@ -578,24 +578,32 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if .Values.controller.affinity }}
+      {{- if $hostNetwork }}
+      {{- /*
+      Hard on the host network: two replicas on one node would both bind the
+      same node ports, and the second would crash-loop. So the required term
+      is added to controller.affinity, never replaced by it: a node-affinity
+      of your own used to drop it without a word. Everything in
+      controller.affinity is kept, and the term is not added twice when it is
+      already there. Only between host-network replicas (the label above): a
+      pod-network replica holds no node port, and matching it too deadlocked
+      the rollout that turned hostNetwork off -- the old pods' required rule
+      kept the new pod off every node they ran on (OCP 4.22, 2026-11-13).
+      */}}
+      {{- $affinity := deepCopy (.Values.controller.affinity | default dict) }}
+      {{- $term := include "qumulo-csi-driver.controllerHostNetworkAntiAffinityTerm" . | fromYaml }}
+      {{- $anti := get $affinity "podAntiAffinity" | default dict }}
+      {{- $required := get $anti "requiredDuringSchedulingIgnoredDuringExecution" | default list }}
+      {{- if not (has $term $required) }}
+      {{- $required = append $required $term }}
+      {{- end }}
+      {{- $_ := set $anti "requiredDuringSchedulingIgnoredDuringExecution" $required }}
+      {{- $_ := set $affinity "podAntiAffinity" $anti }}
+      affinity:
+        {{- toYaml $affinity | nindent 8 }}
+      {{- else if .Values.controller.affinity }}
       affinity:
         {{- toYaml .Values.controller.affinity | nindent 8 }}
-      {{- else if $hostNetwork }}
-      # Hard on the host network: two replicas on one node would both bind the
-      # same node ports, and the second would crash-loop. Only between
-      # host-network replicas (the label above): a pod-network replica holds
-      # no node port, and matching it too deadlocked the rollout that turned
-      # hostNetwork off -- the old pods' required rule kept the new pod off
-      # every node they ran on (OCP 4.22, 2026-11-13).
-      affinity:
-        podAntiAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            - topologyKey: kubernetes.io/hostname
-              labelSelector:
-                matchLabels:
-                  {{- include "qumulo-csi-driver.controllerSelectorLabels" . | nindent 18 }}
-                  csi.qumulo.com/controller-host-network: "true"
       {{- else }}
       # Soft: spread the replicas over nodes when the cluster has them, and
       # still schedule on a single-node cluster. With both on one node, that

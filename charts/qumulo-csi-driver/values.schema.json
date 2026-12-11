@@ -579,7 +579,7 @@
         },
         "affinity": {
           "type": "object",
-          "description": "Pod affinity. Passed to Kubernetes verbatim."
+          "description": "Pod affinity. Passed to Kubernetes verbatim, except with controller.hostNetwork: the chart then adds its required one-replica-per-node anti-affinity term (once, keeping every rule set here)."
         },
         "podAnnotations": {
           "type": "object",

@@ -10,6 +10,16 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [Unreleased]
 
+### Fixed
+
+- With `controller.hostNetwork: true`, a `controller.affinity` of your own
+  (for example a node affinity alone) no longer drops the required
+  anti-affinity that keeps the controller replicas on different nodes. Two
+  host-network replicas on one node bind the same node ports, and the second
+  crash-loops. The chart now adds that term to your affinity, keeps every rule
+  you set, and does not add it twice when you already have it. Without
+  `hostNetwork`, `controller.affinity` is still passed verbatim.
+
 ## [0.1.5] - 2026-12-08
 
 A dashboard release: the bundled dashboard now draws in the OpenShift

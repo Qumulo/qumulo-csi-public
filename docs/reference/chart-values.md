@@ -67,7 +67,7 @@ Release-wide settings, set as Helm values. Per-volume settings are
 | `controller.topologySpreadConstraints` | list | `[]` | verbatim |
 | `controller.resources`, `controller.sidecarResources` | map | driver 1Gi, each sidecar 128Mi; memory limit = request, ephemeral-storage limit 500Mi | no CPU limit; see `values.yaml` for the sizing |
 | `controller.priorityClassName` | string | `system-cluster-critical` | |
-| `controller.nodeSelector`, `tolerations`, `affinity` | | `{}`/`[]` | the default affinity is a soft hostname anti-affinity, a required one with `hostNetwork` |
+| `controller.nodeSelector`, `tolerations`, `affinity` | | `{}`/`[]` | the default affinity is a soft hostname anti-affinity. With `hostNetwork`, a required one is added to your `affinity`, never replaced by it |
 | `controller.terminationGracePeriodSeconds` | int | `90` | |
 | `controller.podSecurityContext`, `securityContext` | map | non-root | |
 | `controller.inventory.enabled` | bool | `false` | `ListVolumes`, `ControllerGetVolume` |
