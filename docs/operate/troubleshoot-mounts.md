@@ -173,14 +173,18 @@ binds it in, and that bind need not keep the read-only flag — runc 1.4.3
 (containerd 2.3.4) was measured giving the pod a bind that reads `rw`. The NFS
 superblock underneath is what actually refuses writes.
 
-**What the driver does.** It verifies the superblock after every read-only
-mount via `/proc/self/mountinfo`, and refuses the publish with
-`FailedPrecondition` if the kernel left either read-write — so a pod never
-starts on a writable volume it asked to be read-only. The message asks for the
-node's `uname -r`: one lab's kernel was seen to do this, and why is not yet
-known.
+**What the driver does.** It checks the mount and its superblock after every
+read-only mount via `/proc/self/mountinfo`. Both read-only: accepted. The
+mount read-only over a read-write superblock — another pod on the node has
+the same export mounted read-write, or the node runs RHCOS 9.8 — is accepted
+only when the request itself is read-only (`readOnly: true` on the pod's
+`persistentVolumeClaim` volume, or on the PV), because the kubelet then binds
+the volume read-only into the container. Anything else is refused with
+`FailedPrecondition`, so a pod never starts on a writable volume it asked to
+be read-only. The message asks for the node's `uname -r`.
 
-**Resolution.** Also set `readOnly: true` on the pod's `volumeMount`.
+**Resolution.** Set `readOnly: true` on the pod's `persistentVolumeClaim`
+volume and on its `volumeMount`.
 
 ---
 

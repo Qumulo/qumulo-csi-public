@@ -60,7 +60,7 @@ See [Install on OpenShift](../get-started/openshift.md).
 | NFSv4.1 | Recommended default. `local_lock=none` — locking is handled by the Qumulo cluster, so it is correct across nodes. |
 | NFSv3 | Supported, with one limit: `nolock` is supplied automatically rather than required of the operator, so locks hold only within one node. Use NFSv4.1 for anything that depends on locking — [Choose the NFS version](../features/access.md#choose-the-nfs-version). |
 | Protocol preflight | A class asking for NFSv4.1 against a v4-disabled cluster fails the PVC with a stated reason, instead of leaving a pod hung at mount. |
-| Read-only volumes | Mounted read-only and verified after mount: the publish is refused unless both the mount and the NFS superblock are read-only. |
+| Read-only volumes | Mounted read-only and verified after mount: accepted when both the mount and the NFS superblock are read-only, or when the mount is read-only and the request itself is read-only (`readOnly: true` on the pod's volume or the PV), as beside a read-write mount of the same export on one node; refused otherwise. |
 | POSIX permissions (`mountPermissions`) | Octal mode per class, default `0777`, or `inherit` to keep the cluster default. |
 | Kerberos (`sec=krb5`, `krb5i`, `krb5p`) | Both halves applied: the export is created with the required authentication mode and the node mount carries the matching `sec=`. Requires `dedicated-export` and NFSv4.1; refused on `shared-subdirectory` or `nfs3` rather than silently ignored. |
 | Kerberos preflight | A `krb5*` class against a cluster reporting Kerberos disabled, or with no idmap domain, fails the PVC with the reason. Fails closed if the settings cannot be read. |

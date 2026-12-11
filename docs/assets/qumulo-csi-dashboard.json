@@ -41,7 +41,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "min(csi_qumulo_api_reachable{cluster=~\"$cluster\"})",
+          "expr": "min(csi_qumulo_api_reachable{namespace=~\"$install\",cluster=~\"$array\"})",
           "legendFormat": "",
           "refId": "A",
           "instant": true
@@ -115,7 +115,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (method, code) (rate(csi_qumulo_rpc_total{code!=\"OK\"}[5m]))",
+          "expr": "sum by (method, code) (rate(csi_qumulo_rpc_total{namespace=~\"$install\",code!=\"OK\"}[5m]))",
           "legendFormat": "{{method}} {{code}}",
           "refId": "A"
         }
@@ -183,7 +183,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "csi_qumulo_build_info",
+          "expr": "csi_qumulo_build_info{namespace=~\"$install\"}",
           "legendFormat": "",
           "range": false,
           "instant": true,
@@ -287,7 +287,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (method) (rate(csi_qumulo_rpc_total[5m]))",
+          "expr": "sum by (method) (rate(csi_qumulo_rpc_total{namespace=~\"$install\"}[5m]))",
           "legendFormat": "{{method}}",
           "refId": "A"
         }
@@ -354,7 +354,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.99, sum by (le, method) (rate(csi_qumulo_rpc_duration_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.99, sum by (le, method) (rate(csi_qumulo_rpc_duration_seconds_bucket{namespace=~\"$install\"}[5m])))",
           "legendFormat": "p99 {{method}}",
           "refId": "A"
         },
@@ -363,7 +363,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.50, sum by (le, method) (rate(csi_qumulo_rpc_duration_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.50, sum by (le, method) (rate(csi_qumulo_rpc_duration_seconds_bucket{namespace=~\"$install\"}[5m])))",
           "legendFormat": "p50 {{method}}",
           "refId": "B"
         }
@@ -443,7 +443,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (cluster, status) (rate(csi_qumulo_api_requests_total{cluster=~\"$cluster\"}[5m]))",
+          "expr": "sum by (cluster, status) (rate(csi_qumulo_api_requests_total{namespace=~\"$install\",cluster=~\"$array\"}[5m]))",
           "legendFormat": "{{cluster}} {{status}}",
           "refId": "A"
         }
@@ -510,7 +510,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (cluster, status, path_template) (rate(csi_qumulo_api_requests_total{cluster=~\"$cluster\",status!~\"2..\"}[5m]))",
+          "expr": "sum by (cluster, status, path_template) (rate(csi_qumulo_api_requests_total{namespace=~\"$install\",cluster=~\"$array\",status!~\"2..\"}[5m]))",
           "legendFormat": "{{cluster}} {{status}} {{path_template}}",
           "refId": "A"
         }
@@ -577,7 +577,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.99, sum by (le, cluster, path_template) (rate(csi_qumulo_api_duration_seconds_bucket{cluster=~\"$cluster\"}[5m])))",
+          "expr": "histogram_quantile(0.99, sum by (le, cluster, path_template) (rate(csi_qumulo_api_duration_seconds_bucket{namespace=~\"$install\",cluster=~\"$array\"}[5m])))",
           "legendFormat": "{{cluster}} {{path_template}}",
           "refId": "A"
         }
@@ -657,7 +657,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "csi_qumulo_cluster_free_bytes{cluster=~\"$cluster\"}",
+          "expr": "csi_qumulo_cluster_free_bytes{namespace=~\"$install\",cluster=~\"$array\"}",
           "legendFormat": "free {{cluster}}",
           "refId": "A"
         },
@@ -666,7 +666,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "csi_qumulo_cluster_capacity_bytes{cluster=~\"$cluster\"}",
+          "expr": "csi_qumulo_cluster_capacity_bytes{namespace=~\"$install\",cluster=~\"$array\"}",
           "legendFormat": "total {{cluster}}",
           "refId": "B"
         }
@@ -733,7 +733,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "topk(10, csi_qumulo_volume_used_bytes / csi_qumulo_volume_quota_bytes)",
+          "expr": "topk(10, csi_qumulo_volume_used_bytes{namespace=~\"$install\"} / csi_qumulo_volume_quota_bytes{namespace=~\"$install\"})",
           "legendFormat": "{{volume_name}}",
           "refId": "A"
         }
@@ -813,7 +813,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "csi_qumulo_replication_recovery_point_age_seconds",
+          "expr": "csi_qumulo_replication_recovery_point_age_seconds{namespace=~\"$install\"}",
           "legendFormat": "{{relationship_id}} ({{role}})",
           "refId": "A"
         }
@@ -881,7 +881,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "csi_qumulo_replication_state",
+          "expr": "csi_qumulo_replication_state{namespace=~\"$install\"}",
           "legendFormat": "",
           "range": false,
           "instant": true,
@@ -952,7 +952,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "csi_qumulo_replication_queued_snapshots",
+          "expr": "csi_qumulo_replication_queued_snapshots{namespace=~\"$install\"}",
           "legendFormat": "{{relationship_id}}",
           "refId": "A"
         }
@@ -1020,7 +1020,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "csi_qumulo_volume_replication_protected == 0",
+          "expr": "csi_qumulo_volume_replication_protected{namespace=~\"$install\"} == 0",
           "legendFormat": "",
           "range": false,
           "instant": true,
@@ -1104,7 +1104,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.99, sum by (le, method_name, driver_name) (rate(csi_sidecar_operations_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.99, sum by (le, method_name, driver_name) (rate(csi_sidecar_operations_seconds_bucket{namespace=~\"$install\"}[5m])))",
           "legendFormat": "{{driver_name}} {{method_name}}",
           "refId": "A"
         }
@@ -1171,7 +1171,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "process_resident_memory_bytes and on (job, instance) csi_qumulo_build_info",
+          "expr": "process_resident_memory_bytes{namespace=~\"$install\"} and on (job, instance) csi_qumulo_build_info{namespace=~\"$install\"}",
           "legendFormat": "{{pod}}",
           "refId": "A"
         }
@@ -1238,7 +1238,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "go_goroutines and on (job, instance) csi_qumulo_build_info",
+          "expr": "go_goroutines{namespace=~\"$install\"} and on (job, instance) csi_qumulo_build_info{namespace=~\"$install\"}",
           "legendFormat": "{{pod}}",
           "refId": "A"
         }
@@ -1309,6 +1309,7 @@
         "type": "datasource"
       },
       {
+        "allValue": ".*",
         "current": {
           "selected": true,
           "text": "All",
@@ -1318,19 +1319,44 @@
           "type": "prometheus",
           "uid": "${datasource}"
         },
-        "definition": "label_values({__name__=~\"csi_qumulo_array_info|csi_qumulo_api_requests_total\"}, cluster)",
+        "definition": "label_values(csi_qumulo_build_info, namespace)",
         "hide": 0,
         "includeAll": true,
-        "label": "Qumulo array",
+        "label": "Install (namespace)",
         "multi": true,
-        "name": "cluster",
+        "name": "install",
         "options": [],
-        "query": "label_values({__name__=~\"csi_qumulo_array_info|csi_qumulo_api_requests_total\"}, cluster)",
+        "query": "label_values(csi_qumulo_build_info, namespace)",
         "refresh": 2,
         "regex": "",
         "skipUrlSync": false,
         "sort": 1,
         "type": "query"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values({__name__=~\"csi_qumulo_array_info|csi_qumulo_api_requests_total\",namespace=~\"$install\"}, cluster)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Qumulo array",
+        "multi": true,
+        "name": "array",
+        "options": [],
+        "query": "label_values({__name__=~\"csi_qumulo_array_info|csi_qumulo_api_requests_total\",namespace=~\"$install\"}, cluster)",
+        "refresh": 2,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query",
+        "allValue": ".*"
       }
     ]
   },

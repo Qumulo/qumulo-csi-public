@@ -235,6 +235,31 @@ rollout from counting a pod before the kubelet has registered the plugin.
 Running pods keep their mounts throughout — the mount belongs to the node's
 kernel, not to the node pod.
 
+### Turning controller host networking on or off
+
+Change `controller.hostNetwork` in an upgrade of its own, not together with a
+new chart version, so a failed rollout has one cause.
+
+- **On.** The controller replicas need as many nodes as
+  `controller.replicaCount` (2 by default) that your `controller.nodeSelector`
+  and `controller.affinity` allow, and that route to the array. The chart
+  keeps one replica per node with a required anti-affinity, which it adds to
+  your own `controller.affinity`. The rollout replaces one replica at a time
+  (`maxSurge: 0`), so the other keeps the leader leases. Too few nodes leaves
+  a replica `Pending`, not crash-looping: add a node or lower `replicaCount`.
+- **Off.** An ordinary rollout. Replicas on the pod network hold no node
+  port, so the rule matches host-network replicas only, and the old pods
+  never keep the new ones off their nodes.
+
+Check either way with:
+
+```bash
+oc -n <namespace> rollout status deploy/<release>-qumulo-csi-driver-controller
+oc -n <namespace> get pods -l app.kubernetes.io/component=controller -o wide
+```
+
+Each replica should be `Running` on a different node.
+
 ### Downgrades
 
 **Downgrading OpenShift is not supported**, by Red Hat or by this driver.

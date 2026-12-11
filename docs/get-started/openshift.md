@@ -226,7 +226,7 @@ What the chart then does:
 | Network | `hostNetwork: true` and `dnsPolicy: ClusterFirstWithHostNet`, so the sidecars still find the Kubernetes API |
 | SCC | `hostnetwork-v2`, OpenShift's own SCC for host networking: no privilege, no hostPath, all capabilities dropped, a uid from the namespace's range. The fixed uid is left out |
 | Grant | a RoleBinding `<release>-qumulo-csi-driver-controller-scc` to `system:openshift:scc:hostnetwork-v2`, for the controller service account only. The node plugin's privileged SCC is not shared |
-| Placement | the replicas are kept on different nodes (required anti-affinity between host-network replicas only), so you need as many matching nodes as `controller.replicaCount` (2). Turning `hostNetwork` off again is an ordinary rollout |
+| Placement | the replicas are kept on different nodes (required anti-affinity between host-network replicas only), so you need as many matching nodes as `controller.replicaCount` (2). The rule is added to your own `controller.affinity`, which is kept, so count only the nodes your `nodeSelector` and `affinity` allow. Turning `hostNetwork` off again is an ordinary rollout |
 | Rollout | one replica at a time (`maxSurge: 0`); the other keeps the leases |
 | `helm test` | the test pods stay on `restricted-v2`; they never use the host network |
 

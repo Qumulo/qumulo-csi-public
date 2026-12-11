@@ -86,6 +86,22 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/component: controller
 {{- end -}}
 
+{{/*
+The one required anti-affinity term of controller.hostNetwork: no two
+host-network controller replicas on one node, as both would bind the same
+node ports. Matches only pods with the controller-host-network label, so a
+pod-network replica (which holds no node port) never blocks a rollout.
+Rendered on its own so controller.yaml can add it to controller.affinity and
+tell whether that already holds it.
+*/}}
+{{- define "qumulo-csi-driver.controllerHostNetworkAntiAffinityTerm" -}}
+topologyKey: kubernetes.io/hostname
+labelSelector:
+  matchLabels:
+    {{- include "qumulo-csi-driver.controllerSelectorLabels" . | nindent 4 }}
+    csi.qumulo.com/controller-host-network: "true"
+{{- end -}}
+
 {{- define "qumulo-csi-driver.nodeSelectorLabels" -}}
 app.kubernetes.io/name: {{ include "qumulo-csi-driver.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}

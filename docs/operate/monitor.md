@@ -196,6 +196,26 @@ imports on its own. For the OpenShift console (Observe > Dashboards) set
 other Grafana, import the JSON by hand and pick a Prometheus datasource; it has
 a `datasource` variable and needs no editing.
 
+Each install is its own dashboard. The chart names it
+`Qumulo CSI driver (<namespace>/<release>)` with the uid
+`qcsi-<namespace>-<release>`, so a second release, or a second cluster
+importing into the same Grafana, never overwrites the first. Two clusters with
+the same namespace and release name look the same to the chart: set
+`metrics.dashboard.uid` and `metrics.dashboard.title` per cluster.
+
+Every panel is filtered by two selectors at the top:
+
+- **Install** picks the install by the namespace it runs in. (It is not
+  called "namespace": the OpenShift console ties a variable of that name to
+  its own Project picker.) One Prometheus that scrapes several installs no longer adds them up.
+  "All" shows every install.
+- **Qumulo array** picks the storage arrays, by the driver's `cluster` label.
+
+A Prometheus that gathers several Kubernetes clusters (Thanos, federation)
+labels each cluster in its own way, so the dashboard has no Kubernetes
+cluster selector. Give each cluster's install its own namespace, or its own
+uid and Prometheus datasource.
+
 Six rows, in the order an operator asks the questions:
 
 1. **Is anything broken right now** — array reachability, failing RPCs, build.

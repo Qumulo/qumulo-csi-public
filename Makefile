@@ -386,7 +386,7 @@ docker-build-node: docker-buildkit-check
 # upstream tag it rebuilds, not with VERSION, and is published once per
 # rebuild rather than on every release. The tag never moves: a new rebuild
 # bumps the -qumulo.N suffix.
-CSI_ADDONS_SIDECAR_TAG   ?= v0.15.1-qumulo.2
+CSI_ADDONS_SIDECAR_TAG   ?= v0.15.1-qumulo.3
 IMAGE_CSI_ADDONS_SIDECAR ?= $(IMAGE_PREFIX)csi-addons-k8s-sidecar
 
 CSI_ADDONS_REPO   ?= https://github.com/csi-addons/kubernetes-csi-addons.git

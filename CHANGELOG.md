@@ -10,6 +10,47 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [Unreleased]
 
+### Security
+
+- Go 1.27.4 → 1.27.5 and `golang.org/x/net` v0.62.0 → v0.64.0, for the
+  `net/http`, `encoding/json` and `mime/multipart` advisories GO-2026-7037,
+  -7038, -7039, -7049, -7051 and -7052 that govulncheck reports.
+- The csi-addons sidecar recipe now builds `v0.15.1-qumulo.3`: upstream
+  v0.15.1 rebuilt with Go 1.27.5 and `golang.org/x/net` v0.64.0, which clears
+  the same Go and x/net CVEs from both of its binaries. The chart keeps
+  pinning `-qumulo.2` until `release-sidecar.yml` publishes `-qumulo.3`.
+
+### Fixed
+
+- The read-only volume docs (chart README, mount options, troubleshooting,
+  supported features) said a read-only publish is refused whenever the NFS
+  superblock is read-write. The driver accepts it when the request itself is
+  read-only (`readOnly: true` on the pod's `persistentVolumeClaim` volume or
+  on the PV), as when the same export is already mounted read-write on the
+  node. The docs now say so, and recommend `readOnly: true` on the pod's
+  volume as well as on its `volumeMount`, since the `volumeMount` flag alone
+  does not reach the driver.
+
+- Each install's dashboard now has its own uid and title,
+  `qcsi-<namespace>-<release>` and `Qumulo CSI driver (<namespace>/<release>)`.
+  Before, every install shipped the uid `qumulo-csi-driver`, so a second
+  release, or a second cluster importing into one Grafana, overwrote the
+  first. Set them with the new `metrics.dashboard.uid` and
+  `metrics.dashboard.title`. A bookmark to the old uid needs updating once.
+- Every dashboard panel is now filtered by a new **Install** selector, which
+  picks an install by its namespace, so a Prometheus that scrapes several installs no
+  longer adds them up. The array selector variable is renamed from `cluster`
+  to `array`, so the OpenShift console no longer labels it "Cluster"; a saved
+  link with `var-cluster` needs `var-array` instead.
+
+- With `controller.hostNetwork: true`, a `controller.affinity` of your own
+  (for example a node affinity alone) no longer drops the required
+  anti-affinity that keeps the controller replicas on different nodes. Two
+  host-network replicas on one node bind the same node ports, and the second
+  crash-loops. The chart now adds that term to your affinity, keeps every rule
+  you set, and does not add it twice when you already have it. Without
+  `hostNetwork`, `controller.affinity` is still passed verbatim.
+
 ## [0.1.5] - 2026-12-08
 
 A dashboard release: the bundled dashboard now draws in the OpenShift
