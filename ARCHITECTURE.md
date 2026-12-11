@@ -4,7 +4,7 @@
 This repository contains a custom Kubernetes Container Storage Interface (CSI) Driver built in Go. It follows the official Kubernetes SIG Storage specifications, utilizing standard decoupled architecture (Identity, Controller, and Node services) alongside official Kubernetes CSI sidecar containers.
 
 ## Build & Toolchain Environment
-* **Go Version:** `1.27.4` minimum, enforced by the `go` directive in `go.mod`.
+* **Go Version:** `1.27.5` minimum, enforced by the `go` directive in `go.mod`.
   That directive is the floor: `GOTOOLCHAIN=auto` fetches a matching toolchain
   on an older machine, and `GOTOOLCHAIN=local` fails outright. The Dockerfile's
   build stage is pinned to the same patch release and must be bumped with it.
@@ -54,7 +54,7 @@ This repository contains a custom Kubernetes Container Storage Interface (CSI) D
   runtime targets. There is no default image -- a bare `docker build` would pick
   whichever stage is last -- so always build through `make docker-build`, which
   passes `--target`.
-  * Build stage uses `golang:1.27.4`, pinned by digest too (currently Debian
+  * Build stage uses `golang:1.27.5`, pinned by digest too (currently Debian
     13 trixie -- the unsuffixed tag follows the official image's default
     distro, so it will move when that default moves; the digest does not, so
     a Go bump changes the tag and the digest together). The binary is unaffected: `CGO_ENABLED=0` and

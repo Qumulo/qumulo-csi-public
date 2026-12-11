@@ -1,10 +1,10 @@
 # Build stage. The base image is pinned to the same patch release as the `go`
-# directive in go.mod (1.27.4). A floating `golang:1.27` tag can lag behind that
+# directive in go.mod (1.27.5). A floating `golang:1.27` tag can lag behind that
 # directive, and GOTOOLCHAIN=auto would then download the required toolchain
 # mid-build -- after `go mod download` has already run -- turning a version bump
 # into a slower build with a network dependency. Bump this together with go.mod.
 #
-# Pinned by digest as well as by tag. The tag golang:1.27.4 is re-pushed
+# Pinned by digest as well as by tag. The tag golang:1.27.5 is re-pushed
 # whenever Docker rebuilds it (a new Debian base, a security update), so the
 # same Dockerfile could build on different bytes from one day to the next. The
 # digest is the multi-arch *index* (linux/amd64, linux/arm64/v8 and others),
@@ -16,7 +16,7 @@
 # never the machine being built for. Without it an arm64 target pulls the arm64
 # Go image and compiles the whole tree under QEMU -- minutes instead of seconds,
 # to produce a binary Go cross-compiles for free.
-FROM --platform=$BUILDPLATFORM golang:1.27.4@sha256:205c7636d74e0ffbe3d007162df7d74f859f5a8c8322dfb9f907977686c126cf AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.5@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb AS build
 
 # Supplied by BuildKit from --platform. Declared here because an ARG is only in
 # scope in the stage that declares it.

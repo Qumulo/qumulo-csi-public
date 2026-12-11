@@ -10,6 +10,12 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [Unreleased]
 
+### Security
+
+- Go 1.27.4 → 1.27.5 and `golang.org/x/net` v0.62.0 → v0.64.0, for the
+  `net/http`, `encoding/json` and `mime/multipart` advisories GO-2026-7037,
+  -7038, -7039, -7049, -7051 and -7052 that govulncheck reports.
+
 ### Fixed
 
 - The read-only volume docs (chart README, mount options, troubleshooting,
