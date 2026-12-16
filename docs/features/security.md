@@ -244,10 +244,11 @@ Two kinds of finding remain:
 - **No fix published yet.** Red Hat lists these as *affected* with no
   erratum. They clear on the first rebuild after Red Hat ships the fix.
 - **Images held on purpose.** These are listed, each with a reason and an
-  expiry date, in `test/release/image-scan-exceptions.txt`. As of 0.1.1 they
-  are the csi-addons sidecar (v0.15.1) and the external-health-monitor
-  controller. Both are at their latest upstream release, still carry fixable
-  findings in their own Go dependencies, and are off by default.
+  expiry date, in `test/release/image-scan-exceptions.txt`. As of December
+  2026 they are the five sidecars (provisioner, resizer, snapshotter,
+  registrar and liveness probe) and the external-health-monitor controller,
+  which is off by default. Each is at its latest upstream release and still
+  carries HIGH findings in the Go version or Go modules it was built with.
 
 The node image has seven HIGH findings with no fix as of 0.1.1. All of them
 come from packages that `nfs-utils` pulls in as hard RPM requirements. None

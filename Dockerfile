@@ -94,9 +94,9 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build \
 # carries the base's fixable CVEs for as long as the pin stays put (the
 # 0.1.1 scan: 17 fixable glibc/libgcc findings in both images, and fixable
 # curl/expat highs in the node image).
-FROM registry.access.redhat.com/ubi9/ubi-micro:9.9-1794478307@sha256:dbd325b96bcd432dd42816d31412bdf1dc0fb973b79ed310344bc23c76c068db AS ubi-micro
+FROM registry.access.redhat.com/ubi9/ubi-micro:9.9-1796881716@sha256:9a20f9b755ac6d976f5259bc482b244d61afc340fd3b435f4465d5b4c7ba6d50 AS ubi-micro
 
-FROM registry.access.redhat.com/ubi9/ubi:9.9-1795197514@sha256:6636b79fba9e5044360366f189333c30b5ce528efd92c40c68b074592b971fcd AS controller-rootfs
+FROM registry.access.redhat.com/ubi9/ubi:9.9-1797314815@sha256:27cd4d7a9fb967d498008b5d1691b4d867d2c391d5e1a55bdfd36c8b3164a83b AS controller-rootfs
 COPY --from=ubi-micro / /mnt/rootfs
 RUN dnf install -y --installroot /mnt/rootfs --releasever 9 \
       --setopt install_weak_deps=false --nodocs ca-certificates \
@@ -176,7 +176,7 @@ CMD ["-mode=controller"]
 # leave an RPM database that disagrees with the files and that scanners and
 # preflight read. --disablerepo '*' keeps every package to the two RHEL
 # repositories, so the image's provenance is one place.
-FROM registry.access.redhat.com/ubi9/ubi:9.9-1795197514@sha256:6636b79fba9e5044360366f189333c30b5ce528efd92c40c68b074592b971fcd AS node-rootfs
+FROM registry.access.redhat.com/ubi9/ubi:9.9-1797314815@sha256:27cd4d7a9fb967d498008b5d1691b4d867d2c391d5e1a55bdfd36c8b3164a83b AS node-rootfs
 COPY --from=ubi-micro / /mnt/rootfs
 RUN --mount=type=secret,id=rh_org,required=true \
     --mount=type=secret,id=rh_key,required=true \
@@ -215,7 +215,7 @@ RUN --mount=type=secret,id=rh_org,required=true \
 # hardening flags its own CMakeLists.txt uses, and dynamically linked against
 # the glibc the runtime image already has. The tarball is checked against a
 # fixed sha256. Same version (0.19.0) the Debian image shipped.
-FROM registry.access.redhat.com/ubi9/ubi:9.9-1795197514@sha256:6636b79fba9e5044360366f189333c30b5ce528efd92c40c68b074592b971fcd AS tini
+FROM registry.access.redhat.com/ubi9/ubi:9.9-1797314815@sha256:27cd4d7a9fb967d498008b5d1691b4d867d2c391d5e1a55bdfd36c8b3164a83b AS tini
 ARG TINI_VERSION=0.19.0
 ADD --checksum=sha256:0fd35a7030052acd9f58948d1d900fe1e432ee37103c5561554408bdac6bbf0d \
     https://github.com/krallin/tini/archive/refs/tags/v${TINI_VERSION}.tar.gz /tmp/tini.tar.gz
