@@ -10,6 +10,13 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [Unreleased]
 
+### Added
+
+- `values-openshift-4.22.yaml`, shipped in the chart, switches the five CSI
+  sidecars (provisioner, resizer, snapshotter, registrar, livenessprobe) to
+  Red Hat's OpenShift 4.22 builds from `registry.redhat.io`, pinned by digest.
+  It changes only the images. See Install on OpenShift.
+
 ### Security
 
 - Go 1.27.4 → 1.27.5 and `golang.org/x/net` v0.62.0 → v0.64.0, for the

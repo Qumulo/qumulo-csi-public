@@ -55,7 +55,9 @@ are in [Operate on OpenShift](../operate/openshift-operations.md#audit-what-the-
 ## Before you start
 
 The chart and both images are pulled from a public registry, so there is no
-pull secret and no mirroring step. What the cluster needs:
+pull secret and no mirroring step. Red Hat's sidecar images, if you choose them
+([below](#use-red-hats-sidecar-images)), come from `registry.redhat.io`, which
+the cluster's global pull secret already covers. What the cluster needs:
 
 - The workers can reach the registry. An OpenShift cluster behind a proxy
   reaches it through the cluster-wide Proxy, which the kubelet already uses —
@@ -100,6 +102,53 @@ plugin's SCC and grants it to the node service account.
     see the cluster. Argo CD passes the destination cluster's API versions to
     Helm, so detection can work there — set `openshift.enabled: true` anyway
     rather than depend on it.
+
+## Use Red Hat's sidecar images
+
+The chart's sidecars (provisioner, resizer, snapshotter, registrar and
+livenessprobe) default to the upstream images from `registry.k8s.io`, which
+work on any cluster. On OpenShift you can run Red Hat's builds of the same
+sidecars for OpenShift 4.22 instead.
+
+The chart carries a values file that switches the five images and changes
+nothing else. Take it from the chart and add it after your own values:
+
+```bash
+helm pull oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
+  --version 0.1.5 --untar
+
+helm install qumulo-csi \
+  oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
+  --version 0.1.5 -n qumulo-csi \
+  -f values.yaml -f qumulo-csi-driver/values-openshift-4.22.yaml
+```
+
+If the chart you pulled has no such file, it is older than this feature: use a
+newer release.
+
+The images come from `registry.redhat.io`. Every OpenShift cluster already has
+a login for it in its global pull secret, so there is nothing to add. Do not
+use this file on plain Kubernetes: those clusters cannot pull from
+`registry.redhat.io` without a Red Hat login.
+
+Two sidecars keep the chart's own images, because Red Hat ships no build of
+them: the health monitor (`sidecars.healthMonitor`, off by default) and the
+csi-addons sidecar (`sidecars.csiAddons`, a Qumulo rebuild).
+
+Red Hat's builds trail upstream by about two minor releases (for example
+csi-provisioner v6.2.0 against the chart's v6.4.1). The file lists each
+version. None of the newer upstream changes is a feature this driver uses.
+They also carry older Go modules, so a scanner such as Trivy reports HIGH and
+CRITICAL findings in them that the default images do not have; see
+[Container image vulnerabilities](../features/security.md#container-image-vulnerabilities).
+
+Check which images the pods run:
+
+```bash
+oc -n qumulo-csi get pods \
+  -o jsonpath='{range .items[*]}{range .spec.containers[*]}{.image}{"\n"}{end}{end}' \
+  | sort -u
+```
 
 ## Check the install
 

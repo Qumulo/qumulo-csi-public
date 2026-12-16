@@ -1,0 +1,22 @@
+# Red Hat sidecar images (values-openshift-4.22.yaml) that
+# `make chart-image-scan-openshift` scans but does not fail on.
+#
+#   <image>:<tag>@<digest>   <expires YYYY-MM-DD>   <reason>
+#
+# The rules are those of image-scan-exceptions.txt, with one difference: the
+# digest is part of each entry. Red Hat moves the v4.22 tag with every
+# rebuild, so an entry without the digest would silently cover the next build.
+# With it, pinning a new build ends the exception, and that build is judged
+# on its own scan.
+#
+# Why they are held: these are Red Hat's builds and Red Hat's to patch. The
+# findings (2026-12-16) are all in Go modules compiled into the sidecars
+# (google.golang.org/grpc, golang.org/x/net, x/crypto, x/text, OpenTelemetry,
+# go-openapi), none in the OS packages. Red Hat's catalog lists no open CVE
+# for these builds. When an exception expires, look for a newer build first.
+
+registry.redhat.io/openshift4/ose-csi-external-provisioner-rhel9:v4.22@sha256:dae41157d61ebc5775cca467e848bc97b1024ff812a608eb97dc1615f831d312   2027-01-31   newest Red Hat 4.22 build; Go module findings, Red Hat's to patch
+registry.redhat.io/openshift4/ose-csi-external-resizer-rhel9:v4.22@sha256:29ce3669e3ea7e6362f0d6234a21cc036a0d2ac9a5010c62da7f9dbb5654f626   2027-01-31   newest Red Hat 4.22 build; Go module findings, Red Hat's to patch
+registry.redhat.io/openshift4/ose-csi-external-snapshotter-rhel9:v4.22@sha256:445c0320d2d0e538f95ce20ac50e7159de20c0b03156abed8cc9277ecf35c430   2027-01-31   newest Red Hat 4.22 build; Go module findings, Red Hat's to patch
+registry.redhat.io/openshift4/ose-csi-node-driver-registrar-rhel9:v4.22@sha256:bf70b72a55e8c6a6b5358b8de42499fcebfab19cf5e25881d570c0254dcb7653   2027-01-31   newest Red Hat 4.22 build; Go module findings, Red Hat's to patch
+registry.redhat.io/openshift4/ose-csi-livenessprobe-rhel9:v4.22@sha256:44130b3fa32067f2052250b7c6b0fb26c35c7074aa04cc5a63cd538d8862f664   2027-01-31   newest Red Hat 4.22 build; Go module findings, Red Hat's to patch

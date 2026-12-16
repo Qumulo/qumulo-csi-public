@@ -231,6 +231,14 @@ the image to the newest Red Hat errata, so a rebuild picks up fixes without
 waiting for a new UBI base. The `helm test` readiness check runs from the
 controller image, so it adds no image of its own.
 
+The optional Red Hat sidecar images (`values-openshift-4.22.yaml`) are scanned
+the same way (`make chart-image-scan-openshift`) but do not pass: all five
+builds carry HIGH findings with a fix, and two a CRITICAL one, in the Go
+modules compiled into them. Only Red Hat can rebuild them, so each is held as a
+dated exception in `test/release/image-scan-exceptions-openshift.txt`. Expect
+your own scanner to report them; the chart's default sidecars are the choice
+if that is not acceptable.
+
 Two kinds of finding remain:
 
 - **No fix published yet.** Red Hat lists these as *affected* with no
