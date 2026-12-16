@@ -56,9 +56,9 @@ RUN set -e; \
     done
 
 # ---- runtime ----------------------------------------------------------------
-FROM registry.access.redhat.com/ubi9/ubi-micro:9.9-1794478307@sha256:dbd325b96bcd432dd42816d31412bdf1dc0fb973b79ed310344bc23c76c068db AS ubi-micro
+FROM registry.access.redhat.com/ubi9/ubi-micro:9.9-1796881716@sha256:9a20f9b755ac6d976f5259bc482b244d61afc340fd3b435f4465d5b4c7ba6d50 AS ubi-micro
 
-FROM registry.access.redhat.com/ubi9/ubi:9.9-1795197514@sha256:6636b79fba9e5044360366f189333c30b5ce528efd92c40c68b074592b971fcd AS rootfs
+FROM registry.access.redhat.com/ubi9/ubi:9.9-1797314815@sha256:27cd4d7a9fb967d498008b5d1691b4d867d2c391d5e1a55bdfd36c8b3164a83b AS rootfs
 COPY --from=ubi-micro / /mnt/rootfs
 RUN dnf upgrade -y --installroot /mnt/rootfs --releasever 9 \
       --setopt install_weak_deps=false --nodocs \
