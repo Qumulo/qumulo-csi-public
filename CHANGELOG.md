@@ -19,6 +19,9 @@ Each release covers the driver images and the Helm chart together: the chart
   v0.15.1 rebuilt with Go 1.27.5 and `golang.org/x/net` v0.64.0, which clears
   the same Go and x/net CVEs from both of its binaries. The chart keeps
   pinning `-qumulo.2` until `release-sidecar.yml` publishes `-qumulo.3`.
+- The UBI 9 base images move to Red Hat's December 2026 builds, for glibc
+  CVE-2026-136270: the driver images, the csi-addons sidecar recipe and the
+  helm test's volume image (`tests.image`).
 
 ### Fixed
 
