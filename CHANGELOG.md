@@ -22,6 +22,9 @@ Each release covers the driver images and the Helm chart together: the chart
 - The UBI 9 base images move to Red Hat's December 2026 builds, for glibc
   CVE-2026-136270: the driver images, the csi-addons sidecar recipe and the
   helm test's volume image (`tests.image`).
+- The five upstream sidecars report HIGH Go findings (CVE-2026-97044, -97047,
+  -97048, -97049, -97053) that no upstream release fixes yet. The image scan
+  holds them as exceptions until 2027-01-15.
 
 ### Fixed
 
