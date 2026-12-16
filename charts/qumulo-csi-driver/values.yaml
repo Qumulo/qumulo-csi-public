@@ -253,17 +253,16 @@ sidecars:
     # protobuf) taken for its CVE fixes (fixable highs 22 -> 12). It still
     # carried 12 fixable HIGHs (Go stdlib 1.26.8, golang.org/x/net v0.58.0),
     # so the image here is OUR rebuild of upstream v0.15.1 at the tag's own
-    # commit (f7f0778d) with Go 1.27.4 and x/net v0.62.0 on UBI 9 micro:
+    # commit (f7f0778d) with Go 1.27.5 and x/net v0.64.0 on UBI 9 micro:
     # 0 fixable HIGH/CRITICAL (build/csi-addons-sidecar/, published by
-    # release-sidecar.yml). -qumulo.2 is that rebuild made by this
-    # repository's release-sidecar.yml from the same source, Containerfile and
-    # toolchain as -qumulo.1, which was re-measured on kind against the lab
-    # pair (2026-11-25, controller v0.15.1): failover, failback, forced
-    # failover and the old-primary cases pass. Switch back to quay.io/csiaddons
+    # release-sidecar.yml). The sidecar's own code is unchanged since
+    # -qumulo.1, which was re-measured on kind against the lab pair
+    # (2026-11-25, controller v0.15.1): failover, failback, forced failover
+    # and the old-primary cases pass. Switch back to quay.io/csiaddons
     # at the first upstream release with no fixable HIGH/CRITICAL.
     # TestChartCSIAddonsIsWiredConsistently pins it; change it (tag and
     # digest) together with a re-run of those tests.
-    image: ghcr.io/qumulo/qumulo-csi-public/csi-addons-k8s-sidecar:v0.15.1-qumulo.2@sha256:2bf6a27c2ecf0ac3f6792249d16727f21650ed62316e6481b0a66b927844cf92
+    image: ghcr.io/qumulo/qumulo-csi-public/csi-addons-k8s-sidecar:v0.15.1-qumulo.3@sha256:1f2f609868773690a3d22130dfd430eb5b37415af0f133842c6d1e078061c349
     # The port the csi-addons controller reaches this sidecar on, recorded in
     # the CSIAddonsNode it registers.
     controllerPort: 9070
