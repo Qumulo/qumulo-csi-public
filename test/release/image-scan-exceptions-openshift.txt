@@ -10,8 +10,8 @@
 # on its own scan.
 #
 # Why they are held: these are Red Hat's builds and Red Hat's to patch. The
-# findings (2026-12-16) are all in Go modules compiled into the sidecars
-# (google.golang.org/grpc, golang.org/x/net, x/crypto, x/text, OpenTelemetry,
+# findings (2026-12-16) are all in the Go standard library and the Go modules
+# compiled into the sidecars (google.golang.org/grpc, golang.org/x/net, x/crypto, x/text, OpenTelemetry,
 # go-openapi), none in the OS packages. Red Hat's catalog lists no open CVE
 # for these builds. When an exception expires, look for a newer build first.
 

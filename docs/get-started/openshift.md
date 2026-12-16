@@ -138,8 +138,8 @@ csi-addons sidecar (`sidecars.csiAddons`, a Qumulo rebuild).
 Red Hat's builds trail upstream by about two minor releases (for example
 csi-provisioner v6.2.0 against the chart's v6.4.1). The file lists each
 version. None of the newer upstream changes is a feature this driver uses.
-They also carry older Go modules, so a scanner such as Trivy reports HIGH and
-CRITICAL findings in them that the default images do not have; see
+They also carry older Go modules, so a scanner such as Trivy reports more HIGH
+findings in them than in the default images, and CRITICAL ones in two; see
 [Container image vulnerabilities](../features/security.md#container-image-vulnerabilities).
 
 Check which images the pods run:
