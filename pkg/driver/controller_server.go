@@ -2788,6 +2788,9 @@ func (s *ControllerServer) ControllerExpandVolume(
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
+	slog.InfoContext(ctx, "controllerexpandvolume: expanding",
+		"volumeID", req.GetVolumeId(), "requestedBytes", wanted)
+
 	// Resolve the handle's path to THIS array's file ID before touching a
 	// quota. This is the step that used to be an identity check and a
 	// refusal: the handle carried a file ID, replication does not preserve
@@ -2879,6 +2882,9 @@ func (s *ControllerServer) CreateSnapshot(
 	if err != nil {
 		return nil, status.Errorf(codes.NotFound, "source volume %q not found: %v", req.GetSourceVolumeId(), err)
 	}
+
+	slog.InfoContext(ctx, "createsnapshot: creating",
+		"name", name, "sourceVolumeID", req.GetSourceVolumeId())
 
 	// Checked before a client is built, so an http:// override never carries
 	// the token to the address it names. An unknown key -- "apiUrl"
@@ -3207,6 +3213,8 @@ func (s *ControllerServer) DeleteSnapshot(
 		slog.WarnContext(ctx, "deletesnapshot: ignoring unparseable snapshot ID", "error", err)
 		return &csi.DeleteSnapshotResponse{}, nil
 	}
+
+	slog.InfoContext(ctx, "deletesnapshot: deleting", "snapshotID", req.GetSnapshotId())
 
 	client, err := s.clientFor(parsed.Server, parsed.APIEndpoint(), req.GetSecrets())
 	if err != nil {

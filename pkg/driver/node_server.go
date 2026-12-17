@@ -584,7 +584,7 @@ func (ns *NodeServer) NodePublishVolume(
 			req.GetReadonly(), req.GetVolumeContext())
 	}
 
-	slog.DebugContext(ctx, "nodepublishvolume: mounting",
+	slog.InfoContext(ctx, "nodepublishvolume: mounting",
 		"volumeID", volumeID,
 		"source", source,
 		"targetPath", targetPath,
@@ -1237,7 +1237,7 @@ func (ns *NodeServer) NodeUnpublishVolume(
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
-	slog.DebugContext(ctx, "nodeunpublishvolume: unmounting",
+	slog.InfoContext(ctx, "nodeunpublishvolume: unmounting",
 		"volumeID", volumeID, "targetPath", targetPath)
 
 	if err := ns.cleanupPublishedMount(ctx, targetPath); err != nil {
