@@ -231,15 +231,24 @@ the image to the newest Red Hat errata, so a rebuild picks up fixes without
 waiting for a new UBI base. The `helm test` readiness check runs from the
 controller image, so it adds no image of its own.
 
+The optional Red Hat sidecar images (`values-openshift-4.22.yaml`) are scanned
+the same way (`make chart-image-scan-openshift`) but do not pass: all five
+builds carry HIGH findings with a fix, and two a CRITICAL one, in the Go
+version and Go modules they were built with. Only Red Hat can rebuild them, so each is held as a
+dated exception in `test/release/image-scan-exceptions-openshift.txt`. Expect
+your own scanner to report them. The chart's default sidecars are newer builds
+and carry fewer.
+
 Two kinds of finding remain:
 
 - **No fix published yet.** Red Hat lists these as *affected* with no
   erratum. They clear on the first rebuild after Red Hat ships the fix.
 - **Images held on purpose.** These are listed, each with a reason and an
-  expiry date, in `test/release/image-scan-exceptions.txt`. As of 0.1.1 they
-  are the csi-addons sidecar (v0.15.1) and the external-health-monitor
-  controller. Both are at their latest upstream release, still carry fixable
-  findings in their own Go dependencies, and are off by default.
+  expiry date, in `test/release/image-scan-exceptions.txt`. As of December
+  2026 they are the five sidecars (provisioner, resizer, snapshotter,
+  registrar and liveness probe) and the external-health-monitor controller,
+  which is off by default. Each is at its latest upstream release and still
+  carries HIGH findings in the Go version or Go modules it was built with.
 
 The node image has seven HIGH findings with no fix as of 0.1.1. All of them
 come from packages that `nfs-utils` pulls in as hard RPM requirements. None

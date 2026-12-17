@@ -1,0 +1,67 @@
+# Red Hat's builds of the CSI sidecars, for OpenShift Container Platform 4.22.
+#
+# Layer it over your own values on OpenShift:
+#
+#   helm install qumulo-csi <chart> -n qumulo-csi \
+#     -f values.yaml -f values-openshift-4.22.yaml
+#
+# It ships inside the chart, so `helm pull <chart> --untar` gives you a copy.
+#
+# It changes the sidecar images and nothing else. The chart's defaults are
+# the upstream images from registry.k8s.io, which run anywhere. These are Red
+# Hat's rebuilds of the same projects for OpenShift 4.22. Every flag and
+# permission the chart gives these sidecars was checked against the Red Hat
+# source each image is built from (openshift/csi-* release-4.22).
+#
+# OpenShift only. The images come from registry.redhat.io, which needs a Red
+# Hat login. An OpenShift cluster already has one in its global pull secret,
+# so the kubelet pulls them with no imagePullSecrets. A plain Kubernetes
+# cluster does not: keep the chart's defaults there.
+#
+# Red Hat's builds trail upstream by about two minor releases:
+#
+#   sidecar                   chart default   Red Hat 4.22 (based on)
+#   csi-provisioner           v6.4.1          v6.2.0
+#   csi-resizer               v2.3.1          v2.1.0
+#   csi-snapshotter           v8.7.1          v8.5.0
+#   csi-node-driver-registrar v2.18.1         v2.16.0
+#   livenessprobe             v2.20.1         v2.18.0
+#
+# Nothing this driver uses arrived in the releases in between: they carry
+# bug fixes, dependency updates and CVE fixes. Most of the CVE fixes are a
+# newer golang.org/x/net (v0.62.0, for CVE-2026-78663 among others); Red
+# Hat's builds vendor v0.49 to v0.57. Red Hat rates and fixes CVEs in its own
+# builds against OpenShift and publishes each image's findings and health
+# grade at catalog.redhat.com, so a generic scanner can report Go module
+# findings there that the catalog does not list. csi-snapshotter v8.5.0 is
+# also the line OpenShift 4.22's own snapshot-controller comes from.
+#
+# Not replaced, because Red Hat ships no build of them:
+#   - sidecars.healthMonitor (external-health-monitor-controller): off by
+#     default; turning it on runs the upstream image from this chart's
+#     values.yaml.
+#   - sidecars.csiAddons: Qumulo's own rebuild, from this chart's values.yaml.
+#
+# Each image is pinned by tag and by the digest of its multi-arch index
+# (amd64, arm64, ppc64le, s390x), as in values.yaml: the digest is what the
+# kubelet pulls, and what an ImageDigestMirrorSet redirects to a mirror. The
+# tag names the OpenShift minor; Red Hat moves it with every 4.22.z rebuild,
+# so the digest pins one build. To move to a newer build, take the index
+# digest of the tag from the catalog or from
+#   oc image info --show-multiarch registry.redhat.io/openshift4/<name>:v4.22
+# and change all five together, with a re-run of the OpenShift suite.
+#
+# Pinned builds, all published 2026-12-14: 4.22.0-202612092317, and
+# 4.22.0-202612081239 for the resizer.
+
+sidecars:
+  provisioner:
+    image: registry.redhat.io/openshift4/ose-csi-external-provisioner-rhel9:v4.22@sha256:dae41157d61ebc5775cca467e848bc97b1024ff812a608eb97dc1615f831d312
+  resizer:
+    image: registry.redhat.io/openshift4/ose-csi-external-resizer-rhel9:v4.22@sha256:29ce3669e3ea7e6362f0d6234a21cc036a0d2ac9a5010c62da7f9dbb5654f626
+  snapshotter:
+    image: registry.redhat.io/openshift4/ose-csi-external-snapshotter-rhel9:v4.22@sha256:445c0320d2d0e538f95ce20ac50e7159de20c0b03156abed8cc9277ecf35c430
+  nodeDriverRegistrar:
+    image: registry.redhat.io/openshift4/ose-csi-node-driver-registrar-rhel9:v4.22@sha256:bf70b72a55e8c6a6b5358b8de42499fcebfab19cf5e25881d570c0254dcb7653
+  livenessProbe:
+    image: registry.redhat.io/openshift4/ose-csi-livenessprobe-rhel9:v4.22@sha256:44130b3fa32067f2052250b7c6b0fb26c35c7074aa04cc5a63cd538d8862f664

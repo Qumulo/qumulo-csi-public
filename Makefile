@@ -170,6 +170,15 @@ govulncheck:
 chart-image-scan:
 	./test/release/scan-chart-images.sh
 
+# The same scan for the Red Hat sidecar images that values-openshift-4.22.yaml
+# pins. Its exceptions are a file of their own: the scan fails on an exception
+# for an image the values file does not pin, so neither file can hold both.
+# registry.redhat.io needs a login: set TRIVY_USERNAME and TRIVY_PASSWORD to a
+# Red Hat registry service account.
+.PHONY: chart-image-scan-openshift
+chart-image-scan-openshift:
+	./test/release/scan-chart-images.sh charts/qumulo-csi-driver/values-openshift-4.22.yaml test/release/image-scan-exceptions-openshift.txt
+
 # A Qumulo bearer token reached a branch of this repository in a plain
 # `token.txt` (performance_benchmarking, 2026-10-01) and was found by hand two
 # weeks later: nothing in the pipeline looked at what a commit adds. This gate

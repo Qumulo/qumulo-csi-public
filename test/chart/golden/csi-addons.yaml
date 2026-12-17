@@ -970,7 +970,7 @@ spec:
         # enabled: it cannot start without the csi-addons CRDs, and a
         # container that will not start takes the controller pod with it.
         - name: csi-addons
-          image: ghcr.io/qumulo/qumulo-csi-public/csi-addons-k8s-sidecar:v0.15.1-qumulo.2@sha256:2bf6a27c2ecf0ac3f6792249d16727f21650ed62316e6481b0a66b927844cf92
+          image: ghcr.io/qumulo/qumulo-csi-public/csi-addons-k8s-sidecar:v0.15.1-qumulo.3@sha256:1f2f609868773690a3d22130dfd430eb5b37415af0f133842c6d1e078061c349
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

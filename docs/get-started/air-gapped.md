@@ -22,6 +22,12 @@ release.
     writing a values file anyway. See [Install on OpenShift](openshift.md) for
     the rest of the OpenShift install.
 
+    If you use Red Hat's sidecar images (`values-openshift-4.22.yaml`, see
+    [Install on OpenShift](openshift.md#use-red-hats-sidecar-images)), mirror
+    those five from `registry.redhat.io` instead of the upstream ones. Add
+    `--values qumulo-csi-driver/values-openshift-4.22.yaml` to the listing in
+    step 3 to see them.
+
 ## 1. Mirror the images
 
 From a host that can reach both registries:
@@ -116,8 +122,8 @@ release:
 | `livenessProbe` | `registry.k8s.io/sig-storage/livenessprobe:v2.20.1@sha256:d06ac4f9242654f278d9c8a4e343b0516542bfc614218d469959c6428765e97f` |
 | `snapshotter` | `registry.k8s.io/sig-storage/csi-snapshotter:v8.7.1@sha256:b534b99edb61a5f95e297da8e2a133d36e27ad098e2f643393986e86f093d425` |
 | `healthMonitor` | `registry.k8s.io/sig-storage/csi-external-health-monitor-controller:v0.19.0@sha256:8aaa848b50f27a4d96dda8a267fe8d9d89e49877d126db22048c039688f12b57` |
-| `csiAddons` | `ghcr.io/qumulo/qumulo-csi-public/csi-addons-k8s-sidecar:v0.15.1-qumulo.2@sha256:2bf6a27c2ecf0ac3f6792249d16727f21650ed62316e6481b0a66b927844cf92` |
-| `tests.image` (volume test) | `registry.access.redhat.com/ubi9/ubi-micro:9.9@sha256:dbd325b96bcd432dd42816d31412bdf1dc0fb973b79ed310344bc23c76c068db` |
+| `csiAddons` | `ghcr.io/qumulo/qumulo-csi-public/csi-addons-k8s-sidecar:v0.15.1-qumulo.3@sha256:1f2f609868773690a3d22130dfd430eb5b37415af0f133842c6d1e078061c349` |
+| `tests.image` (volume test) | `registry.access.redhat.com/ubi9/ubi-micro:9.9@sha256:9a20f9b755ac6d976f5259bc482b244d61afc340fd3b435f4465d5b4c7ba6d50` |
 
 Then override each one. Each `image` is a **single, complete reference
 string**, not an object:
@@ -137,10 +143,10 @@ sidecars:
   healthMonitor:
     image: registry.example.com/sig-storage/csi-external-health-monitor-controller:v0.19.0@sha256:8aaa848b50f27a4d96dda8a267fe8d9d89e49877d126db22048c039688f12b57
   csiAddons:
-    image: registry.example.com/qumulo-csi-public/csi-addons-k8s-sidecar:v0.15.1-qumulo.2@sha256:2bf6a27c2ecf0ac3f6792249d16727f21650ed62316e6481b0a66b927844cf92
+    image: registry.example.com/qumulo-csi-public/csi-addons-k8s-sidecar:v0.15.1-qumulo.3@sha256:1f2f609868773690a3d22130dfd430eb5b37415af0f133842c6d1e078061c349
 
 tests:
-  image: registry.example.com/ubi9/ubi-micro:9.9@sha256:dbd325b96bcd432dd42816d31412bdf1dc0fb973b79ed310344bc23c76c068db
+  image: registry.example.com/ubi9/ubi-micro:9.9@sha256:9a20f9b755ac6d976f5259bc482b244d61afc340fd3b435f4465d5b4c7ba6d50
 ```
 
 !!! warning "Keep the tag, and copy the whole image index"

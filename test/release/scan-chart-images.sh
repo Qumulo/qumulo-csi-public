@@ -13,7 +13,8 @@
 # (0.1.1, 2026-11-23). Unfixed findings are not counted (--ignore-unfixed):
 # nothing a bump here could clear should turn CI red. Images listed in
 # image-scan-exceptions.txt are scanned and printed but do not fail the run
-# until their exception expires.
+# until their exception expires. An exception names <image>:<tag>, or
+# <image>:<tag>@<digest> where the tag moves between builds, as Red Hat's do.
 #
 # The images are read from values.yaml: every `image:` pinned by digest
 # there. Our own driver images are scanned by the image-scan job, which
@@ -53,7 +54,7 @@ summary="| Image | Fixable HIGH/CRITICAL | Result |
 |---|---|---|"
 for img in "${images[@]}"; do
   ref="${img%@*}"
-  exc="$(awk -v r="$ref" '$1 == r { print $2; exit }' "$exceptions" 2>/dev/null || true)"
+  exc="$(awk -v r="$ref" -v i="$img" '$1 == r || $1 == i { print $2; exit }' "$exceptions" 2>/dev/null || true)"
   echo "=== $img"
   # Three tries: registry.k8s.io's CDN drops a TLS handshake now and then, and
   # a flake is not a finding.
@@ -97,7 +98,9 @@ done
 # file does not collect entries nobody can match.
 while read -r ref _; do
   case "$ref" in ''|'#'*) continue ;; esac
-  printf '%s\n' "${images[@]}" | grep -qF -- "$ref@" || { echo "FAIL: exception for $ref, which values.yaml does not pin"; failed=1; }
+  pinned="$ref@"
+  case "$ref" in *@sha256:*) pinned="$ref" ;; esac
+  printf '%s\n' "${images[@]}" | grep -qF -- "$pinned" || { echo "FAIL: exception for $ref, which $(basename "$values") does not pin"; failed=1; }
 done < "$exceptions"
 
 echo
