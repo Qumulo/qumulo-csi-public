@@ -419,3 +419,37 @@ jobs:
         env:
           TRIVY_USERNAME: ${{ github.actor }}
           TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+
+  chart-image-scan-openshift:
+    name: Red Hat sidecar CVE scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The five Red Hat sidecar builds values-openshift-4.22.yaml pins, under
+    # the same gate, with their own exceptions file:
+    # test/release/image-scan-exceptions-openshift.txt.
+    # registry.redhat.io needs a login, so this needs the repository secrets
+    # REDHAT_REGISTRY_USERNAME and REDHAT_REGISTRY_PASSWORD (a Red Hat
+    # registry service account). Without them the job fails: nothing was
+    # scanned, and green would say otherwise. The one exception is a pull
+    # request from a fork, which GitHub gives no secrets: there it warns, and
+    # the push to main after the merge runs the scan.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Scan the Red Hat sidecar images
+        env:
+          TRIVY_USERNAME: ${{ secrets.REDHAT_REGISTRY_USERNAME }}
+          TRIVY_PASSWORD: ${{ secrets.REDHAT_REGISTRY_PASSWORD }}
+          FROM_FORK: ${{ github.event.pull_request.head.repo.fork == true }}
+        run: |
+          if [ -z "$TRIVY_USERNAME" ] || [ -z "$TRIVY_PASSWORD" ]; then
+            echo "### Red Hat sidecar CVE scan: NOT RUN (no registry.redhat.io login)" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$FROM_FORK" = "true" ]; then
+              echo "::warning::Red Hat sidecar images NOT scanned: a pull request from a fork gets no secrets"
+              exit 0
+            fi
+            echo "::error::Red Hat sidecar images NOT scanned: set the repository secrets REDHAT_REGISTRY_USERNAME and REDHAT_REGISTRY_PASSWORD"
+            exit 1
+          fi
+          make chart-image-scan-openshift

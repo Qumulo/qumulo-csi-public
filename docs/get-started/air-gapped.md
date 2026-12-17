@@ -22,6 +22,12 @@ release.
     writing a values file anyway. See [Install on OpenShift](openshift.md) for
     the rest of the OpenShift install.
 
+    If you use Red Hat's sidecar images (`values-openshift-4.22.yaml`, see
+    [Install on OpenShift](openshift.md#use-red-hats-sidecar-images)), mirror
+    those five from `registry.redhat.io` instead of the upstream ones. Add
+    `--values qumulo-csi-driver/values-openshift-4.22.yaml` to the listing in
+    step 3 to see them.
+
 ## 1. Mirror the images
 
 From a host that can reach both registries:
