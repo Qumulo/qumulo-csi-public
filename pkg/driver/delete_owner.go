@@ -59,8 +59,8 @@ func (s *ControllerServer) refuseUnlessPersistentVolumesAllowDelete(
 	if err != nil {
 		return status.Errorf(codes.Unavailable,
 			"deletevolume: cannot list PersistentVolumes to confirm that the released PersistentVolume owns %q and "+
-				"that no other PersistentVolume still uses it (%v); nothing was deleted, and the delete is retried. "+
-				"The controller's ServiceAccount needs list on persistentvolumes", parsed.RealPath, err)
+				"that no other PersistentVolume still uses it (%v); nothing was deleted, and the delete is retried",
+			parsed.RealPath, err)
 	}
 	if err := refuseWhileAnotherPVUsesIt(ctx, parsed, pvs); err != nil {
 		return err

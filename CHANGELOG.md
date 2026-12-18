@@ -17,6 +17,20 @@ Each release covers the driver images and the Helm chart together: the chart
   Red Hat's OpenShift 4.22 builds from `registry.redhat.io`, pinned by digest.
   It changes only the images. See Install on OpenShift.
 
+### Fixed
+
+- Deleting many volumes at once no longer stalls on large clusters. Every
+  `DeleteVolume` read the whole PersistentVolume list for its ownership checks,
+  so 100 parallel deletes on a cluster of 10,000 PVs sent 2,000 requests
+  through a 20-a-second client and each ran past csi-provisioner's 60 s
+  timeout; 9 of 10,000 volumes were deleted in 4 hours. Callers waiting at the
+  same moment now share one list (one that started after they arrived, so the
+  checks are as fresh as before), and the PersistentVolume client has its own
+  limit of 50 requests a second, burst 100.
+- A PersistentVolume list that fails or times out no longer says the
+  controller's ServiceAccount needs list permission; that is said only when
+  the API answers Forbidden.
+
 ### Security
 
 - Go 1.27.4 → 1.27.5 and `golang.org/x/net` v0.62.0 → v0.64.0, for the

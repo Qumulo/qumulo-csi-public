@@ -243,6 +243,13 @@ This repository contains a custom Kubernetes Container Storage Interface (CSI) D
      walk's first page read, reused by that walk's later pages for up to a
      minute -- a first page always reads afresh, and Secrets
      are still read on every call;
+   * not a hint, but shared: the PersistentVolume list that
+     `DeleteVolume`'s ownership checks, `ListVolumes` and the restore
+     staging sweep read is shared by the callers waiting for it at the same
+     moment, and a caller only takes a list that started after it arrived --
+     never one already running -- so no check sees an older state than it
+     would alone. At most one such list runs at a time, and it is dropped
+     once handed out;
    * a promote's freeze-marker snapshot ID per relationship and source root,
      read back by ID and believed only if it is still that relationship's
      live marker;

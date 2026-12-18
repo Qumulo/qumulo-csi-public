@@ -382,7 +382,7 @@ func (s *ControllerServer) listClaimsAndVolumes(ctx context.Context, root string
 	cancel()
 	if err != nil {
 		slog.WarnContext(ctx, "createvolume: could not list PersistentVolumes, so no restore staging directory "+
-			"is removed; the controller's ServiceAccount needs list on persistentvolumes",
+			"is removed this time",
 			"storeRoot", root, "error", err)
 		return nil, nil, false
 	}

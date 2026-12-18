@@ -62,11 +62,16 @@ func NewSecretClient() (*SecretClient, error) {
 // without a restart -- the same reason the Qumulo token is read per request
 // rather than captured once.
 func inClusterClientset() (kubernetes.Interface, error) {
+	return inClusterClientsetWith(clientQPS, clientBurst)
+}
+
+// inClusterClientsetWith is inClusterClientset with its own rate limits.
+func inClusterClientsetWith(qps float32, burst int) (kubernetes.Interface, error) {
 	config, err := rest.InClusterConfig()
 	if err != nil {
 		return nil, fmt.Errorf("building in-cluster Kubernetes config: %w", err)
 	}
-	withClientLimits(config)
+	withLimits(config, qps, burst)
 
 	client, err := kubernetes.NewForConfig(config)
 	if err != nil {
@@ -85,10 +90,25 @@ const (
 	clientBurst = 50
 )
 
-// withClientLimits sets the rate limits on config.
+// persistentVolumeClientQPS and persistentVolumeClientBurst are the
+// PersistentVolume client's own limits. Its lists are shared by every caller
+// waiting at once (sharedPVList), so a higher limit speeds up one list
+// rather than allowing many: 10,000 PVs are 20 pages, read in under a
+// second.
+const (
+	persistentVolumeClientQPS   = 50
+	persistentVolumeClientBurst = 100
+)
+
+// withClientLimits sets the shared rate limits on config.
 func withClientLimits(config *rest.Config) {
-	config.QPS = clientQPS
-	config.Burst = clientBurst
+	withLimits(config, clientQPS, clientBurst)
+}
+
+// withLimits sets the rate limits qps and burst on config.
+func withLimits(config *rest.Config, qps float32, burst int) {
+	config.QPS = qps
+	config.Burst = burst
 }
 
 // NewSecretClientFor builds a SecretClient over an existing clientset, for
