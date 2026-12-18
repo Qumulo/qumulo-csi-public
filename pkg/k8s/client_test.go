@@ -20,3 +20,14 @@ func TestTheKubernetesClientIsNotLeftAtClientGosDefaultRate(t *testing.T) {
 		t.Fatalf("QPS %v, burst %d; want at least 20 and 50", config.QPS, config.Burst)
 	}
 }
+
+// The PersistentVolume client reads a whole cluster's PVs for one shared
+// list; at the shared 20 QPS, 10,000 PVs (20 pages) cost a second of waiting
+// on its own client.
+func TestThePersistentVolumeClientHasItsOwnHigherRate(t *testing.T) {
+	config := &rest.Config{}
+	withLimits(config, persistentVolumeClientQPS, persistentVolumeClientBurst)
+	if config.QPS < 50 || config.Burst < 100 {
+		t.Fatalf("QPS %v, burst %d; want at least 50 and 100", config.QPS, config.Burst)
+	}
+}

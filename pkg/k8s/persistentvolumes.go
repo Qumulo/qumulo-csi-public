@@ -10,6 +10,7 @@ import (
 	"fmt"
 
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
 
@@ -20,14 +21,19 @@ import (
 // pod's ServiceAccount. It implements driver.VolumeHandleLister.
 type PersistentVolumeClient struct {
 	client kubernetes.Interface
+	shared sharedPVList
 }
 
 var _ driver.VolumeHandleLister = (*PersistentVolumeClient)(nil)
 
 // NewPersistentVolumeClient builds a PersistentVolumeClient from the pod's
 // in-cluster credentials.
+//
+// It has its own rate limit, above the one the other readers share: a
+// cluster of 50,000 PVs is 100 pages, and one list at persistentVolumeClientQPS
+// still finishes in a few seconds.
 func NewPersistentVolumeClient() (*PersistentVolumeClient, error) {
-	client, err := inClusterClientset()
+	client, err := inClusterClientsetWith(persistentVolumeClientQPS, persistentVolumeClientBurst)
 	if err != nil {
 		return nil, err
 	}
@@ -107,12 +113,30 @@ func (c *PersistentVolumeClient) ListPersistentVolumes(ctx context.Context, driv
 }
 
 // eachPersistentVolume calls visit for every PersistentVolume whose CSI
-// driver is driverName and whose handle is set, reading every page. A failed
-// page fails the whole list: a partial answer would read as "no other PV",
-// which is the one answer DeleteVolume must never get by accident.
+// driver is driverName and whose handle is set. The PVs come from a list
+// shared with every caller waiting at the same moment (sharedPVList), never
+// from one taken before this call began; visit must only read them.
 func (c *PersistentVolumeClient) eachPersistentVolume(
 	ctx context.Context, driverName string, visit func(*corev1.PersistentVolume),
 ) error {
+	pvs, err := c.shared.list(ctx, driverName, c.fetchPersistentVolumes)
+	if err != nil {
+		return err
+	}
+	for i := range pvs {
+		visit(&pvs[i])
+	}
+	return nil
+}
+
+// fetchPersistentVolumes reads every page and keeps the PVs whose CSI driver
+// is driverName and whose handle is set. A failed page fails the whole list: a
+// partial answer would read as "no other PV", which is the one answer
+// DeleteVolume must never get by accident.
+func (c *PersistentVolumeClient) fetchPersistentVolumes(
+	ctx context.Context, driverName string,
+) ([]corev1.PersistentVolume, error) {
+	var out []corev1.PersistentVolume
 	var continueToken string
 	for {
 		page, err := c.client.CoreV1().PersistentVolumes().List(ctx, metav1.ListOptions{
@@ -120,17 +144,21 @@ func (c *PersistentVolumeClient) eachPersistentVolume(
 			Continue: continueToken,
 		})
 		if err != nil {
-			return fmt.Errorf("listing PersistentVolumes: %w", err)
+			if apierrors.IsForbidden(err) {
+				return nil, fmt.Errorf("listing PersistentVolumes: the controller's ServiceAccount may not list "+
+					"persistentvolumes: %w", err)
+			}
+			return nil, fmt.Errorf("listing PersistentVolumes: %w", err)
 		}
 		for i := range page.Items {
-			pv := &page.Items[i]
+			pv := page.Items[i]
 			if csi := pv.Spec.CSI; csi != nil && csi.Driver == driverName && csi.VolumeHandle != "" {
-				visit(pv)
+				out = append(out, pv)
 			}
 		}
 		continueToken = page.Continue
 		if continueToken == "" {
-			return nil
+			return out, nil
 		}
 	}
 }
