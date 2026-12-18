@@ -25,7 +25,7 @@ locally and apply the output.
 # <-- EDIT: --version is the release's, from Qumulo or the chart package page
 # <-- EDIT: --kube-version is your cluster's Kubernetes version
 helm template qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-  --version 0.1.5 \
+  --version 0.1.6 \
   --kube-version 1.35.0 \
   --namespace qumulo-csi \
   --values values.yaml \
@@ -75,7 +75,7 @@ Re-render from the same values file on every upgrade, and diff before applying:
 
 ```bash
 helm template qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-  --version 0.1.5 --kube-version 1.35.0 \
+  --version 0.1.6 --kube-version 1.35.0 \
   --namespace qumulo-csi --values values.yaml --skip-tests > qumulo-csi.new.yaml
 diff -u qumulo-csi.yaml qumulo-csi.new.yaml
 ```

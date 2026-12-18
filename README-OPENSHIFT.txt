@@ -1,5 +1,5 @@
 ================================================================================
-QUMULO CSI DRIVER 0.1.5 -- INSTALL ON OPENSHIFT
+QUMULO CSI DRIVER 0.1.6 -- INSTALL ON OPENSHIFT
 ================================================================================
 
 This file is a standalone installation guide for OpenShift Container Platform.
@@ -22,7 +22,7 @@ Everything in this file is also on the documentation site, under
   Node operating system .......... RHCOS 9.8
   NFS ............................ 4.1 and 3
   Architectures .................. x86_64, aarch64
-  Driver ......................... 0.1.5
+  Driver ......................... 0.1.6
 
   OpenShift 4.21 and older are NOT supported. The chart enforces
   kubeVersion ">=1.35.0-0" and OpenShift 4.21 ships Kubernetes 1.34, so
@@ -61,8 +61,8 @@ Everything in this file is also on the documentation site, under
     - An API token with rights to manage directories, quotas, exports and
       snapshots.
 
-  This file installs chart version 0.1.5. Qumulo gives you the exact
-  version for your release; use it wherever 0.1.5 appears below.
+  This file installs chart version 0.1.6. Qumulo gives you the exact
+  version for your release; use it wherever 0.1.6 appears below.
 
 
 --------------------------------------------------------------------------------
@@ -149,14 +149,14 @@ Everything in this file is also on the documentation site, under
 
   helm install qumulo-csi \
     oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-    --version 0.1.5 \
+    --version 0.1.6 \
     --namespace qumulo-csi \
     --values qumulo-values.yaml
 
   To see what the install will pull before you run it:
 
   helm show values oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-    --version 0.1.5 | grep -A2 'repository:'
+    --version 0.1.6 | grep -A2 'repository:'
 
   If you render manifests offline instead of installing directly -- helm
   template, Argo CD, any GitOps pipeline -- the render cannot see the cluster,
@@ -364,5 +364,5 @@ Everything in this file is also on the documentation site, under
 
 
 ================================================================================
-Driver 0.1.5. CSI plugin name: csi.qumulo.com. Qumulo CSI Driver License.
+Driver 0.1.6. CSI plugin name: csi.qumulo.com. Qumulo CSI Driver License.
 ================================================================================

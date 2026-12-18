@@ -10,12 +10,25 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-18
+
+A security and fixes release: Go, x/net and UBI base-image CVE fixes,
+optional Red Hat sidecar images for OpenShift 4.22, faster bulk deletes on
+large clusters, and per-install dashboards. See Added, Changed, Fixed and
+Security.
+
 ### Added
 
 - `values-openshift-4.22.yaml`, shipped in the chart, switches the five CSI
   sidecars (provisioner, resizer, snapshotter, registrar, livenessprobe) to
   Red Hat's OpenShift 4.22 builds from `registry.redhat.io`, pinned by digest.
   It changes only the images. See Install on OpenShift.
+
+### Changed
+
+- The controller and node now log the volume or snapshot ID at the default
+  log level for publish, unpublish, expand and snapshot calls, so a failure
+  can be traced to its volume without raising the log level.
 
 ### Fixed
 
@@ -30,24 +43,6 @@ Each release covers the driver images and the Helm chart together: the chart
 - A PersistentVolume list that fails or times out no longer says the
   controller's ServiceAccount needs list permission; that is said only when
   the API answers Forbidden.
-
-### Security
-
-- Go 1.27.4 → 1.27.5 and `golang.org/x/net` v0.62.0 → v0.64.0, for the
-  `net/http`, `encoding/json` and `mime/multipart` advisories GO-2026-7037,
-  -7038, -7039, -7049, -7051 and -7052 that govulncheck reports.
-- The csi-addons sidecar is now `v0.15.1-qumulo.3`: upstream v0.15.1 rebuilt
-  with Go 1.27.5 and `golang.org/x/net` v0.64.0, which clears the same Go and
-  x/net CVEs from both of its binaries.
-- The UBI 9 base images move to Red Hat's December 2026 builds, for glibc
-  CVE-2026-136270: the driver images, the csi-addons sidecar recipe and the
-  helm test's volume image (`tests.image`).
-- The five upstream sidecars report HIGH Go findings (CVE-2026-97044, -97047,
-  -97048, -97049, -97053) that no upstream release fixes yet. The image scan
-  holds them as exceptions until 2027-01-15.
-
-### Fixed
-
 - The read-only volume docs (chart README, mount options, troubleshooting,
   supported features) said a read-only publish is refused whenever the NFS
   superblock is read-write. The driver accepts it when the request itself is
@@ -76,6 +71,21 @@ Each release covers the driver images and the Helm chart together: the chart
   crash-loops. The chart now adds that term to your affinity, keeps every rule
   you set, and does not add it twice when you already have it. Without
   `hostNetwork`, `controller.affinity` is still passed verbatim.
+
+### Security
+
+- Go 1.27.4 → 1.27.5 and `golang.org/x/net` v0.62.0 → v0.64.0, for the
+  `net/http`, `encoding/json` and `mime/multipart` advisories GO-2026-7037,
+  -7038, -7039, -7049, -7051 and -7052 that govulncheck reports.
+- The csi-addons sidecar is now `v0.15.1-qumulo.3`: upstream v0.15.1 rebuilt
+  with Go 1.27.5 and `golang.org/x/net` v0.64.0, which clears the same Go and
+  x/net CVEs from both of its binaries.
+- The UBI 9 base images move to Red Hat's December 2026 builds, for glibc
+  CVE-2026-136270: the driver images, the csi-addons sidecar recipe and the
+  helm test's volume image (`tests.image`).
+- The five upstream sidecars report HIGH Go findings (CVE-2026-97044, -97047,
+  -97048, -97049, -97053) that no upstream release fixes yet. The image scan
+  holds them as exceptions until 2027-01-15.
 
 ## [0.1.5] - 2026-12-08
 
@@ -422,7 +432,8 @@ provenance.
   restore, replication and disaster recovery, mount options, access control,
   and Prometheus metrics. Requires Kubernetes 1.35.0 or later.
 
-[Unreleased]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/Qumulo/qumulo-csi-public/compare/v0.1.6...HEAD
+[0.1.6]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.6
 [0.1.5]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.5
 [0.1.4]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.4
 [0.1.3]: https://github.com/Qumulo/qumulo-csi-public/releases/tag/v0.1.3
