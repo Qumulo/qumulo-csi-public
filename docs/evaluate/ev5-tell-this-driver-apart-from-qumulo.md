@@ -9,7 +9,7 @@ requires: []
 # Tell this driver apart from Qumulo's older CSI driver (`qumulo.csi.k8s.io`)
 
 Qumulo has two CSI drivers.
-This documentation describes the newer one, whose provisioner is `csi.qumulo.com` and whose version is 0.1.5.
+This documentation describes the newer one, whose provisioner is `csi.qumulo.com` and whose version is 0.1.6.
 Qumulo's administrator guide describes an older driver, version 1.2.0, whose provisioner is `qumulo.csi.k8s.io` [[Q21]](https://docs.qumulo.com/administrator-guide/connecting-to-external-services/connecting-kubernetes-cluster-with-container-storage-interface-csi-driver.html "Qumulo: Connecting kubernetes cluster with container storage interface csi driver").
 This page is for the architect or platform administrator who has to know which one a Kubernetes cluster runs, or which one a page describes.
 Facts about the older driver come only from Qumulo's guide [[Q21]](https://docs.qumulo.com/administrator-guide/connecting-to-external-services/connecting-kubernetes-cluster-with-container-storage-interface-csi-driver.html "Qumulo: Connecting kubernetes cluster with container storage interface csi driver"); facts about this driver come from its code.

@@ -12,7 +12,7 @@ This page is for a platform administrator who moves a running release of the dri
 It uses `helm upgrade` on the [Kubernetes cluster](../glossary.md#cluster-qumulo-kubernetes) that already runs the release from [Install with Helm](../install/in2-install-with-helm.md).
 For the terms, see the [glossary](../glossary.md).
 The examples use the release `qumulo-csi` in the namespace `qumulo-csi`, the workload namespace `acme-apps` and the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) `qumulo.acme.example.com`.
-The chart version at this ref is `0.1.5`.
+The chart version at this ref is `0.1.6`.
 
 ## When to use this page
 

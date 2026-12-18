@@ -110,7 +110,7 @@ replication mode ([Choose a replication mode](ev9-choose-a-replication-mode-and-
 ## Planned: failover across two Kubernetes clusters in the tool
 
 !!! note "Planned, not in this release"
-    Nothing in this section is implemented in v0.1.5. It lists what the code says a
+    Nothing in this section is implemented in v0.1.6. It lists what the code says a
     `failover` across two Kubernetes clusters would need.
 
 It would need two kubeconfigs and a way to say which Kubernetes cluster is promoted, an order held across two API servers, pairing

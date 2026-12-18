@@ -12,7 +12,7 @@ This page is for a platform administrator who installs the driver on a [Kubernet
 It installs the chart, gives it one [StorageClass](../glossary.md#storageclass-kubernetes) for a [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes), and runs the chart's tests.
 For the terms, see the [glossary](../glossary.md).
 The examples use the Qumulo cluster `qumulo.acme.example.com` and the namespace `qumulo-csi`.
-The chart version at this ref is `0.1.5`.
+The chart version at this ref is `0.1.6`.
 
 ## What to know first
 
@@ -63,13 +63,13 @@ The chart version at this ref is `0.1.5`.
 
    ```sh
    helm install qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-     --version 0.1.5 \
+     --version 0.1.6 \
      --namespace qumulo-csi \
      --values values.yaml
    ```
 
    The images come from `ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller` and `ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node`.
-   An empty image tag uses the chart's `appVersion`, which is `0.1.5` here.
+   An empty image tag uses the chart's `appVersion`, which is `0.1.6` here.
    A bare release tag is pulled with the policy `Always`, and a digest is pulled with `IfNotPresent`.
    The chart's install notes print the image names that the release uses.
    You should now see Helm print `STATUS: deployed` and the install notes.

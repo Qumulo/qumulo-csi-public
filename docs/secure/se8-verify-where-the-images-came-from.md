@@ -12,7 +12,7 @@ This page is for a security reviewer who must show where the driver's [images](.
 It states only what the release workflow and the Makefile show at this release.
 For the vulnerability scans, see [Check the images for vulnerabilities](se7-check-the-images-for-vulnerabilities.md).
 For a mirror in a network with no internet, see [Install in an air-gapped environment](../install/in4-install-in-an-air-gapped-environment.md).
-The examples use release `0.1.5`.
+The examples use release `0.1.6`.
 
 ## 1. Know where the artifacts are published
 
@@ -34,8 +34,8 @@ The csi-addons sidecar that the chart pins is attested by its own workflow.
 Verify an image with the GitHub CLI.
 
 ```bash
-gh attestation verify oci://ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller:0.1.5 \
-  --owner Qumulo --source-ref refs/tags/v0.1.5
+gh attestation verify oci://ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller:0.1.6 \
+  --owner Qumulo --source-ref refs/tags/v0.1.6
 ```
 
 The workflow's notes give the same `gh attestation verify` command, with the owner `Qumulo` and the release tag as the source ref.

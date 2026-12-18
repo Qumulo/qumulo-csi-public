@@ -39,4 +39,4 @@ kubectl -n qumulo-csi get pods
 You should see one controller pod and one node pod per worker, all
 `Running`. A pod in `ErrImagePull` or `ImagePullBackOff` is a registry or
 network problem, not a credential one -- see
-[image pull failures](../../docs/provision/troubleshoot.md#image-pull-failures).
+[image pull failures](../../docs/fix/fx9-image-pull-failures.md).

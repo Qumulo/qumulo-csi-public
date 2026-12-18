@@ -20,7 +20,7 @@ The examples use the Qumulo cluster `qumulo.acme.example.com`, the folder `/acme
 - The policy takes snapshots of the volume's directory on the Qumulo cluster.
 - The driver deletes the policy when it deletes the volume.
 - These scheduled snapshots are invisible to Kubernetes: no `VolumeSnapshot` object represents one.
-- A claim cannot restore from a scheduled snapshot with a `dataSource`.
+- A claim cannot restore from a scheduled snapshot with a `dataSource`; see [Restore from a scheduled snapshot](../snapshots/sn8-restore-from-a-scheduled-snapshot.md).
 - `DeleteSnapshot` refuses a scheduled snapshot with `FailedPrecondition`, so it cannot be deleted through the driver.
 - Scheduled snapshots and `VolumeSnapshot` objects both work on the same volume.
 - A policy that an administrator created on the same directory is never adopted or deleted by the driver.
@@ -52,7 +52,7 @@ The examples use the Qumulo cluster `qumulo.acme.example.com`, the folder `/acme
 
    ```sh
    helm upgrade qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-     --version 0.1.5 \
+     --version 0.1.6 \
      --namespace qumulo-csi \
      --values values.yaml
    ```

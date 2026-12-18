@@ -31,13 +31,14 @@ The examples use the registry `registry.acme.example.com` and the [Qumulo cluste
 | `sidecars.livenessProbe.image` | `registry.k8s.io/sig-storage/livenessprobe:v2.20.1` |
 | `sidecars.snapshotter.image` | `registry.k8s.io/sig-storage/csi-snapshotter:v8.7.1` |
 | `sidecars.healthMonitor.image` | `registry.k8s.io/sig-storage/csi-external-health-monitor-controller:v0.19.0` |
-| `sidecars.csiAddons.image` | `ghcr.io/qumulo/qumulo-csi-public/csi-addons-k8s-sidecar:v0.15.1-qumulo.2` |
+| `sidecars.csiAddons.image` | `ghcr.io/qumulo/qumulo-csi-public/csi-addons-k8s-sidecar:v0.15.1-qumulo.3` |
 | `tests.image` | `registry.access.redhat.com/ubi9/ubi-micro:9.9` |
 
 - Every sidecar image in the table is written with a tag and a digest in the chart.
 - The snapshotter, the health monitor and the csi-addons sidecar run only when you enable them.
 - The volume test image runs only when you set `tests.storageClass`.
 - The readiness test runs from the controller image, so it needs no further image.
+- On OpenShift, if you use Red Hat's sidecar images (`values-openshift-4.22.yaml`, see [Install on OpenShift](in5-install-on-openshift.md#red-hats-sidecar-images)), mirror those five from `registry.redhat.io` instead of the upstream ones, and add `--values qumulo-csi-driver/values-openshift-4.22.yaml` to the render that lists the images.
 - A sidecar's `image` is one complete reference string, and a reference with neither a tag nor a digest is refused, as is the tag `latest`.
 
 ## Steps
@@ -45,15 +46,15 @@ The examples use the registry `registry.acme.example.com` and the [Qumulo cluste
 1. **Bring the chart inside.** Pull the published chart as a file on a machine that reaches `ghcr.io`, and carry the file in.
 
    ```sh
-   helm pull oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver --version 0.1.5
+   helm pull oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver --version 0.1.6
    ```
 
-   You should now have the file `qumulo-csi-driver-0.1.5.tgz` on the machine inside.
+   You should now have the file `qumulo-csi-driver-0.1.6.tgz` on the machine inside.
 
 2. **List the images that your values resolve to.** Render the chart file that you carried in, so that the listing needs no network.
 
    ```sh
-   helm template qumulo-csi ./qumulo-csi-driver-0.1.5.tgz \
+   helm template qumulo-csi ./qumulo-csi-driver-0.1.6.tgz \
      --kube-version 1.35.0 \
      --values values.yaml \
      | grep -E '^\s+image:' | sort -u
@@ -66,8 +67,8 @@ The examples use the registry `registry.acme.example.com` and the [Qumulo cluste
 
    ```sh
    skopeo copy --all \
-     docker://ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node:0.1.5 \
-     docker://registry.acme.example.com/qumulo-csi-driver-node:0.1.5
+     docker://ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node:0.1.6 \
+     docker://registry.acme.example.com/qumulo-csi-driver-node:0.1.6
    ```
 
    The images are published for `linux/amd64` and `linux/arm64`, and the all-platforms option of `skopeo copy`, used in the command above, copies every platform.
@@ -111,15 +112,15 @@ The examples use the registry `registry.acme.example.com` and the [Qumulo cluste
    ```
 
    Override each sidecar that step 2 listed in the same way, with its complete reference.
-   An empty tag uses the chart's `appVersion`, so keep the driver images at the tag `0.1.5` in your registry.
-   To pin an exact build, set `image.controller.tag` and `image.node.tag` to `0.1.5@sha256:<digest>`.
+   An empty tag uses the chart's `appVersion`, so keep the driver images at the tag `0.1.6` in your registry.
+   To pin an exact build, set `image.controller.tag` and `image.node.tag` to `0.1.6@sha256:<digest>`.
    `qumulo.caBundle.existingConfigMap` is refused together with `qumulo.insecureSkipTlsVerify`.
    You should now see the render of step 2 list only images from your registry.
 
 7. **Install from the chart file.**
 
    ```sh
-   helm install qumulo-csi ./qumulo-csi-driver-0.1.5.tgz \
+   helm install qumulo-csi ./qumulo-csi-driver-0.1.6.tgz \
      --namespace qumulo-csi \
      --values values.yaml
    ```

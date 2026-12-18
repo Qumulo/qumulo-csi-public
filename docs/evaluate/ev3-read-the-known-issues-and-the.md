@@ -8,7 +8,7 @@ requires: []
 
 # Read the known issues and the boundaries that are not defects
 
-This page is for the architect who is evaluating the driver at v0.1.5. [Known issues and boundaries](../known-issues.md) owns the facts.
+This page is for the architect who is evaluating the driver at v0.1.6. [Known issues and boundaries](../known-issues.md) owns the facts.
 This page says which entries to read for which design choice. The two parts differ: a defect is a behaviour the maintainers know goes wrong,
 and a boundary is deliberate, so a workaround does not remove it.
 

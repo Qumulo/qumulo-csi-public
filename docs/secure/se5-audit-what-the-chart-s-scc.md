@@ -23,7 +23,7 @@ The chart renders the node SCC only on OpenShift, and only when `openshift.nodeS
 The chart says that `helm template` and other offline renders see no Kubernetes cluster, so `openshift.enabled` must be `true` there.
 
 ```bash
-helm template qumulo-csi ./qumulo-csi-driver-0.1.5.tgz -n acme-apps \
+helm template qumulo-csi ./qumulo-csi-driver-0.1.6.tgz -n acme-apps \
   --set openshift.enabled=true --show-only templates/openshift-scc.yaml
 ```
 

@@ -77,7 +77,7 @@ For a first install with two Qumulo clusters, see [Serve two Qumulo clusters fro
 
    ```sh
    helm upgrade qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-     --version 0.1.5 \
+     --version 0.1.6 \
      --namespace qumulo-csi \
      --values values.yaml \
      --dry-run=server
@@ -89,7 +89,7 @@ For a first install with two Qumulo clusters, see [Serve two Qumulo clusters fro
 
    ```sh
    helm upgrade qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-     --version 0.1.5 \
+     --version 0.1.6 \
      --namespace qumulo-csi \
      --values values.yaml
    ```

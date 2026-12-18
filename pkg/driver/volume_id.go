@@ -64,7 +64,7 @@ import (
 // demote this side, or re-point the PV with qumulo-csi-repoint. Measured on a
 // live array pair by TestLiveReplicationOldHandleAfterFailoverIsRefused
 // and documented as a known limit in
-// docs/reference/supported-features.md, section 5.
+// docs/known-issues.md, section Replication.
 //
 // # Why the path and not the file ID
 //

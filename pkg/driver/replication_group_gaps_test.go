@@ -220,7 +220,7 @@ func TestPromotingAnEmptyGroupFlipsTheExportAndReportsNoMembers(t *testing.T) {
 // still on both arrays. Disable resolves the member before it can find the
 // group, and a NotFound there is what lets a VolumeReplication whose volume
 // is gone be deleted at all; the relationship left behind is the operator's
-// to remove on the arrays (docs/DR-ARCHITECTURE.md §7).
+// to remove on the arrays.
 func TestAGroupRootRemovedAfterProtectionLeavesTheRelationshipForTheOperator(t *testing.T) {
 	s := newSharedScenario(t)
 	require.NoError(t, s.enableGroup(t, groupClass(), ""))
@@ -256,7 +256,7 @@ func TestAGroupRootRemovedAfterProtectionLeavesTheRelationshipForTheOperator(t *
 // later verb from EITHER object acts on the whole class: deleting the second
 // object disables replication for every member while the first still
 // exists. One VolumeReplication per group class is the operator's rule
-// (docs/DR-ARCHITECTURE.md §4.3), pinned here so a change to it is seen.
+// pinned here so a change to it is seen.
 func TestASecondVolumeReplicationOnAGroupClassSharesTheOneRelationship(t *testing.T) {
 	s := newSharedScenario(t)
 	require.NoError(t, s.enableGroup(t, groupClass(), ""))

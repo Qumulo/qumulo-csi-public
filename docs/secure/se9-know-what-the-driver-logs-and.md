@@ -31,6 +31,7 @@ The commands use the namespace `acme-apps`.
 - A failed call is logged at `ERROR` as `rpc failed`, with the method, the duration and the error.
 - A successful call is logged at `DEBUG` as `rpc served`, with the method and the duration.
 - At the default level `info`, successful calls are therefore not logged.
+- At the default level `info`, the driver logs one line with the volume or snapshot ID when it mounts or unmounts a volume, expands a volume, and creates or deletes a snapshot.
 - The interceptor logs the method name and the outcome, and it does not log the request.
 - A panic in a call is logged at `ERROR` with the method, the panic value and a stack trace.
 - At start the driver logs one line with its name, version, commit, mode, services and endpoint.
@@ -58,7 +59,7 @@ The commands use the namespace `acme-apps`.
 - The chart's schema accepts only `debug`, `info`, `warn` and `error` for these values.
 
 ```bash
-helm upgrade qumulo-csi ./qumulo-csi-driver-0.1.5.tgz -n acme-apps --reuse-values \
+helm upgrade qumulo-csi ./qumulo-csi-driver-0.1.6.tgz -n acme-apps --reuse-values \
   --set controller.logLevel=debug --set node.logLevel=debug
 ```
 

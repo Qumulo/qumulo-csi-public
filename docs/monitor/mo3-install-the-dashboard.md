@@ -68,7 +68,9 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
 
    Import the file in Grafana.
    The dashboard has a `Datasource` variable, so pick your Prometheus in its drop-down.
-   The dashboard title is `Qumulo CSI driver`.
+   The dashboard title is `Qumulo CSI driver (<namespace>/<release>)` and its uid is `qcsi-<namespace>-<release>`, so a second install never overwrites the first.
+   Two Kubernetes clusters with the same namespace and release name look the same to the chart, so set `metrics.dashboard.uid` and `metrics.dashboard.title` per cluster when they share a Grafana.
+   The `Install` selector at the top picks the install by its namespace, so one Prometheus that scrapes several installs does not add them up.
 
 5. **Choose the Qumulo cluster to show.**
    The dashboard has a multi-select variable labelled `Qumulo array`, named `cluster`.

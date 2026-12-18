@@ -22,7 +22,7 @@ Render the chart with your own values file and list every `image:` line.
 Use the same values you install with, because the list depends on which sidecars you enable.
 
 ```bash
-helm template qumulo-csi ./qumulo-csi-driver-0.1.5.tgz -n acme-apps \
+helm template qumulo-csi ./qumulo-csi-driver-0.1.6.tgz -n acme-apps \
   --values values.yaml | grep -E '^\s+image:' | sort -u
 ```
 
@@ -44,7 +44,7 @@ The chart says each digest is the multi-arch image index, so the pin covers `lin
 | `registry.k8s.io/sig-storage/livenessprobe:v2.20.1` | By default. |
 | `registry.k8s.io/sig-storage/csi-node-driver-registrar:v2.18.1` | By default. |
 | `registry.k8s.io/sig-storage/csi-snapshotter:v8.7.1` | With `sidecars.snapshotter.enabled`, which is `false` by default. |
-| `ghcr.io/qumulo/qumulo-csi-public/csi-addons-k8s-sidecar:v0.15.1-qumulo.2` | With `sidecars.csiAddons.enabled`, which is `false` by default. |
+| `ghcr.io/qumulo/qumulo-csi-public/csi-addons-k8s-sidecar:v0.15.1-qumulo.3` | With `sidecars.csiAddons.enabled`, which is `false` by default. |
 | `registry.k8s.io/sig-storage/csi-external-health-monitor-controller:v0.19.0` | With `sidecars.healthMonitor.enabled`, which is `false` by default. |
 | `registry.access.redhat.com/ubi9/ubi-micro:9.9` | In the optional volume test, pinned by tag and digest. |
 
@@ -61,7 +61,9 @@ The chart says its values schema refuses an image with no tag and no digest, and
 - That job fails on a fixable HIGH or CRITICAL finding.
 - Unfixed findings are not counted in that job.
 - An image held on purpose is listed with an expiry in an exceptions file, and it is still scanned and printed.
-- The exceptions file at this release holds one entry, for the health monitor sidecar `v0.19.0`.
+- The exceptions file at this release holds the health monitor sidecar `v0.19.0` and the five default upstream sidecars, each with an expiry date.
+- The optional Red Hat sidecar images (`values-openshift-4.22.yaml`) are scanned the same way and do not pass: all five carry HIGH findings with a fix, and two a CRITICAL one, in the Go version and Go modules they were built with.
+- Only Red Hat can rebuild them, so each is held as a dated exception in `test/release/image-scan-exceptions-openshift.txt`, and your own scanner will report them.
 - The release workflow builds both driver images and scans them before anything is published, and a fixable HIGH or CRITICAL finding fails the release.
 - A scheduled workflow rescans the published driver images at 06:00 UTC every Monday.
 - By default that workflow scans only the latest release.

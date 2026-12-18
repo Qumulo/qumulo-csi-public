@@ -10,6 +10,14 @@ Each release covers the driver images and the Helm chart together: the chart
 
 ## [Unreleased]
 
+### Changed
+
+- Documentation: the pages under `docs/` are replaced by a task-based doc set
+  (install, storage classes, volumes, snapshots, site failure, monitor,
+  secure, maintain, fix), updated for 0.1.6. The old page addresses redirect
+  to their new pages on the published site, and every link from the chart,
+  the README and the code now points at the new pages.
+
 ## [0.1.6] - 2026-12-18
 
 A security and fixes release: Go, x/net and UBI base-image CVE fixes,

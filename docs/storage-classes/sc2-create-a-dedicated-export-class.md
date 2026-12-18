@@ -69,7 +69,7 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 
    ```sh
    helm upgrade qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-     --version 0.1.5 \
+     --version 0.1.6 \
      --namespace qumulo-csi \
      --values values.yaml
    ```

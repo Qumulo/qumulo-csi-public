@@ -138,6 +138,19 @@ The examples use the release `qumulo-csi` in the project `qumulo-csi` and the wo
 - Both rollouts finished, and `helm test` passed.
 - The controller pods and the node pods name the SCC that you expect.
 
+## Downgrades
+
+- Downgrading OpenShift is not supported, by Red Hat or by this driver; for an OpenShift update that fails, Red Hat's guidance is to contact Red Hat support.
+- To go back to an earlier driver release, roll the Helm release back:
+
+  ```sh
+  helm history qumulo-csi -n qumulo-csi
+  helm rollback qumulo-csi <revision> -n qumulo-csi
+  ```
+
+- A rollback changes only the driver's pods and objects. Volumes, their data and running workloads are not affected, and pods keep their mounts.
+- A rollback cannot repair an upgrade that failed part-way; see [Recover an upgrade that failed part-way](ma3-recover-an-upgrade-that-failed-part-way.md).
+
 ## If the upgrade fails
 
 - A node DaemonSet that creates no pods, while the OpenShift cluster serves SCCs and `openshift.enabled` is `false`, is warned about in the install notes of the chart.

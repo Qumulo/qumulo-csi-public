@@ -1,6 +1,6 @@
 ---
 title: Supported features and limits
-description: What the Qumulo CSI driver v0.1.5 supports and refuses - CSI capabilities, volume modes, platform floor, protocols, architectures and the hard limits in the code, with error text.
+description: What the Qumulo CSI driver v0.1.6 supports and refuses - CSI capabilities, volume modes, platform floor, protocols, architectures and the hard limits in the code, with error text.
 type: reference
 areas: [provisioning]
 requires: []

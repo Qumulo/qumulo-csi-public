@@ -1,6 +1,6 @@
 ---
 title: Frequently asked questions
-description: Short answers to the questions an operator asks first about the Qumulo CSI driver v0.1.5, each with a link to the page that owns the fact.
+description: Short answers to the questions an operator asks first about the Qumulo CSI driver v0.1.6, each with a link to the page that owns the fact.
 type: reference
 areas: [provisioning, replication, metrics]
 requires: []
@@ -8,7 +8,7 @@ requires: []
 
 # Frequently asked questions
 
-This page is for a platform administrator or on-call SRE who has the driver at v0.1.5 in front of them. Each answer is short and
+This page is for a platform administrator or on-call SRE who has the driver at v0.1.6 in front of them. Each answer is short and
 points to the page that owns the fact.
 
 ## Install

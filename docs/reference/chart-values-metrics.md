@@ -27,6 +27,7 @@ The release-wide values, images and Qumulo connection are in [Chart values](char
 | `metrics.prometheusRule.policyIntervalFactor` | Schedule intervals counted as the policy threshold. | `1.5` | Greater than 1. |
 | `metrics.prometheusRule.volumeNearQuotaRatio` | Quota fraction that counts as nearly full. | `0.9` | Above 0, at most 1. |
 | `metrics.dashboard.enabled`, `.namespace`, `.labels`, `.annotations` | A Grafana dashboard ConfigMap. | `false`, release namespace, `grafana_dashboard: "1"`, `{}` | `namespace` empty or a DNS label. |
+| `metrics.dashboard.uid`, `.title` | The dashboard's uid and title. | `""`: `qcsi-<namespace>-<release>` (hashed past 40 characters) and `Qumulo CSI driver (<namespace>/<release>)` | Set per cluster when clusters share a Grafana and the namespace and release name. |
 
 The ServiceMonitor, PrometheusRule, NetworkPolicy and dashboard ConfigMap are rendered only when `metrics.enabled` is true.
 

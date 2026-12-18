@@ -22,7 +22,7 @@ The commands use the namespace `acme-apps`.
 Render the chart with your own values and read the two workloads.
 
 ```bash
-helm template qumulo-csi ./qumulo-csi-driver-0.1.5.tgz -n acme-apps \
+helm template qumulo-csi ./qumulo-csi-driver-0.1.6.tgz -n acme-apps \
   --show-only templates/node.yaml --show-only templates/controller.yaml
 ```
 

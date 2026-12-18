@@ -56,7 +56,7 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
 
    ```sh
    helm template qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-     --version 0.1.5 \
+     --version 0.1.6 \
      --namespace qumulo-csi \
      --values values.yaml \
      --set rbac.createBindings=true \
@@ -70,7 +70,7 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
 
    ```sh
    helm template qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-     --version 0.1.5 \
+     --version 0.1.6 \
      --namespace qumulo-csi \
      --values values.yaml \
      --set openshift.nodeSCC.create=true \

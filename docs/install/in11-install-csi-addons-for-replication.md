@@ -30,7 +30,7 @@ Do this on each Kubernetes cluster that will run a `VolumeReplication`.
 - The chart's sidecar image is a Qumulo rebuild of upstream v0.15.1.
 - An earlier build of that rebuild, tagged `-qumulo.1`, was re-measured on kind against a lab pair of Qumulo clusters.
 - That measurement used controller v0.15.1, and failover, failback, forced failover and the old-primary cases passed.
-- The chart's image, tagged `-qumulo.2`, is built from the same source, Containerfile and toolchain as `-qumulo.1`.
+- The chart's image, tagged `-qumulo.3`, is built from the same sidecar source as `-qumulo.1`, with Go 1.27.5 and `golang.org/x/net` v0.64.0 for their security fixes.
 - The repository holds no installation manifest for the csi-addons controller.
 - The repository states no range of controller versions that work, and no minimum or maximum.
 - Choose v0.15.1 or v0.15.0, the two versions the repository records, and stay with one version for the CRDs, the RBAC and the controller.

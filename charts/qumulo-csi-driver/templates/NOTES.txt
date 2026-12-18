@@ -126,7 +126,7 @@ replication to the peer array the class names.
     kubectl get pods -A | grep csi-addons-controller
 
   Quiesce workloads before a planned promote: a frozen source silently drops
-  appends. Known limits: docs/reference/supported-features.md, section 5.
+  appends. Known limits: docs/known-issues.md, section Replication.
 {{ end -}}
 {{- $scheduled := list -}}
 {{- $domains := list -}}

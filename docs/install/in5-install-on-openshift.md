@@ -29,6 +29,7 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 - For release `qumulo-csi` in the project `qumulo-csi`, the node SCC is `qumulo-csi-qumulo-csi-driver-node`.
 - Each pod carries the annotation `openshift.io/required-scc`, so that admission does not pick another SCC.
 - If the cluster serves SCCs but `openshift.enabled` is `false`, the chart's install notes warn that the node DaemonSet will create no pods.
+- Downgrading OpenShift is not supported, by Red Hat or by this driver; to go back to an earlier driver release, see [Downgrades](../maintain/ma2-upgrade-the-driver-on-openshift.md#downgrades).
 
 ## Steps
 
@@ -53,7 +54,7 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 
    ```sh
    helm install qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-     --version 0.1.5 \
+     --version 0.1.6 \
      --namespace qumulo-csi \
      --values values.yaml
    ```
@@ -90,10 +91,27 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 - By default the controller reaches the Qumulo REST API over the pod network.
 - `controller.hostNetwork: true` runs the controller on the node's network instead.
 - The chart then selects the SCC `hostnetwork-v2` for the controller, and the default `dnsPolicy` becomes `ClusterFirstWithHostNet`.
-- Unless you set `controller.affinity`, the chart requires the controller replicas to run on different nodes, so you need as many matching nodes as `controller.replicaCount`.
+- The chart requires the controller replicas to run on different nodes, so you need as many matching nodes as `controller.replicaCount`; the rule is added to your own `controller.affinity`, so count only the nodes your `nodeSelector` and `affinity` allow.
 - The ports that the controller listens on become ports on its node, and another DaemonSet that holds one of them refuses the install.
 - An `openshift.controllerSCC` that starts with `restricted` is refused together with `controller.hostNetwork`.
 - To use an SCC of your own, set `openshift.controllerSCC`, and `openshift.controllerSCCRole` to the ClusterRole that grants `use` of it.
+
+### Red Hat's sidecar images
+
+- The sidecars (provisioner, resizer, snapshotter, registrar and livenessprobe) default to the upstream images from `registry.k8s.io`.
+- The chart carries `values-openshift-4.22.yaml`, which switches those five to Red Hat's builds for OpenShift 4.22 and changes nothing else.
+- Take the file from the chart and add it after your own values:
+
+  ```sh
+  helm pull oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver --version 0.1.6 --untar
+  helm install qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
+    --version 0.1.6 -n qumulo-csi \
+    -f values.yaml -f qumulo-csi-driver/values-openshift-4.22.yaml
+  ```
+
+- The images come from `registry.redhat.io`, which the cluster's global pull secret already covers; do not use this file on plain Kubernetes.
+- The health monitor and the csi-addons sidecar keep the chart's own images, because Red Hat ships no build of them.
+- Red Hat's builds trail upstream by about two minor releases, and a scanner reports more findings in them; see [Check the images for vulnerabilities](../secure/se7-check-the-images-for-vulnerabilities.md).
 
 ### A cluster proxy
 

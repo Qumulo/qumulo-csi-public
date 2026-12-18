@@ -22,7 +22,7 @@ parameter, every chart value, what to do when a step fails
 - Network access from every node to `ghcr.io`. The driver images are public:
   they pull with no GitHub account, no token and no pull secret. A pull
   secret is needed only when you install from a private mirror -- see
-  [Install in an air-gapped environment](../../docs/get-started/air-gapped.md).
+  [Install in an air-gapped environment](../../docs/install/in4-install-in-an-air-gapped-environment.md).
 
 Don't have a real Qumulo cluster to test against? [`test/sanity/`](../../test/sanity/)
 runs the driver's own protocol conformance suite against an in-memory stand-in

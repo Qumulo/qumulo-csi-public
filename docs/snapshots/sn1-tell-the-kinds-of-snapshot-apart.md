@@ -27,6 +27,7 @@ The examples use the claim `acme-data`, the namespace `acme-apps` and the Qumulo
 | | Kubernetes snapshot | Scheduled snapshot | Imported snapshot |
 |---|---|---|---|
 | Taken by | The driver, for a `VolumeSnapshot` | A snapshot policy on the Qumulo cluster | An administrator or a backup tool |
+| Name on the array | `<id>_<prefix>-<uid>` | `<id>_csi-<pv-name>_<pv-name>`, the Qumulo cluster's default for the policy `csi-<pv-name>` | The name its taker chose |
 | Listed by the driver, so Kubernetes can see it | Yes | No | Yes, once a `VolumeSnapshotContent` names it |
 | Restored by a claim's `dataSource` | Yes | No | Yes, with the conditions below |
 | Deleted by the driver | Yes, with a class whose `deletionPolicy` is `Delete` | No, and the driver refuses with `FailedPrecondition` | Only when its name has the driver's form and its source is one of the driver's volumes, or the deletion Secret sets `allowForeignSnapshotDelete` |
@@ -104,6 +105,7 @@ The examples use the claim `acme-data`, the namespace `acme-apps` and the Qumulo
 
 ## Where to go next
 
+- [Restore from a scheduled snapshot](sn8-restore-from-a-scheduled-snapshot.md)
 - [Take scheduled snapshots of every volume](../storage-classes/sc5-take-scheduled-snapshots-of-every-volume.md)
 - [Turn on Kubernetes snapshots](../install/in10-turn-on-kubernetes-snapshots-crds-snapshot.md)
 - [Move workloads to a new class](../storage-classes/sc11-move-workloads-to-a-new-class.md)

@@ -7,7 +7,7 @@
 # release -- in another namespace, or the same one under a new name -- fails
 # on Helm ownership of that object unless it sets a different driverName. The
 # error names Helm annotations and means "this driver is already installed
-# here"; see docs/reference/supported-features.md.
+# here"; see docs/reference/supported-features-and-limits.md.
 #
 # Serving several Qumulo clusters needs only one release: each StorageClass
 # names its own server and Secret. A second release is for running two driver
@@ -56,8 +56,8 @@ rbac:
   # applies them first; get the exact YAML with
   #   helm template <release> <chart> -n <namespace> -f values.yaml \
   #     --set rbac.createBindings=true --show-only templates/rbac-bindings.yaml
-  # and see docs/operate/openshift-operations.md, "Bindings applied by a
-  # platform team". Switching an installed release to false makes Helm delete
+  # and see docs/install/in6-install-where-a-platform-team-owns.md, "What to
+  # know first". Switching an installed release to false makes Helm delete
   # the bindings it made: read that section first.
   createBindings: true
   # With createBindings false: before anything is applied, check that every
@@ -120,8 +120,8 @@ image:
     pullPolicy: ""
   # Not needed for the published images, which are public. Set this only when
   # pulling from a private mirror: a kubernetes.io/dockerconfigjson Secret in
-  # the release namespace. See docs/get-started/install.md, step 2, and
-  # docs/get-started/air-gapped.md.
+  # the release namespace. See docs/install/in2-install-with-helm.md and
+  # docs/install/in4-install-in-an-air-gapped-environment.md.
   pullSecrets: []
   #   - name: ghcr-pull
 
@@ -238,8 +238,8 @@ sidecars:
   # start without the csi-addons CRDs and controller, which an administrator
   # installs once, and a container that will not start takes the whole
   # controller pod with it. What replication does and does not do, and its
-  # known limits, are in docs/reference/supported-features.md (section 5)
-  # and docs/protect/replicate.md.
+  # known limits, are in docs/known-issues.md (Replication)
+  # and docs/site-failure/dr4-protect-selected-volumes.md.
   #
   #   kubectl get crd | grep csiaddons
   #   kubectl get pods -A | grep csi-addons-controller

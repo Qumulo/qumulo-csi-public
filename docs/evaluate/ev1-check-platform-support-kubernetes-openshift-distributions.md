@@ -8,7 +8,7 @@ requires: []
 
 # Check platform support (Kubernetes, OpenShift, distributions)
 
-This page is for the architect who decides whether the driver fits a platform. It states what the Helm chart proves at v0.1.5
+This page is for the architect who decides whether the driver fits a platform. It states what the Helm chart proves at v0.1.6
 and marks the rest as something to confirm on your own Kubernetes cluster. For the full list of floors and limits, see
 [Supported features and limits](../reference/supported-features-and-limits.md#platform-floor-and-architectures).
 

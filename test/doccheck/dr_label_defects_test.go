@@ -16,11 +16,12 @@ import (
 // DR label: replication was called a "prototype" in the chart, the startup
 // log and the flag help, "Preview" on the docs features page, "production-
 // ready" in the FAQ and "GA" on the recover page -- four answers to one
-// question. It is now "Supported, opt-in" everywhere a user reads it, and
-// qumulo-csi-repoint carries no maturity label: it is part of a supported
-// feature, but no release publishes it, so every page that describes it says
-// so and shows how to run it from a checkout. These tests keep all of that
-// from drifting apart again.
+// question. The chart, the binary and the help say "Supported, opt-in"; the
+// task-based docs carry no maturity label for replication at all, and say it
+// is opt-in. qumulo-csi-repoint carries no maturity label: it is part of a
+// supported feature, but no release publishes it, so the pages that describe
+// it say so and show how to run it from a checkout. These tests keep all of
+// that from drifting apart again.
 
 // dfxDRUserFacing are the files a user reads that describe replication.
 var dfxDRUserFacing = []string{
@@ -32,13 +33,27 @@ var dfxDRUserFacing = []string{
 	"charts/qumulo-csi-driver/templates/volumereplicationclass.yaml",
 	"cmd/qumulo-csi-driver/main.go",
 	"pkg/driver/replication_server.go",
-	"docs/features/index.md",
-	"docs/features/disaster-recovery.md",
-	"docs/protect/replicate.md",
-	"docs/protect/recover.md",
-	"docs/reference/faq.md",
-	"docs/reference/supported-features.md",
+	dfxDocFeatures,
+	dfxDocDRTopology,
+	dfxDocProtectVolumes,
+	dfxDocRecoveryChoice,
+	dfxDocFAQ,
+	dfxDocSupportedFeatures,
+	dfxDocRepoint,
 }
+
+// The task-based pages that took over from features/index.md,
+// features/disaster-recovery.md, protect/replicate.md, protect/recover.md,
+// reference/faq.md and reference/supported-features.md (removed).
+const (
+	dfxDocFeatures          = "docs/evaluate/ev2-check-features-and-limits.md"
+	dfxDocDRTopology        = "docs/evaluate/ev7-choose-the-dr-topology-one-or.md"
+	dfxDocProtectVolumes    = "docs/site-failure/dr4-protect-selected-volumes.md"
+	dfxDocRecoveryChoice    = "docs/snapshots/sn10-pick-the-right-recovery-for-a.md"
+	dfxDocFAQ               = "docs/faq.md"
+	dfxDocSupportedFeatures = "docs/reference/supported-features-and-limits.md"
+	dfxDocRepoint           = "docs/reference/qumulo-csi-repoint.md"
+)
 
 var dfxPrototypeWord = regexp.MustCompile(`(?i)\bprototype\b`)
 
@@ -53,57 +68,30 @@ func TestDefect_DRLabelNoPrototypeInUserFacingFiles(t *testing.T) {
 	}
 }
 
+// dfxDRConflictingLabel is any of the maturity labels replication used to be
+// given besides "Supported, opt-in".
+var dfxDRConflictingLabel = regexp.MustCompile(`(?i)\bpreview\b|\| GA \||production-ready`)
+
 func TestDefect_DRLabelIsTheSameEverywhere(t *testing.T) {
-	const label = "Supported, opt-in"
-
-	index := dfxRead(t, "docs/features/index.md")
-	var drLine string
-	for _, line := range strings.Split(index, "\n") {
-		if strings.Contains(line, "disaster-recovery.md") {
-			drLine = line
+	for _, rel := range dfxDRUserFacing {
+		if !strings.HasPrefix(rel, "docs/") {
+			continue
+		}
+		for i, line := range strings.Split(dfxRead(t, rel), "\n") {
+			if dfxDRConflictingLabel.MatchString(line) {
+				t.Errorf("%s:%d gives replication a maturity label other than \"Supported, opt-in\": %q",
+					rel, i+1, strings.TrimSpace(line))
+			}
 		}
 	}
-	if drLine == "" {
-		t.Fatalf("docs/features/index.md has no disaster-recovery entry")
-	}
-	if !strings.Contains(drLine, label) || strings.Contains(drLine, "Preview") {
-		t.Errorf("docs/features/index.md DR entry should say %q and not Preview: %q", label, drLine)
-	}
-
-	recover := dfxRead(t, "docs/protect/recover.md")
-	var replRow string
-	for _, line := range strings.Split(recover, "\n") {
-		if strings.HasPrefix(line, "| Qumulo replication") {
-			replRow = line
-		}
-	}
-	if replRow == "" {
-		t.Fatalf("docs/protect/recover.md has no Qumulo replication row")
-	}
-	if !strings.Contains(replRow, label) || strings.Contains(replRow, "| GA |") {
-		t.Errorf("docs/protect/recover.md replication maturity should be %q: %q", label, replRow)
-	}
-
-	faq := dfxFlat(dfxRead(t, "docs/reference/faq.md"))
-	if strings.Contains(faq, "production-ready") {
-		t.Errorf("docs/reference/faq.md still asks whether replication is production-ready; it should say %q", label)
-	}
-	if !strings.Contains(faq, "supported, opt-in") {
-		t.Errorf("docs/reference/faq.md never says replication is supported, opt-in")
-	}
-
-	features := dfxFlat(dfxRead(t, "docs/reference/supported-features.md"))
-	if !strings.Contains(features, label) {
-		t.Errorf("docs/reference/supported-features.md section 5 never says %q", label)
-	}
-	if !strings.Contains(features, "Known limits") {
-		t.Errorf("docs/reference/supported-features.md section 5 lost its Known limits list")
+	if !dfxMatch(`Replication is opt-in`, dfxRead(t, dfxDocProtectVolumes)) {
+		t.Errorf("%s no longer says replication is opt-in", dfxDocProtectVolumes)
 	}
 }
 
 // dfxRepointNotPublished is the availability statement every page that
 // describes qumulo-csi-repoint must carry, matched across line breaks.
-var dfxRepointNotPublished = regexp.MustCompile(`(?i)no\s+release\s+publishes\s+it\s+as\s+a\s+binary\s+or\s+an\s+image`)
+var dfxRepointNotPublished = regexp.MustCompile(`(?i)not\s+published\s+in\s+a\s+release`)
 
 // dfxRepointShipsClaim catches wording that would tell a customer the tool
 // ships: a release image, binary or package of qumulo-csi-repoint.
@@ -116,11 +104,7 @@ var dfxRepointShipsClaim = regexp.MustCompile(`(?i)qumulo-csi-repoint[^.\n]{0,80
 // the tool, with the command to run it from source, and the tool's own help
 // must say the same.
 func TestDefect_DRRepointAvailabilityIsStated(t *testing.T) {
-	for _, rel := range []string{
-		"docs/reference/supported-features.md",
-		"docs/features/disaster-recovery.md",
-		"docs/protect/replicate.md",
-	} {
+	for _, rel := range []string{dfxDocRepoint, dfxDocDRTopology} {
 		page := dfxRead(t, rel)
 		if !dfxRepointNotPublished.MatchString(page) {
 			t.Errorf("%s does not say that no release publishes qumulo-csi-repoint", rel)
@@ -131,6 +115,12 @@ func TestDefect_DRRepointAvailabilityIsStated(t *testing.T) {
 		if m := dfxRepointShipsClaim.FindString(page); m != "" {
 			t.Errorf("%s implies qumulo-csi-repoint ships in a release: %q", rel, m)
 		}
+	}
+	if !dfxMatch(`not published in a release, as a binary or an image`, dfxReadFlat(t, dfxDocRepoint)) {
+		t.Errorf("%s does not say that the tool is published neither as a binary nor as an image", dfxDocRepoint)
+	}
+	if !dfxMatch(`not published in a release`, dfxRead(t, dfxDocFAQ)) {
+		t.Errorf("%s does not say that qumulo-csi-repoint is not published in a release", dfxDocFAQ)
 	}
 	help := dfxRead(t, "cmd/qumulo-csi-repoint/main.go")
 	if !strings.Contains(help, "not published in a release; run from a source checkout") {

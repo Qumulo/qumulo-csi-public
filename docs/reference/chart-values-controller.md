@@ -66,7 +66,7 @@ The release-wide values, images and Qumulo connection are in [Chart values](char
 | `controller.nodeSelector`, `.tolerations`, `.affinity`, `.podAnnotations`, `.strategy`, `.topologySpreadConstraints` | Scheduling and rollout. | Empty. | - |
 
 - With `controller.leaderElection` off, the chart's default Deployment strategy is `Recreate`.
-- With `controller.hostNetwork`, the chart adds required hostname anti-affinity between the replicas, unless `controller.affinity` is set.
+- With `controller.hostNetwork`, the chart adds required hostname anti-affinity between the replicas to your own `controller.affinity`, never replaced by it.
 - With `controller.hostNetwork` and leader election on, the chart's default strategy is a rolling update with `maxSurge` `0`.
 - The chart's notes say a NetworkPolicy does not cover the ports of a `hostNetwork` pod.
 - With `controller.dnsPolicy` empty and `controller.hostNetwork` on, the chart renders `ClusterFirstWithHostNet`.

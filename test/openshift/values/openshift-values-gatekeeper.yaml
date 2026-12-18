@@ -7,8 +7,8 @@
 #     -f openshift-values.yaml -f openshift-values-gatekeeper.yaml -f my-classes.yaml
 #
 # The platform team first applies (as cluster admin):
-#   - the node SCC below (docs/operate/openshift-operations.md, "Let your
-#     cluster admin manage the SCC") and its grant to the node ServiceAccount;
+#   - the node SCC below (docs/install/in5-install-on-openshift.md, "A platform
+#     team that owns the SCC and the bindings") and its grant to the node ServiceAccount;
 #   - every binding from
 #       helm template qumulo-csi <chart> -n qumulo-csi -f <the same values> \
 #         --set rbac.createBindings=true --show-only templates/rbac-bindings.yaml

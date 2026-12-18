@@ -1,6 +1,6 @@
 ---
 title: Known issues and boundaries
-description: What does not work in driver v0.1.5, what works differently from what you would expect, and what is a deliberate boundary rather than a defect, each with the workaround the code gives.
+description: What does not work in driver v0.1.6, what works differently from what you would expect, and what is a deliberate boundary rather than a defect, each with the workaround the code gives.
 type: reference
 areas: [provisioning, replication]
 requires: []
@@ -8,7 +8,7 @@ requires: []
 
 # Known issues and boundaries
 
-This page is for a platform administrator who is evaluating or running the driver at v0.1.5. It has two parts: behaviours that go wrong or surprise you, each with its trigger and what to do,
+This page is for a platform administrator who is evaluating or running the driver at v0.1.6. It has two parts: behaviours that go wrong or surprise you, each with its trigger and what to do,
 and boundaries that are deliberate. Nothing here promises a fix or a date. For the plain list of what the driver accepts and refuses, see
 [Supported features and limits](reference/supported-features-and-limits.md).
 

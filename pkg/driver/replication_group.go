@@ -64,7 +64,7 @@ import (
 // volume_group_id route. From a member volume's handle alone it reports on the
 // member, finds no relationship, and says so.
 //
-// This is recorded in docs/reference/supported-features.md as "group form behind the
+// This is recorded in docs/reference/supported-features-and-limits.md as "group form behind the
 // per-volume RPCs", not as VolumeGroupReplication, because no such service
 // exists to implement.
 //

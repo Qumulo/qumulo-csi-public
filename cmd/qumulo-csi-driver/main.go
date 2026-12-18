@@ -647,7 +647,7 @@ func registerServices(grpcServer *grpc.Server, d *driver.Driver) []string {
 		replication.RegisterControllerServer(grpcServer, repl)
 		identity.RegisterIdentityServer(grpcServer, d.ReplicationIdentityServer())
 		served = append(served, "csi-addons replication")
-		slog.Info("csi-addons replication service enabled; supported limits are in docs/reference/supported-features.md")
+		slog.Info("csi-addons replication service enabled; supported limits are in docs/reference/supported-features-and-limits.md")
 	}
 	return served
 }

@@ -203,7 +203,7 @@ jobs:
       # The official csi-sanity suite against the real driver binary over a
       # real gRPC socket, with cmd/mock-qumulo-server standing in for the
       # cluster. Prints its own pass/skip counts, which is what keeps the
-      # numbers quoted in ARCHITECTURE.md and docs/reference/supported-features.md honest.
+      # numbers quoted in ARCHITECTURE.md and docs/reference/supported-features-and-limits.md honest.
       - name: CSI conformance (csi-sanity)
         run: make sanity-test 2>&1 | tee sanity.log
       # Same live-summary approach as the lint job: package-level pass/fail

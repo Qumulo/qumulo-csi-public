@@ -10,23 +10,23 @@ package doccheck
 import "testing"
 
 const (
-	dfxOCPInstall    = "docs/get-started/openshift.md"
-	dfxOCPOperations = "docs/operate/openshift-operations.md"
+	dfxOCPInstall    = "docs/install/in5-install-on-openshift.md"
+	dfxOCPOperations = "docs/maintain/ma2-upgrade-the-driver-on-openshift.md"
 )
 
 // No OpenShift document
 // said that downgrading OpenShift is unsupported, or that going back to an
 // earlier driver release is a `helm rollback`. The operations guide's
-// Upgrades section now has a Downgrades subsection, and the install guide's
-// Supported versions points to it.
+// upgrade page now has a Downgrades section, and the install page's
+// "What the chart does on OpenShift" points to it.
 
 // TestDefect_OpenShiftDowngradeIsDocumentedUnsupported: the
 // operations guide says an OpenShift downgrade is not supported and gives
 // the helm rollback commands; the install guide says so too and links there.
 func TestDefect_OpenShiftDowngradeIsDocumentedUnsupported(t *testing.T) {
-	section := dfxBetween(t, dfxOCPOperations, `^### Downgrades`, `^##`)
+	section := dfxBetween(t, dfxOCPOperations, `^## Downgrades`, `^## `)
 	if section == "" {
-		t.Fatalf("%s has no \"### Downgrades\" section", dfxOCPOperations)
+		t.Fatalf("%s has no \"## Downgrades\" section", dfxOCPOperations)
 	}
 	for _, c := range []struct{ what, re string }{
 		{"that downgrading OpenShift is not supported", `downgrading OpenShift is not supported`},
@@ -39,11 +39,11 @@ func TestDefect_OpenShiftDowngradeIsDocumentedUnsupported(t *testing.T) {
 		}
 	}
 
-	supported := dfxBetween(t, dfxOCPInstall, `^## Supported versions`, `^## `)
+	supported := dfxBetween(t, dfxOCPInstall, `^## What the chart does on OpenShift`, `^## `)
 	if !dfxMatch(`Downgrading OpenShift is not supported`, supported) {
-		t.Errorf("%s's Supported versions does not say downgrading OpenShift is unsupported:\n%s", dfxOCPInstall, dfxClip(supported))
+		t.Errorf("%s's \"What the chart does on OpenShift\" does not say downgrading OpenShift is unsupported:\n%s", dfxOCPInstall, dfxClip(supported))
 	}
-	if !dfxMatch(`openshift-operations\.md#downgrades`, supported) {
-		t.Errorf("%s's Supported versions does not link to the Downgrades section of %s", dfxOCPInstall, dfxOCPOperations)
+	if !dfxMatch(`ma2-upgrade-the-driver-on-openshift\.md#downgrades`, supported) {
+		t.Errorf("%s's \"What the chart does on OpenShift\" does not link to the Downgrades section of %s", dfxOCPInstall, dfxOCPOperations)
 	}
 }

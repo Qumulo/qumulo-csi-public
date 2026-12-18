@@ -989,7 +989,7 @@ var exportHints sync.Map
 // It verifies rather than creates. Creating a covering export at the class's
 // store root would be a cluster-wide grant the driver was never asked to make,
 // it collides with the NFSv4 ancestor rule that already blocks
-// dedicated-export in some configurations (see docs/provision/dedicated-export.md), and
+// dedicated-export in some configurations (see docs/storage-classes/sc2-create-a-dedicated-export-class.md), and
 // DeleteVolume would then have to decide whether to remove an export other
 // volumes still sit under. Refusing with instructions is the whole fix.
 //

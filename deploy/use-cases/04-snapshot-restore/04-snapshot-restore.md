@@ -8,7 +8,7 @@ data changes.
 
 A class with `snapshotSchedule` takes *scheduled snapshots* as well. Those do
 not show up in `kubectl`; see
-[the four kinds of snapshot](../../../docs/protect/snapshot.md).
+[the four kinds of snapshot](../../../docs/snapshots/sn1-tell-the-kinds-of-snapshot-apart.md).
 
 ## Before you start
 

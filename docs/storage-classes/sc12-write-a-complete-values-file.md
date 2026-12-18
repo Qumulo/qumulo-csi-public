@@ -30,7 +30,7 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 1. **Read the defaults.** Print the chart's own values file, and use it to look up a key.
 
    ```sh
-   helm show values oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver --version 0.1.5
+   helm show values oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver --version 0.1.6
    ```
 
 
@@ -124,7 +124,7 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 
    ```sh
    helm template qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-     --version 0.1.5 --namespace qumulo-csi --values values.yaml > /dev/null
+     --version 0.1.6 --namespace qumulo-csi --values values.yaml > /dev/null
    ```
 
    The checks that read the live Kubernetes cluster run only on install and upgrade, so a render does not run them.
@@ -133,7 +133,7 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 
    ```sh
    helm upgrade --install qumulo-csi oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver \
-     --version 0.1.5 --namespace qumulo-csi --create-namespace --values values.yaml
+     --version 0.1.6 --namespace qumulo-csi --create-namespace --values values.yaml
    ```
 
    You should now see Helm print `STATUS: deployed`.

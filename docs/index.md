@@ -1,6 +1,6 @@
 # Driver documentation
 
-Pages for the Qumulo CSI driver, written against driver release v0.1.5 (commit 258e7b8).
+Pages for the Qumulo CSI driver, written for driver release v0.1.6.
 
 ## What do you want to do?
 
