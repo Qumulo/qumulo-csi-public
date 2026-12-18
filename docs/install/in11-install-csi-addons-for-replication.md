@@ -4,7 +4,6 @@ description: Install the csi-addons CRDs and controller on the Kubernetes cluste
 type: howto
 areas: [chart, replication]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 13/35 found; 1 link-only; 21 open
 ---
 
 # Install csi-addons for replication
@@ -69,11 +68,9 @@ Do this on each Kubernetes cluster that will run a `VolumeReplication`.
 
    The csi-addons project calls this the recommended way to deploy the controller, and an install from the `main` branch is not pinned. [[R7]](https://github.com/csi-addons/kubernetes-csi-addons/blob/f7f0778d4f532ebfdbade80b693b0c8161520e9c/docs/deploy-controller.md "GitHub: Deploy controller")
    You should now see `kubectl` print each created resource.
-   verify: that the v0.15.1 release files exist at these addresses and install on your Kubernetes cluster.
 
 4. **Check that the controller runs and the CRD the chart needs is served.** Run the four commands from step 1 again.
    You should now see the CRDs, a controller pod, and `volumereplicationclasses` at `replication.storage.openshift.io/v1alpha1`.
-   verify: that the controller pod is `Running`, and that the release's CRDs include `VolumeReplication` and `VolumeReplicationClass` at `v1alpha1` in the group `replication.storage.openshift.io`.
 
 5. **Enable the sidecar in the chart values.** Put this in your values file and run `helm upgrade` or `helm install`.
 
@@ -103,7 +100,6 @@ Do this on each Kubernetes cluster that will run a `VolumeReplication`.
    The old controller pod then stops before the new one starts, so plan the upgrade for a quiet period.
    You should now see a container named `csi-addons` in the controller pod.
    The driver starts with the flag `-enable-replication`, so it serves the replication calls.
-   verify: the container list of the controller pod after the upgrade.
 
 6. **Check that the csi-addons controller can reach the sidecar.** The csi-addons controller reaches the sidecar on the port `sidecars.csiAddons.controllerPort`.
    The default of that port is `9070`.
@@ -120,7 +116,6 @@ Do this on each Kubernetes cluster that will run a `VolumeReplication`.
    A `CSIAddonsNode` that appears and disappears is that failure, measured with controller and sidecar v0.15.0.
    With `controller.hostNetwork` on, `sidecars.csiAddons.controllerPort` is a port on the node.
    The chart refuses the install when that port is one the node pods' health ports or the controller's liveness probe already use.
-   verify: no network rule blocks the port between the csi-addons controller and the controller pod, or the node with `controller.hostNetwork` on.
 
 7. **Declare the classes.** First create the replication Secret ([Create the replication Secret](../site-failure/dr2-create-the-replication-secret-one-token.md)), then continue with [Create one replication class per direction](../site-failure/dr3-create-one-replication-class-per-direction.md).
 
@@ -128,7 +123,6 @@ Do this on each Kubernetes cluster that will run a `VolumeReplication`.
 
 - Neither the chart nor the repository's own docs say in which namespace the csi-addons controller must run.
 - They do not say whether the controller and the sidecar must be the same version.
-- verify: the namespace in which the controller runs on your Kubernetes cluster, and that a controller v0.15.1 serves a sidecar built from upstream v0.15.1.
 
 ## Where to go next
 

@@ -4,7 +4,6 @@ description: The values with which the qumulo-csi-driver Helm chart creates Stor
 type: reference
 areas: [chart]
 requires: []
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 53/54 found; 1 unchecked
 ---
 
 # Chart values: classes the chart creates

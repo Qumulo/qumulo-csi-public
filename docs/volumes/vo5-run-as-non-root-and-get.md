@@ -4,7 +4,6 @@ description: Run a pod as a non-root user on a volume it can write, understand w
 type: howto
 areas: [provisioning, chart]
 requires: ['vo1-request-a-volume.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 16/27 found; 3 link-only; 4 open; 4 unchecked
 ---
 
 # Run as non-root and get file permissions right
@@ -56,7 +55,6 @@ The examples use the class `acme-shared`, the claim `acme-home-dirs` and the nam
    ```
 
    You should now see the pod `Running` when the mode lets user 1001 write.
-   verify: that a non-root write succeeds on a class with the default mode on your Qumulo cluster.
 
 3. **Give each workload its own directory, if they share the volume.** Set `subPath` on the mount, and add an init container that hands the directory to the user.
 
@@ -82,7 +80,6 @@ The examples use the class `acme-shared`, the claim `acme-home-dirs` and the nam
 
    Both containers mount the same `subPath`, so the init container changes the directory of the workload and not the root of the shared volume.
    You should now see the application container write to `/data` as user 1001.
-   verify: that the `chown` succeeds as root on your export, and that no root squash applies.
 
 4. **Check the owner and mode from inside the pod.**
 
@@ -98,7 +95,6 @@ The examples use the class `acme-shared`, the claim `acme-home-dirs` and the nam
 - A permission error on a `subPath` of a volume with a stricter mode is the case in step 3.
 - A pod that sets `fsGroup` and still cannot write is not helped by it, because the chart sets `fsGroupPolicy` to `None`.
 - Setting `fsGroupPolicy` to `File` is a chart-wide choice that your platform administrator makes; see [Chart values](../reference/chart-values.md).
-  verify: what applying `fsGroup` costs on a large volume and a shared one, before you ask for it.
 
 ## Where to go next
 

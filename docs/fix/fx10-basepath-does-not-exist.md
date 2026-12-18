@@ -4,7 +4,6 @@ description: Recognise the managed path error a claim shows when the class's bas
 type: troubleshooting
 areas: [provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 17/24 found; 1 link-only; 6 open
 ---
 
 # `basePath` does not exist
@@ -17,7 +16,6 @@ For the terms, see the [glossary](../glossary.md).
 ## Symptom
 
 - A [PVC](../glossary.md#pvc-kubernetes) stays `Pending`.
-- verify: that the provisioning event on the PVC carries the driver's message text.
 - The driver's message is `managed path` followed by a path, then `does not exist on cluster` and the Qumulo cluster's address, then `create it before provisioning volumes under it`.
 - The call is refused with `FailedPrecondition`.
 
@@ -35,7 +33,6 @@ For the terms, see the [glossary](../glossary.md).
 - The driver raises this error when creating a volume directory fails because its parent is not found.
 - Fix: create the folder at that path on the Qumulo cluster, then let the claim retry.
 - You should now see the claim bind on its next retry.
-- verify: how long the provisioner waits before it retries the claim.
 
 ## The class names a different path than the one you created
 

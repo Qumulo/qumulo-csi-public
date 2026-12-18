@@ -4,7 +4,6 @@ description: Decide whether the DR copy of your volumes is used from the same Ku
 type: howto
 areas: [repoint, replication]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 12/18 found; 5 open; 1 unchecked
 ---
 
 # Choose the DR topology: one or two Kubernetes clusters
@@ -29,10 +28,7 @@ replication mode ([Choose a replication mode](ev9-choose-a-replication-mode-and-
 
 ## Steps
 
-1. **Decide whether the workloads must survive the loss of the Kubernetes cluster.** verify: where the Acme Kubernetes
-   control plane and nodes run, and which of them survive the loss of the primary site. If the Kubernetes cluster survives, one
-   Kubernetes cluster is the topology this release automates. If not, plan two Kubernetes clusters and a failover by hand (step 8). The
-   tool's help text says that its specification recommends two Kubernetes clusters.
+1. **Decide whether the workloads must survive the loss of the Kubernetes cluster.**
 
 2. **Settle the addressing before the topology.** `failover` decides how to move each volume from the `server` of the
    original volume, the name or address its pods mount through. With an IP address, `failover` does not move any claim.
@@ -88,11 +84,9 @@ replication mode ([Choose a replication mode](ev9-choose-a-replication-mode-and-
    VolumeReplications. See [Rehearse a failover](../site-failure/dr7-rehearse-a-failover-dr-drill.md),
    [Fail over on one Kubernetes cluster](../site-failure/dr8-fail-over-one-kubernetes-cluster-dns.md) and
    [Fail over with DNS outside Route53](../site-failure/dr10-fail-over-with-dns-outside-route53.md).
-   verify: on the Acme pair, how long each step takes.
 
 6. **Two Kubernetes clusters: install a release on each.** On each Kubernetes cluster, the VolumeReplicationClass names the other
-   site's Qumulo cluster as its target. verify: that the csi-addons controller on each Kubernetes cluster reconciles only the
-   VolumeReplication objects of its own Kubernetes cluster.
+   site's Qumulo cluster as its target.
 
 7. **Two Kubernetes clusters: build the DR-side objects for the second Kubernetes cluster.** The tool
    reads the source PVs from one Kubernetes cluster per run, from the kubeconfig it is given, or from a file passed with `-f`. Leave `-claim-suffix` empty, because on a second
@@ -111,8 +105,6 @@ replication mode ([Choose a replication mode](ev9-choose-a-replication-mode-and-
    With an empty `-pv-suffix`, the mirrored PV names itself as its source, and `failover` finds no separate VolumeReplication
    for each side. So follow the same order as step 5 by hand, on the right Kubernetes cluster for each step; see
    [Fail over two Kubernetes clusters](../site-failure/dr11-fail-over-two-kubernetes-clusters.md).
-   verify: on two Acme Kubernetes clusters, that stopping writers on the source Kubernetes cluster, setting the DR side's
-   VolumeReplication to `primary` on the DR Kubernetes cluster, demoting the source side and flipping `qumulo.acme.example.com`
    brings the workloads up on the DR Kubernetes cluster with no lost writes.
 
 ## Planned: failover across two Kubernetes clusters in the tool

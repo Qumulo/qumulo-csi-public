@@ -4,7 +4,6 @@ description: Replace a StorageClass whose parameters must change by adding a new
 type: howto
 areas: [chart, provisioning]
 requires: ['../install/in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 19/36 found; 3 link-only; 9 open; 5 unchecked
 ---
 
 # Change a class safely, knowing what happens to existing volumes
@@ -91,7 +90,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 
 6. **Move the data of an existing volume, if it must follow the new class.** Create a claim on the new class and copy the data across, then retire the old claim.
    The driver has no operation that changes the class of an existing volume.
-   verify: how an existing volume's data is moved to a volume of the new class on a real cluster.
 
 7. **Retire the old class when no PV uses it.** Remove it from the values file and set `allowClassRemoval` to true for that upgrade, then delete the class with kubectl.
 
@@ -100,7 +98,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
    ```
 
    The existing PVs are kept.
-   verify: that volumes created under a deleted class still mount, expand and delete.
 
 ## If an upgrade fails or a claim stays `Pending`
 

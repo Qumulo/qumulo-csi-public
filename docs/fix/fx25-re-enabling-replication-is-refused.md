@@ -4,7 +4,6 @@ description: Match the refusal a new Enable returns after a Disable or a failove
 type: troubleshooting
 areas: [replication]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 30/35 found; 5 open
 ---
 
 # Re-enabling replication is refused
@@ -26,7 +25,6 @@ The examples use the namespace `acme-apps` and the `VolumeReplication` `acme-dat
 - Read the conditions: `kubectl -n acme-apps describe volumereplication acme-data`.
 - Read the driver's message: `kubectl -n qumulo-csi logs -l app.kubernetes.io/component=controller -c qumulo-csi-driver | grep -i enable`.
 - Enable has no force, so the refusal is a `FailedPrecondition` that carries its remedy.
-- verify: where the csi-addons controller shows that message on the `VolumeReplication`.
 
 ## The peer holds a writable copy
 

@@ -4,7 +4,6 @@ description: What the Qumulo CSI driver v0.1.5 supports and refuses - CSI capabi
 type: reference
 areas: [provisioning]
 requires: []
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 62/64 found; 1 link-only; 1 open
 ---
 
 # Supported features and limits

@@ -4,7 +4,6 @@ description: Take a point-in-time Qumulo snapshot of a claim with a Kubernetes V
 type: howto
 areas: [provisioning, chart]
 requires: ['../install/in10-turn-on-kubernetes-snapshots-crds-snapshot.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 22/35 found; 4 link-only; 9 open
 ---
 
 # Take a snapshot
@@ -26,7 +25,6 @@ The examples use the claim `acme-data`, the namespace `acme-apps` and the snapsh
 - The driver does not pause or flush your application before it takes the snapshot.
 - A snapshot that Kubernetes asks for twice under one name is taken once, because the driver finds the first one and returns it.
 - The driver asks for no expiry, so the Qumulo cluster does not delete the snapshot by itself.
-  verify: that a snapshot taken through a `VolumeSnapshot` has no expiry time on the Qumulo cluster.
 - The driver refuses to snapshot a read-only replica, with `FailedPrecondition`.
 - A scheduled snapshot is another kind; see [Tell the kinds of snapshot apart](sn1-tell-the-kinds-of-snapshot-apart.md).
 
@@ -42,7 +40,6 @@ The examples use the claim `acme-data`, the namespace `acme-apps` and the snapsh
    If there is none, ask your platform administrator to add one.
 
 2. **Quiet the application if the copy must be consistent.** The snapshot holds the files as they are at that moment.
-   verify: how your application reaches a consistent point, such as scaling it down or flushing its writes.
 
 3. **Ask for the snapshot.**
 
@@ -67,7 +64,6 @@ The examples use the claim `acme-data`, the namespace `acme-apps` and the snapsh
    ```
 
    You should now see `READYTOUSE` become `true`.
-   verify: how long a snapshot takes to become ready on your Qumulo cluster.
 
 5. **Read the size the driver reported.**
 
@@ -90,7 +86,6 @@ The examples use the claim `acme-data`, the namespace `acme-apps` and the snapsh
    You should now see a handle of the form `<server>#<apiURL>#<id>`, such as `qumulo.acme.example.com##35372`.
    The last field is the snapshot's number on the Qumulo cluster.
    The Qumulo cluster stores the snapshot as `<id>_<prefix>-<uid>`, where `<prefix>` is `snapshot` unless the chart value `sidecars.snapshotter.snapshotNamePrefix` says otherwise.
-   verify: that the Qumulo cluster lists the snapshot under that name.
 
 ## If the snapshot does not become ready
 

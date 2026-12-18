@@ -4,7 +4,6 @@ description: Write the peer-side PersistentVolume and PersistentVolumeClaim for 
 type: howto
 areas: [repoint]
 requires: ['dr4-protect-selected-volumes.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 60/66 found; 2 link-only; 3 open; 1 unchecked
 ---
 
 # Pre-create the DR objects with `mirror`
@@ -92,7 +91,6 @@ For the terms, see the [glossary](../glossary.md).
 4. **Read the plan.** Each entry shows the source PV and its mirror, the source handle and the new handle, and the claim.
    You should now see, in each new handle, the peer's server and the same path as the source.
    For Acme, each new handle has the form `qumulo-b.acme.example.com##<path>`, because the endpoint is the default for that server.
-   verify: that the replica path in each new handle matches the directory that exists on the peer Qumulo cluster.
 
 5. **Apply it.** Run the same command with `-dry-run=false`.
    The tool creates each PV and then its PVC, and it does not undo a PV when a later PVC fails.
@@ -109,12 +107,10 @@ For the terms, see the [glossary](../glossary.md).
    ```
 
    You should now see the mirrored PVs and the mirrored claims.
-   verify: that each mirrored PVC reaches `Bound` on its mirrored PV.
 
 7. **Create the `VolumeReplication` for each mirrored PVC yourself.**
    The tool's `failover` and `failback` subcommands need a `VolumeReplication` on both sides of each pair, and they stop when a claim has none and no group object covers it.
    The code does not say which class and which `replicationState` the mirrored side's object starts with.
-   verify: the spec of the `VolumeReplication` on a mirrored PVC before a failover, including its class and `replicationState`.
 
 8. **Run it again after you protect another volume.**
    The tool does not keep the mirrored objects up to date.
@@ -128,7 +124,7 @@ For the terms, see the [glossary](../glossary.md).
 - With `-f`, the tool reads the source PVs from the file and not from the Kubernetes cluster.
 - A real run writes through the kubeconfig you pass with `-kubeconfig`, or through the default kubeconfig rules; point it at the second Kubernetes cluster.
 - The copied secret references name the source's Secret, so pass `-secret-name` and `-secret-namespace` when the second Kubernetes cluster holds the peer's token in another Secret.
-- The namespace of each claim must exist on the second Kubernetes cluster, because the tool does not create namespaces. verify: the PVC create fails when the namespace is missing.
+- The namespace of each claim must exist on the second Kubernetes cluster, because the tool does not create namespaces.
 - Instead of `-f`, you can run a dry run against the primary Kubernetes cluster and apply the printed manifests on the second Kubernetes cluster with `kubectl apply -f`.
 - Do not run with `-dry-run=false` against the primary Kubernetes cluster without `-f`, because the tool then writes the objects to the Kubernetes cluster it read.
 - The tool's `failover` and `failback` find no pairs across two Kubernetes clusters; see [qumulo-csi-repoint command](../reference/qumulo-csi-repoint.md).

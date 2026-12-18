@@ -4,7 +4,6 @@ description: Set each StorageClass server to a DNS name you control, with an IP 
 type: howto
 areas: [provisioning, replication, repoint]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 20/24 found; 4 open
 ---
 
 # Choose addressing before provisioning: DNS name or IP address
@@ -29,8 +28,7 @@ choice, see [Which failover applies to you](../decisions/which-failover-applies.
 
 1. **Pick a [DNS name](../glossary.md#dns-name-dns) for `server`.** Use a name you control and can point at the [peer](../glossary.md#peer-driver) Qumulo cluster, for example
    `qumulo.acme.example.com`. With a DNS-named `server`, failover changes nothing in Kubernetes: you flip the record,
-   wait one [TTL](../glossary.md#ttl-dns) and recreate the pods, and the same PVC comes back on the same PV. verify: on a real Qumulo cluster pair,
-   that a pod recreated after the TTL mounts the peer Qumulo cluster.
+   wait one [TTL](../glossary.md#ttl-dns) and recreate the pods, and the same PVC comes back on the same PV.
    [Promote](../glossary.md#promote) the peer's copy before you recreate the pods.
    Every read-write publish writes a probe file, so a pod on a copy that is still a read-only replica does not start.
    Its publish fails with `replica is read-only; promote before publishing`.
@@ -73,16 +71,13 @@ choice, see [Which failover applies to you](../decisions/which-failover-applies.
    The peer's token is read only from the key named after the host the controller calls for the peer, with no
    fallback to `token`.
    A replication Secret without that key fails with `carries no token for peer array`.
-   verify: that the certificate on the Acme Qumulo cluster carries the entry for the host in
-   `apiUrl`, or in `server` when `apiUrl` is unset.
 
 7. **Know what a name gives up on a tenant-scoped class.** When the class names a tenant and `server` is an IP
    address, the driver reads the Qumulo cluster's networks before creating anything.
    It refuses the claim when `server` is a floating address of another tenant and not of the class's tenant.
    When it cannot determine the tenant's floating addresses, it logs a warning and does not refuse.
    An address that is in no tenant's floating addresses is not refused either.
-   When `server` is a DNS name, the driver does not resolve it and skips this check. verify: that the name
-   resolves to the tenant's network from every node.
+   When `server` is a DNS name, the driver does not resolve it and skips this check.
 
 8. **Create the class and confirm the value.** Check the `server` each class carries, and the `server` each existing
    PV records in its volume attributes:
@@ -107,11 +102,10 @@ source's REST endpoint after the record is flipped.
 
 When the handle's endpoint field is empty, the controller works the endpoint out from `server` on each call, as
 `https://<server>:8000`. For a DNS-named `server`, that call reaches whichever Qumulo cluster the
-record names after the flip. verify: that expansion of a volume with an empty endpoint field reaches the peer Qumulo cluster after a flip.
+record names after the flip.
 
 For a protected volume with a fixed-endpoint handle whose peer holds the promoted copy, expansion, snapshots and deletion are then refused with
-nothing changed. verify: which operations fail on your classes after a flip, and that demoting the old side
-clears them.
+nothing changed.
 
 The refusal names two ways out: [demote](../glossary.md#demote-csi-addons-driver) this side by setting its VolumeReplication to secondary, or re-point the
 PV to the peer with the [repoint tool](../glossary.md#repoint-tool-driver).

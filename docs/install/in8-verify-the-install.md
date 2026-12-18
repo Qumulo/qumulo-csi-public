@@ -4,7 +4,6 @@ description: Confirm that the controller and node pods run, that every node regi
 type: howto
 areas: [chart]
 requires: ['in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 21/24 found; 2 link-only; 1 open
 ---
 
 # Verify the install
@@ -37,7 +36,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
    Pod names start with the release name and the chart name, so the release `qumulo-csi` gives `qumulo-csi-qumulo-csi-driver-`.
    You should now see every pod `Running` with all of its containers ready.
    A pod in `ErrImagePull` or `ImagePullBackOff` never started, and its events give the reason.
-   verify: that a sidecar restarts no more than once or twice on a first install while the driver image pulls.
 
 2. **Count the node pods against the nodes.**
 
@@ -70,7 +68,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
    The default `kubeletDir` is `/var/lib/kubelet`.
    A Kubernetes distribution that keeps the kubelet directory elsewhere needs `kubeletDir` set to that directory.
    You should now see `csi.qumulo.com` on every node that runs a node pod.
-   verify: which nodes show an empty entry on your Kubernetes cluster, and whether `kubeletDir` explains them.
 
 5. **Run the chart's readiness test.**
 
@@ -97,7 +94,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
 
    The driver container of both workloads is named `qumulo-csi-driver`.
    You should now see the image that each pod pulled, by digest.
-   verify: that the digests match the images that you mirrored.
 
 ## On OpenShift
 

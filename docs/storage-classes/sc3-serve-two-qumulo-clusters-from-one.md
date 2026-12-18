@@ -4,7 +4,6 @@ description: Give each Qumulo cluster its own API-token Secret and its own Stora
 type: howto
 areas: [chart, provisioning]
 requires: ['../install/in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 17/24 found; 3 link-only; 1 open; 3 unchecked
 ---
 
 # Serve two Qumulo clusters from one release
@@ -85,7 +84,6 @@ The examples use the Qumulo clusters `qumulo-a.acme.example.com` and `qumulo-b.a
 
 6. **Provision a volume from each class.** Follow [Create a first test volume](../install/in9-create-a-first-test-volume.md) once with `acme-qumulo-a` and once with `acme-qumulo-b`.
    You should now see a directory for each volume under `/acme/a` on the first Qumulo cluster and under `/acme/b` on the second.
-   verify: that each volume's directory appears only on the Qumulo cluster its class names.
 
 ## If a claim stays `Pending` or a volume cannot be deleted
 

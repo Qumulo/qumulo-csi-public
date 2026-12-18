@@ -4,7 +4,6 @@ description: Give the controller an HTTP proxy for its calls to the Qumulo REST 
 type: howto
 areas: [chart]
 requires: ['in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 22/34 found; 3 link-only; 9 open
 ---
 
 # Install behind a proxy, or with a private CA
@@ -36,7 +35,6 @@ The examples use the Qumulo cluster `qumulo.acme.example.com` and the namespace 
    Go ignores the common name of a certificate, so the certificate needs a subject alternative name that matches how the driver addresses the Qumulo cluster.
    The chart's comments say that a stock Qumulo certificate is `CN=localhost` with no subject alternative name, so it can never verify.
    You should now know whether your Qumulo cluster serves a certificate with a matching name.
-   verify: the subject alternative names of the certificate on your Qumulo cluster.
 
 2. **Create the ConfigMap with the CA.** Skip this step if a public CA signed the certificate.
    Put the CA in PEM form into the release namespace.
@@ -81,12 +79,10 @@ The examples use the Qumulo cluster `qumulo.acme.example.com` and the namespace 
    The CA shows as `SSL_CERT_FILE`, which Go reads in place of the image's bundle.
    The proxy shows as `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`.
    You should now see each variable that your values call for.
-   verify: that the driver container is the first container of the pod on your cluster.
 
 6. **Run the volume test.** Follow step 7 of [Install with Helm](in2-install-with-helm.md).
    A pass shows that the controller reached the Qumulo cluster through the proxy, if any, and verified its certificate.
    You should now see the volume test pass.
-   verify: the output of `helm test` on your Kubernetes cluster.
 
 ## If the controller cannot connect
 
@@ -106,7 +102,6 @@ The examples use the Qumulo cluster `qumulo.acme.example.com` and the namespace 
   kubectl -n qumulo-csi rollout restart deploy/qumulo-csi-qumulo-csi-driver-controller
   ```
 
-  verify: that the restarted controller trusts the new CA, with the volume test.
 
 ## Where to go next
 

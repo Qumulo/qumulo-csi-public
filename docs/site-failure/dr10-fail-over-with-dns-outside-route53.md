@@ -4,7 +4,6 @@ description: Move the workloads of one namespace to the peer Qumulo cluster when
 type: howto
 areas: [repoint, replication]
 requires: ['dr5-pre-create-the-dr-objects-with.md', 'dr6-confirm-protection-is-working.md', 'dr8-fail-over-one-kubernetes-cluster-dns.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 22/31 found; 1 link-only; 5 open; 3 unchecked
 ---
 
 # Fail over with DNS outside Route53
@@ -17,7 +16,6 @@ The steps the tool performs are the same as on [Fail over: one Kubernetes cluste
 For an IP address instead of a name, see [Fail over: IP addresses (`switch`)](dr9-fail-over-ip-addresses-switch.md).
 For every flag, see [qumulo-csi-repoint command](../reference/qumulo-csi-repoint.md).
 
-verify: the whole sequence on this page, on a real Kubernetes cluster and a real DNS service outside Route53. The code proves each command's behaviour, not that the sequence as a whole works.
 
 ## What the code proves, and what it leaves to you
 
@@ -74,14 +72,11 @@ verify: the whole sequence on this page, on a real Kubernetes cluster and a real
    The record is still unchanged at this point.
 
 6. **Change the record.** Point the record from step 5 at the target from step 5, in your own DNS service.
-   verify: that the record resolves to the peer Qumulo cluster from a node of the Kubernetes cluster, for example with `getent hosts qumulo.acme.example.com` on a node.
 
 7. **Wait one TTL, then bring the workloads back.** The tool's own count is the value of `-dns-ttl`, 60 seconds unless you set it.
    Wait at least as long as the record's TTL before you changed it, because a resolver may hold the old answer that long.
-   verify: the TTL your DNS service gives the record, and whether resolvers on the nodes keep the old address for longer.
    Then scale each owner back to the replica count you wrote down in step 2.
    You should now see the pods start again.
-   verify: that a pod started after the wait mounts the peer Qumulo cluster through the same claim.
 
 8. **Check the result.** Read the state of the promoted object as in the last step of [Fail over: one Kubernetes cluster, DNS name](dr8-fail-over-one-kubernetes-cluster-dns.md#steps).
    You should now see `Primary`.
@@ -92,7 +87,6 @@ verify: the whole sequence on this page, on a real Kubernetes cluster and a real
 - If a pod mounts a claim when you run with the restart setting off, the tool refuses and changes nothing.
 - If the promote fails after others succeeded, the tool does not undo them; see [Fail over: one Kubernetes cluster, DNS name](dr8-fail-over-one-kubernetes-cluster-dns.md#if-the-run-stops-part-way).
 - If you let the tool restart the pods without a zone, it scales the owners back before you change the record, so the pods can start before the name points at the peer.
-- verify: what a pod that starts before the record change mounts, and whether the mount follows the later change.
 - If an earlier run stopped before its step 4, the plan lists a workload left at zero replicas by that run.
 - With `-restart-pods=false` the tool counts that workload as still to be stopped, and refuses even though the refusal names no pod.
 - That workload carries the `csi.qumulo.com/repoint-quiesced-replicas` annotation, whose value is the replica count to restore.

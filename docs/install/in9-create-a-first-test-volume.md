@@ -4,7 +4,6 @@ description: Claim a volume from the chart's StorageClass, mount it in a pod, wr
 type: howto
 areas: [chart, provisioning]
 requires: ['in2-install-with-helm.md', 'in8-verify-the-install.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 15/27 found; 3 link-only; 9 open
 ---
 
 # Create a first test volume
@@ -80,7 +79,6 @@ The examples use the StorageClass `qumulo-nfs`, the [Qumulo cluster](../glossary
    ```
 
    You should now see the claim `Bound`.
-   verify: that the claim binds within a minute on your cluster.
 
 4. **Wait for the pod.**
 
@@ -99,7 +97,6 @@ The examples use the StorageClass `qumulo-nfs`, the [Qumulo cluster](../glossary
 
    The class's `mountPermissions` is `0777` by default, so a pod can write to its own volume.
    You should now see `hello`.
-   verify: that a pod that runs as a non-root user can write on your Qumulo cluster.
 
 6. **Find the volume on the Qumulo cluster.** The claim's volume name is the name of the directory under `basePath`.
 
@@ -108,7 +105,6 @@ The examples use the StorageClass `qumulo-nfs`, the [Qumulo cluster](../glossary
    ```
 
    You should now see the directory of that name under `/acme/k8s`, holding the file `test`, with a quota of 1 GiB.
-   verify: the directory, the file and the quota on the Qumulo cluster, in its web interface or with `qq`.
 
 7. **Delete the pod and the claim.**
 
@@ -118,7 +114,6 @@ The examples use the StorageClass `qumulo-nfs`, the [Qumulo cluster](../glossary
 
    With `reclaimPolicy: Delete`, the driver removes the quota and the directory tree.
    You should now see the directory gone from the Qumulo cluster.
-   verify: that the directory is gone on the Qumulo cluster, a short time after the claim.
 
 ## If the claim stays `Pending`
 

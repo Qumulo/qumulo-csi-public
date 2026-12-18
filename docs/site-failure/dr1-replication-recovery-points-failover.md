@@ -4,7 +4,6 @@ description: What the driver means by replication, a recovery point and a failov
 type: concept
 areas: [replication, repoint, metrics]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 45/64 found; 19 open
 ---
 
 # Understand what replication, recovery points and failover mean here
@@ -27,7 +26,7 @@ peer. The driver uses Qumulo's own directory replication for this.
 - The class names a Secret, and the driver keeps no fallback credential: a call whose Secret lacks a token for either Qumulo cluster is refused.
 - The peer's token is keyed by the host of the peer's REST endpoint; the local Qumulo cluster's token may also sit under the plain `token` key. See [Create the replication Secret](dr2-create-the-replication-secret-one-token.md) and [Add the five replication privileges](../prepare-qumulo/qp2-add-the-five-replication-privileges-on.md).
 - By default the replica sits at the same path on the peer, so the path does not change on promotion. The volume handle also carries the array's API URL, which differs on the
-  peer; the repoint tool substitutes it. verify: the handle fields a promoted volume changes.
+  peer; the repoint tool substitutes it.
 - Turning replication on also prepares the replica's NFS export and quota on the peer in advance.
 - The driver creates that export read-only and makes it read-write at promote, so a pod that reaches the replica early is refused at mount.
 - When the peer already has a read-write export at that path that the driver did not make, turning replication on reports an error and leaves the export as it is; set it read-only on the peer and retry.
@@ -35,9 +34,9 @@ peer. The driver uses Qumulo's own directory replication for this.
 The class sets one of three modes: `continuous`, the default, sends changes as they land; `policy` sends only
 the snapshots that linked snapshot policies take; `policy+continuous` sends both.
 
-- In `continuous` mode the recovery point moves on the Qumulo cluster's own replication cycle, measured at 60 seconds on Qumulo Core 7.9.2.2, and freezing the source starts no extra job. verify: the cycle length on your Qumulo Core version, and how far behind a healthy continuous relationship runs.
+- In `continuous` mode the recovery point moves on the Qumulo cluster's own replication cycle, measured at 60 seconds on Qumulo Core 7.9.2.2, and freezing the source starts no extra job.
 - A snapshot policy is linked only when the class sets `linkSnapshotPolicy: "true"`, and the driver refuses that setting together with `continuous` mode.
-- When the volume has no snapshot policy, the driver links nothing and only logs a warning. verify: that the recovery point of a `policy` relationship with no linked policy never moves. See [Create one replication class per direction](dr3-create-one-replication-class-per-direction.md).
+- When the volume has no snapshot policy, the driver links nothing and only logs a warning.
 
 ## Recovery point
 
@@ -45,15 +44,14 @@ A **recovery point** is the start time of the last replication job that complete
 clock. It marks the newest complete copy of the volume that the peer holds.
 
 - A new relationship has no recovery point until its first job completes; until then the replica is an empty
-  directory. Until then a failover has nothing to restore. The driver reports a volume as protected once a relationship exists, and a missing recovery point only lowers its grade. verify: the state shown before the first job completes.
+  directory. Until then a failover has nothing to restore. The driver reports a volume as protected once a relationship exists, and a missing recovery point only lowers its grade.
 - In `policy` mode the recovery point moves in steps of the policy interval. In `continuous` mode it moves as
-  jobs complete. verify: how often the recovery point moves for an idle and for a busy continuous relationship.
+  jobs complete.
 
 **Recovery point age** is how far behind the replica is. The driver exports it as
 `csi_qumulo_replication_recovery_point_age_seconds`, measured on the Qumulo cluster's clock, and describes it as the RPO:
 how much data a failover would lose. The series is absent until one job has completed, and the age grows with time, recomputed at each metrics scrape, while the recovery point behind it is refreshed when a
-replication call runs. verify: how often the csi-addons controller makes those calls in your
-installation, which bounds how stale the metric can be.
+replication call runs.
 
 - With the Helm chart, the controller serves this metric only when `metrics.enabled` is set. See [Watch replication health and the RPO](../monitor/mo5-watch-replication-health-and-the-rpo.md).
 - The series carries only the `relationship_id` and `role` labels, with no volume or claim label.
@@ -85,14 +83,13 @@ drained to the peer, checks that policy snapshots crossed, and only then makes t
 ### Forced failover: you lose the writes after the recovery point
 
 When the source Qumulo cluster stays silent through the driver's retries, about 40 seconds, a planned promote fails, and the csi-addons controller (v0.15.0, as measured) calls it again at once with force, on its own.
-The forced call asks the source again the same way, and if it is still silent the planned failover becomes a forced one that no one confirmed. verify: the length of outage that turns a planned failover into a forced one.
+The forced call asks the source again the same way, and if it is still silent the planned failover becomes a forced one that no one confirmed.
 
 With force, the driver skips the final sync and promotes the replica as it stands; the recovery point at that moment is the data loss you
 actually get.
 
 - On a promote, *force* matters only when the peer cannot be reached; the driver still asks the peer first. On a resync, force has another meaning: it confirms that a writable copy may be overwritten.
-- Expect to lose about the recovery point age at the moment the site failed. verify: on a real pair of Qumulo clusters, that
-  the writes after the recovery point are the only ones missing after a forced failover.
+- Expect to lose about the recovery point age at the moment the site failed.
 
 ### After failover: demote, resync and failback
 

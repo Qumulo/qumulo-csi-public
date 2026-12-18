@@ -4,7 +4,6 @@ description: Match a claim that will not provision and reports that a volume, ex
 type: troubleshooting
 areas: [provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 29/38 found; 9 open
 ---
 
 # PVC stuck at "already exists"
@@ -17,13 +16,11 @@ For the terms, see the [glossary](../glossary.md).
 
 - The PVC stays `Pending`.
 - The driver answers CreateVolume with `AlreadyExists`, and a message that contains `already exists`.
-- verify: that the message shows as a `ProvisioningFailed` event on the claim, and whether the provisioner retries an `AlreadyExists` answer.
 
 ## Confirm
 
 - Read the claim's events: `kubectl -n acme-apps describe pvc <name>`.
 - Read the controller log: `kubectl -n qumulo-csi logs deploy/<controller-deployment> -c qumulo-csi-driver`.
-- verify: the controller Deployment name in your release.
 - Match the message to a section below.
 
 ## What a normal retry does
@@ -61,7 +58,6 @@ For the terms, see the [glossary](../glossary.md).
 - Message: `is already in use by an export that does not serve`.
 - Cause: a different export, not this volume's, holds the `exportPath` the dedicated export would use.
 - Fix: remove or move that export on the Qumulo cluster, or choose a different `storeExportPath` in a new class.
-- verify: that `storeExportPath` is the parameter that sets the export path of a dedicated export.
 
 ## Cause: a leftover directory the driver cannot adopt
 
@@ -78,4 +74,3 @@ For the terms, see the [glossary](../glossary.md).
 ## After the fix
 
 - You should now see the PVC bind on the next retry.
-- verify: how long the provisioner waits between retries.

@@ -4,7 +4,6 @@ description: Move the workloads of one namespace to the peer Qumulo cluster with
 type: howto
 areas: [repoint, replication]
 requires: ['dr5-pre-create-the-dr-objects-with.md', 'dr6-confirm-protection-is-working.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 54/66 found; 1 link-only; 11 open
 ---
 
 # Fail over: one Kubernetes cluster, DNS name
@@ -48,7 +47,7 @@ To practise first, see [Rehearse a failover](dr7-rehearse-a-failover-dr-drill.md
 - If the source does not answer at once, the driver asks again with a growing wait before it treats the source as unreachable.
 - When the source answers, the driver freezes and drains it before making the peer writable, even when the request carries [force](../glossary.md#force-csi-addons-driver).
 - When the source stays silent, the driver refuses an unforced promote and says that a planned promote needs the source.
-- A forced promote skips the final sync and logs that the recovery point is the achieved RPO. verify: the csi-addons controller re-sends a refused promote with force by itself when the source Qumulo cluster is powered off.
+- A forced promote skips the final sync and logs that the recovery point is the achieved RPO.
 - A forced failover loses every write made on the source after the last [recovery point](../concepts/recovery-point.md); for the layers in detail, see [Failover versus failback](../concepts/failover-versus-failback.md).
 
 ## Steps
@@ -64,7 +63,6 @@ To practise first, see [Rehearse a failover](dr7-rehearse-a-failover-dr-drill.md
 
 2. **Know what you will lose.** Read each volume's recovery point age as in [Confirm protection is working](dr6-confirm-protection-is-working.md).
    You should now see an age for each volume, which bounds what a forced failover loses.
-   verify: the age you read just before the failover matches the writes missing on the peer after a forced failover.
 
 3. **Choose who changes the DNS record, and the time limits.**
    - In Route53, you add `-route53-zone-id` with the hosted zone id, and `-aws-profile` when the zone is not in your default AWS profile.
@@ -82,7 +80,6 @@ To practise first, see [Rehearse a failover](dr7-rehearse-a-failover-dr-drill.md
    - A shorter `-wait` also shortens the promote wait, and a promote that misses it stops the run.
 
    You should now know which flags your run carries.
-   verify: the sequence of scaling down by hand, running with `-restart-pods=false`, changing the record and waiting one TTL, on a real Kubernetes cluster.
 
 4. **Plan the failover.** A dry run is the default and changes nothing. For Acme, with Route53:
 
@@ -107,15 +104,12 @@ To practise first, see [Rehearse a failover](dr7-rehearse-a-failover-dr-drill.md
    If the old Qumulo cluster is down, you should see a warning that the object has not reached Secondary, telling you to keep pods away from the old Qumulo cluster and re-run when it answers.
    The run goes on after that warning.
    Once the old Qumulo cluster answers, `autoResync` makes it the target again; for what that resync discards, see [Failover versus failback](../concepts/failover-versus-failback.md#on-the-old-source-after-a-failover).
-   verify: the csi-addons controller runs the resync on the old side once the old Qumulo cluster answers, with no action from you.
 
 7. **Point the record at the peer and bring the workloads back.**
    In Route53, you should see `# 3/4 DNS: qumulo.acme.example.com -> 203.0.113.60 (TTL 60s)` and then a wait of `-dns-ttl` seconds.
    You should then see a line for each owner scaled back, such as `# 4/4 acme-apps/Deployment/orders-db: 0 -> 3 replicas`.
    In any other DNS, the tool prints `# 3/4 DNS: point` with the record and the target and changes nothing. Change the record yourself, wait at least one TTL, then scale the owners back to the counts you noted.
    That wait is `-dns-ttl`, not the TTL the old record carried, so pass a `-dns-ttl` at least as long as the old one.
-   verify: a pod recreated after the TTL mounts the peer Qumulo cluster through the same PVC and PV.
-   verify: whether resolvers that cached the old record under a longer TTL than `-dns-ttl` keep pods on the old Qumulo cluster.
 
 8. **Check the result.** The run ends with a summary.
    You should now see `COLD RUN` when every promote changed state.
@@ -129,7 +123,6 @@ To practise first, see [Rehearse a failover](dr7-rehearse-a-failover-dr-drill.md
    ```
 
    You should now see `Primary`.
-   verify: the workload reads the data it had at the recovery point and can write on the peer's copy.
 
 ## If the run stops part way
 

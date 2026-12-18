@@ -4,7 +4,6 @@ description: Set protocol and mountOptions on a StorageClass to choose the NFS v
 type: howto
 areas: [chart, provisioning]
 requires: ['../install/in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 26/49 found; 5 link-only; 6 open; 12 unchecked
 ---
 
 # Choose the NFS version and mount options
@@ -94,7 +93,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
    ```
 
    You should now see the NFS version and the options you chose, and `nolock` on an NFSv3 mount.
-   verify: that the mount line on the node shows the version and the options of the class.
 
 ## Other options worth knowing
 

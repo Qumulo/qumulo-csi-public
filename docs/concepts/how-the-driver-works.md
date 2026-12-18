@@ -4,7 +4,6 @@ description: What runs in the controller pods and the node pods of the Qumulo CS
 type: concept
 areas: [chart, provisioning, replication]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 61/92 found; 5 link-only; 26 open
 ---
 
 # How the driver works
@@ -102,7 +101,6 @@ For the terms, see the [glossary](../glossary.md).
 - No node-side step follows, because the quota is the capacity.
 - If the volume is a replication source, the controller raises the quota on the peer first.
 - A volume cannot shrink.
-- verify: that a pod using the volume sees the new size without a restart.
 
 ## Snapshot and restore
 

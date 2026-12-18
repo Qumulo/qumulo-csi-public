@@ -4,7 +4,6 @@ description: Prepare the Qumulo cluster and the nodes for a Kerberos dedicated-e
 type: howto
 areas: [provisioning, chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 21/36 found; 5 link-only; 10 open
 ---
 
 # Prepare Kerberos on the Qumulo side (keytab, allow_any_uid)
@@ -50,22 +49,16 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 
 1. **Join the Qumulo cluster to the Active Directory domain.** Qumulo's order is to join the Qumulo cluster, then the Linux systems, then mount [[Q38]](https://docs.qumulo.com/administrator-guide/kerberos/kerberos-with-qumulo-core.html "Qumulo: Kerberos with qumulo core").
    You should now see the Qumulo cluster listed as a member of the domain.
-   verify: the domain join on your Qumulo cluster, and the Qumulo pages for joining Active Directory, which this page does not cite.
 
 2. **Turn Kerberos on and set the idmap domain.** The Qumulo cluster must report `krb5_enabled` true, the flavour you use enabled, and an `idmap_domain` set.
-   verify: the commands that set these on your Qumulo cluster, and the output of `qq nfs_get_settings`.
 
 3. **Join each node to the domain and export its keytab.** Export a machine-account keytab for `nfs/<node-hostname>@<REALM>` from your Kerberos key distribution centre.
-   verify: that every node that may run a Kerberos pod has the keytab at the path the chart expects.
 
 4. **Start `rpc.gssd` on each node.** Without it a Kerberos mount fails at the GSS handshake.
-   verify: that `rpc.gssd` is running on each node.
 
 5. **Decide on non-root pods.** The mount uses the node's Kerberos identity.
-   verify: whether a pod that runs as an ordinary user can use that identity, and whether `gssproxy` on the node needs the setting `allow_any_uid`; the driver neither sets nor checks it, and any process on the node could then use the node's identity.
 
 6. **Name the Qumulo cluster by a DNS name.** For Acme, set `server` to `qumulo.acme.example.com`.
-   verify: that the name matches the Qumulo cluster's `nfs/` service principal, and that it resolves from every node.
 
 7. **Enable Kerberos on the nodes and write the class.** Set `node.kerberos.enabled` to true, and `securityFlavor`, `provisioningModel: dedicated-export` and `protocol: nfs4.1` on the class.
    See [Chart values: classes the chart creates](../reference/chart-values-classes.md).
@@ -73,7 +66,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 
 8. **Provision a first claim.** Create a PersistentVolumeClaim that names the class.
    You should now see the claim become `Bound`.
-   verify: that a pod on a joined node mounts the volume and can read and write its files.
 
 ## If it goes wrong
 

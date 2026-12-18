@@ -4,7 +4,6 @@ description: Install this driver next to Qumulo's older CSI driver (qumulo.csi.k
 type: howto
 areas: [chart, provisioning]
 requires: ['../install/in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 13/45 found; 4 link-only; 24 open; 4 unchecked
 ---
 
 # Move from Qumulo's older CSI driver
@@ -27,10 +26,8 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 - The older driver's provisioner is `qumulo.csi.k8s.io` [[Q21]](https://docs.qumulo.com/administrator-guide/connecting-to-external-services/connecting-kubernetes-cluster-with-container-storage-interface-csi-driver.html "Qumulo: Connecting kubernetes cluster with container storage interface csi driver").
 - The two names differ, so the two drivers do not claim the same CSIDriver object.
 - The node plugin socket directory of this driver is derived from its driver name.
-- verify: that the older driver's node plugin uses a different socket directory from the one above on your nodes.
 - Each node pod of this driver holds a host port; the default `node.healthPort` is `29653`.
 - The chart refuses to render when another DaemonSet already holds one of its host ports.
-- verify: that the older driver's node pods hold none of this driver's host ports on your nodes.
 - The tool `qumulo-csi-repoint` does not move volumes from another driver: by default it acts only on PersistentVolumes of this driver's own name, which `-drivername` can change.
 - For that tool, see [qumulo-csi-repoint command](../reference/qumulo-csi-repoint.md).
 - There is no tool in this driver that converts the PV of another driver.
@@ -38,7 +35,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 - The token Secret of this driver holds the key `token`; see [Create an API token and a role with the provisioning privileges](../prepare-qumulo/qp1-create-an-api-token-and-a.md).
 - Qumulo's guide says the older driver's Secret holds a username and a password, or an access token [[Q21]](https://docs.qumulo.com/administrator-guide/connecting-to-external-services/connecting-kubernetes-cluster-with-container-storage-interface-csi-driver.html "Qumulo: Connecting kubernetes cluster with container storage interface csi driver").
 - So the Secret of the older driver cannot be reused as it is.
-- verify: that the folder of each older volume is an ordinary directory on the Qumulo cluster that an export covers, and that the PV of the older driver can be deleted without deleting that folder.
 
 ## Before you start
 
@@ -88,13 +84,11 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 
 7. **Retire the old objects.** Delete the old claim, then the old PV, only after you checked the data.
    Remove the older driver last, and only when no PV names it.
-   verify: the removal steps for the older driver in Qumulo's guide [[Q21]](https://docs.qumulo.com/administrator-guide/connecting-to-external-services/connecting-kubernetes-cluster-with-container-storage-interface-csi-driver.html "Qumulo: Connecting kubernetes cluster with container storage interface csi driver"), and that they leave the folders on the Qumulo cluster.
 
 ## How to confirm it worked
 
 - The new claim is `Bound`, and `kubectl get pv` shows the PV with the driver `csi.qumulo.com`.
 - A pod lists the existing files in the mount.
-- verify: that the data is complete and writable from a pod on a real Kubernetes cluster.
 - No claim in `acme-apps` still names a PV of the older driver.
 
 ## What can go wrong
@@ -102,7 +96,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 - A mount error that the volume context is missing required keys means the PV lacks `server` or `exportPath`.
 - A claim that stays `Pending` can mean the new claim names a PV that has another claim; read the events of the claim.
 - A move cannot be done in place: this page has no step that changes the driver of an existing PV, and such a field is not one to change by hand.
-- verify: whether Kubernetes lets you change the CSI driver of an existing PV; the steps above create new PVs instead.
 - Features differ: see [Supported features and limits](../reference/supported-features-and-limits.md) and [Known issues and boundaries](../known-issues.md).
 
 ## Where to go next

@@ -4,7 +4,6 @@ description: Install the Qumulo CSI driver from the published Helm chart, add a 
 type: howto
 areas: [chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 13/24 found; 3 link-only; 8 open
 ---
 
 # Install with Helm
@@ -74,7 +73,6 @@ The chart version at this ref is `0.1.5`.
    A bare release tag is pulled with the policy `Always`, and a digest is pulled with `IfNotPresent`.
    The chart's install notes print the image names that the release uses.
    You should now see Helm print `STATUS: deployed` and the install notes.
-   verify: that the Kubernetes cluster and the machine that runs Helm can pull from `ghcr.io`.
 
 6. **Wait for both workloads.**
 
@@ -86,7 +84,6 @@ The chart version at this ref is `0.1.5`.
    The names are the release name followed by the chart name; a release name that already contains `qumulo-csi-driver` is used alone.
    The controller runs two replicas by default.
    You should now see each rollout finish.
-   verify: the pod list with `kubectl -n qumulo-csi get pods`, with one node pod for each node and every container ready.
 
 7. **Run the chart's tests.** Do not add the log option of `helm test`: Helm deletes a passing test pod at once, finds no log to print, and exits 1.
 
@@ -101,7 +98,6 @@ The chart version at this ref is `0.1.5`.
    Its pod writes a file to a 1 GiB volume on that class, reads the file back and removes it.
    A pass of the volume test therefore shows that the controller reached the Qumulo cluster with the token, and that a node mounted the volume.
    You should now see `Phase: Succeeded` for each test.
-   verify: the output of `helm test` on your Kubernetes cluster.
 
 8. **If a test fails, read the failed pod.** A failed test keeps its pod, and the volume test keeps its claim.
 

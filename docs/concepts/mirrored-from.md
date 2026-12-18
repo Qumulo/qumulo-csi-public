@@ -4,7 +4,6 @@ description: What the mirror step of the repoint tool writes on the Kubernetes s
 type: concept
 areas: [repoint]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 43/60 found; 3 link-only; 14 open
 ---
 
 # Mirrored-from and the mirrored PV
@@ -75,7 +74,6 @@ For the other terms, see the [glossary](../glossary.md).
 - The node plugin logs that attribute when it refuses a read-write publish of a read-only replica.
 - The node refuses such a publish by testing that the mount is writable, so the refusal does not depend on the attribute.
 - A pod that starts before the promote is therefore refused at mount, not left writing into a read-only copy.
-- verify: a pod that mounts a mirrored PV before the promote stays in a mount error and starts once the promote completes.
 
 ## What mirroring does not do
 

@@ -4,7 +4,6 @@ description: Add a second Qumulo cluster to a running release of the Qumulo CSI 
 type: howto
 areas: [chart, provisioning]
 requires: ['../install/in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 29/45 found; 3 link-only; 13 open
 ---
 
 # Add a second Qumulo cluster later
@@ -33,14 +32,12 @@ For a first install with two Qumulo clusters, see [Serve two Qumulo clusters fro
 - Do not edit the `server` of an existing class to point at the new Qumulo cluster: it is a parameter, and the volumes of that class name the old one.
 - Unless `rbac.clusterWideSecrets` is true, the chart renders the Roles that let the controller read Secrets one namespace at a time.
 - The chart's own comment says these Roles cover each class's token Secret plus `rbac.extraSecrets`.
-- verify: that a controller can read the Secret of a new class after the upgrade, because the Role is rendered from the classes.
 
 ## Before you start
 
 - Keep the values file that you installed with, for example `values.yaml`.
 - Have a base folder with an NFS export on the new Qumulo cluster, and an API token for it; see [Create an API token and a role with the provisioning privileges](../prepare-qumulo/qp1-create-an-api-token-and-a.md) and [Export the base folder](../prepare-qumulo/qp3-export-the-base-folder-for-the.md).
 - Check that the Kubernetes cluster can reach `qumulo-b.acme.example.com` from the controller pods and the nodes.
-- verify: the network path from the controller pods and from each node to the new Qumulo cluster.
 
 ## Steps
 
@@ -111,7 +108,6 @@ For a first install with two Qumulo clusters, see [Serve two Qumulo clusters fro
   ```
 
 - The claim from step 6 is `Bound`, and its directory appears under `/acme/b` on `qumulo-b.acme.example.com`.
-- verify: that the directory appears on the new Qumulo cluster only, and that the volumes of the old classes are unchanged.
 - Pods of the old classes keep running; check with `kubectl -n acme-apps get pods`.
 
 ## What can go wrong

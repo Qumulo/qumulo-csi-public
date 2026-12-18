@@ -4,7 +4,6 @@ description: Planned page. This release has no automated and no tested manual fa
 type: howto
 areas: [repoint, replication]
 requires: ['dr5-pre-create-the-dr-objects-with.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 21/30 found; 2 link-only; 6 open; 1 unchecked
 ---
 
 # Fail over: two Kubernetes clusters
@@ -48,7 +47,6 @@ For the case this release does automate, see [Fail over: one Kubernetes cluster,
 ## What you can do in this release
 
 - No manual failover procedure for two Kubernetes clusters has been tested in this release, and this page gives none.
-- verify: whether a manual sequence on two Kubernetes clusters moves the workloads to the peer Qumulo cluster with no lost writes beyond the recovery point.
 - To see what the topology needs from you now, read the steps listed under [Choose the DR topology](../evaluate/ev7-choose-the-dr-topology-one-or.md), which separate what is automated from what is yours to write.
 - If your sites cannot share one Kubernetes cluster, treat failover as not yet available in this release and plan for that.
 

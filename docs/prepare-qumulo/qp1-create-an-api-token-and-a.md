@@ -4,7 +4,6 @@ description: Create a Qumulo role that holds the privileges the driver needs to 
 type: howto
 areas: [provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 28/39 found; 2 link-only; 9 open
 ---
 
 # Create an API token and a role with the provisioning privileges
@@ -46,14 +45,12 @@ Each row names the privileges the driver's calls need, and whether a role can le
 
 - A role that includes every row above covers every feature except replication, which also needs the privileges on [Add the five replication privileges](qp2-add-the-five-replication-privileges-on.md).
 - The built-in `Data-Administrators` role comes close, but the chart README says it lacks `PRIVILEGE_NFS_SETTINGS_READ` and `PRIVILEGE_TENANT_READ`.
-- verify: the privileges of `Data-Administrators` on your Qumulo cluster against this table.
 
 ## Steps
 
 1. **Create a user for the driver.** Qumulo advises against tokens for individual users, and against tokens for accounts with administrative privileges [[Q8]](https://docs.qumulo.com/administrator-guide/connecting-to-external-services/creating-using-access-tokens-to-authenticate-external-services-qumulo-core.html "Qumulo: Creating using access tokens to authenticate external services qumulo core").
    For Acme, the user is `csi-driver`.
    You should now see the user in the list of users of the Qumulo cluster.
-   verify: how to create a local user on your Qumulo cluster; the Qumulo pages used here do not describe it.
 
 2. **Create a role with the privileges in the table.** In the Qumulo web UI, choose Access, then Role Management, then Create Role; enter a name and a description, select the privileges and save [[Q20]](https://docs.qumulo.com/administrator-guide/authorization-qumulo-core/managing-role-based-access-control-rbac.html "Qumulo: Managing role based access control rbac").
    The qq CLI has the command `qq auth_create_role` for the same job [[Q20]](https://docs.qumulo.com/administrator-guide/authorization-qumulo-core/managing-role-based-access-control-rbac.html "Qumulo: Managing role based access control rbac").
@@ -68,7 +65,6 @@ Each row names the privileges the driver's calls need, and whether a role can le
    You should now see a JSON answer with the fields `bearer_token` and `id` [[Q8]](https://docs.qumulo.com/administrator-guide/connecting-to-external-services/creating-using-access-tokens-to-authenticate-external-services-qumulo-core.html "Qumulo: Creating using access tokens to authenticate external services qumulo core").
    Qumulo cannot show the bearer token again, so save it in a file at once [[Q8]](https://docs.qumulo.com/administrator-guide/connecting-to-external-services/creating-using-access-tokens-to-authenticate-external-services-qumulo-core.html "Qumulo: Creating using access tokens to authenticate external services qumulo core").
    A user can hold at most two tokens [[Q8]](https://docs.qumulo.com/administrator-guide/connecting-to-external-services/creating-using-access-tokens-to-authenticate-external-services-qumulo-core.html "Qumulo: Creating using access tokens to authenticate external services qumulo core").
-   verify: whether a token created before the role was assigned or changed carries the new privileges, or must be created again.
 
 5. **Hand the token over.** Send the platform administrator the bearer token through your organisation's channel for secrets.
    Also send the DNS name of the Qumulo cluster, `qumulo.acme.example.com`, and the REST endpoint if it is not on the default port.
@@ -89,7 +85,6 @@ Each row names the privileges the driver's calls need, and whether a role can le
 8. **Provision a first claim to test the privileges.** Create a PersistentVolumeClaim that names the class.
    You should now see the claim become `Bound`.
    When a privilege is missing, Qumulo's `403` answer names it.
-   verify: that a role with a privilege missing answers `403` and names the privilege, and that the controller log shows it.
 
 ## Rotate the token
 

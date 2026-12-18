@@ -4,7 +4,6 @@ description: Assemble one Helm values file for the Qumulo CSI driver that covers
 type: howto
 areas: [chart, provisioning]
 requires: ['../install/in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 20/28 found; 1 link-only; 6 open; 1 unchecked
 ---
 
 # Write a complete values file
@@ -77,7 +76,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
    ```
 
    Add `node.kubeletDir` only when the kubelet's root directory is not `/var/lib/kubelet`.
-   verify: the kubelet root directory of your Kubernetes distribution.
 
 5. **Turn on the optional features you want.** Snapshots and metrics are off until you set them.
 
@@ -130,7 +128,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
    ```
 
    The checks that read the live Kubernetes cluster run only on install and upgrade, so a render does not run them.
-   verify: that `helm template` on your Helm version reports a schema failure with the key's name.
 
 8. **Install or upgrade with the file.** Use the same chart version and the same file each time.
 

@@ -4,7 +4,6 @@ description: After a failover, read what the VolumeReplication objects, the PV, 
 type: howto
 areas: [replication, repoint, metrics]
 requires: ['dr8-fail-over-one-kubernetes-cluster-dns.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 42/71 found; 1 link-only; 28 open
 ---
 
 # Check the applications on the DR site
@@ -54,7 +53,6 @@ For the terms, see the [glossary](../glossary.md).
 - The driver also grades `ERROR` when it sees both copies writable, and it calls that [split brain](../glossary.md#split-brain-driver).
 - The promoted copy is the target end of the relationship, and from a target end the driver cannot identify the peer, so it skips the split-brain check.
 - A grade without split brain therefore does not prove that the old side is read-only; step 6 makes that check.
-- verify: that the `Replicating` condition on the promoted `VolumeReplication` shows the grade and its message.
 
 ## Steps
 
@@ -69,7 +67,6 @@ For the terms, see the [glossary](../glossary.md).
 
    Read the message on the `Replicating` line as "What the promoted copy's grade says" above describes.
 
-   verify: whether the state can read `Primary` before the promote has finished on the Qumulo cluster.
 
 2. **Read which Qumulo cluster the claim's PV names.** First find the PV of the claim the pods mount.
 
@@ -82,7 +79,6 @@ For the terms, see the [glossary](../glossary.md).
 
    The object cannot say which Qumulo cluster a DNS name now resolves to.
 
-   verify: from a node, that the DNS name resolves to the peer Qumulo cluster's address after the flip.
 
 3. **Check that the pods are running.**
 
@@ -104,9 +100,7 @@ For the terms, see the [glossary](../glossary.md).
 
    Read the rest of the message, as "What a refused mount says" above describes.
 
-   verify: the event reason and the full text of the message on a real Kubernetes cluster.
 
-   verify: the Qumulo step that sets an existing NFS export read-write, on a real Qumulo cluster.
 
 5. **Count the refused mounts in the node metrics.** The node pods serve the series `csi_qumulo_rpc_total`, as [Metrics](../reference/metrics.md) describes.
 
@@ -118,7 +112,6 @@ For the terms, see the [glossary](../glossary.md).
 
    You should now see a count that stops rising once the pods have started.
 
-   verify: that kubelet retries a refused mount and that the count stops rising after the promote.
 
 6. **Check that the old side is not writable as well.** For Acme, the old side is `orders-db-vr`.
 

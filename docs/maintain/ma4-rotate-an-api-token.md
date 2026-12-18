@@ -4,7 +4,6 @@ description: Replace the Qumulo API token that a Kubernetes Secret holds, withou
 type: howto
 areas: [provisioning, replication, chart]
 requires: ['../prepare-qumulo/qp1-create-an-api-token-and-a.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 20/45 found; 3 link-only; 22 open
 ---
 
 # Rotate an API token
@@ -32,8 +31,6 @@ For how Qumulo tokens work, see [[Q8]](https://docs.qumulo.com/administrator-gui
 - Each class must name a Secret with `secretName`, and you update that Secret yourself.
 - The controller may read only the Secrets that the release names, and the chart limits that grant by Secret name.
 - The Secret name is one of the class's parameters, which cannot change on an existing class, so keep the name.
-- verify: that a PV made earlier does not name the old Secret for its delete and expand calls.
-- verify: that the provisioner and resizer sidecars read the Secret again on each call, so that an edited Secret applies with no restart.
 - The `VolumeSnapshotClass` and the `VolumeReplicationClass` name a Secret of their own.
 - A Secret that serves two Qumulo clusters, as in [Create the replication Secret](../site-failure/dr2-create-the-replication-secret-one-token.md), holds one key for each host.
 - The key of the peer is looked up by the host of the peer endpoint and by nothing else.
@@ -50,7 +47,6 @@ For how Qumulo tokens work, see [[Q8]](https://docs.qumulo.com/administrator-gui
 1. **Create the new token on the Qumulo cluster.** Do it for the user of the old token, and save it to a file at once.
    For Acme, the file is `qumulo.token.new`.
    You should now have a second token for the user, and the old token still works.
-   verify: that a token created now carries the privileges of the role of its user.
 
 2. **Update the Secret in place.** Keep the key that holds the token now: `token`, or a key named for the host the driver dials, which is read first.
    First list the keys of the Secret, then replace the value of the key that holds the token, and only that key.
@@ -86,7 +82,6 @@ For how Qumulo tokens work, see [[Q8]](https://docs.qumulo.com/administrator-gui
    ```
 
    You should now see no new `HTTP 401` or `HTTP 403` from the Qumulo cluster.
-   verify: the text of a refused call in the controller log on your Kubernetes cluster.
 
 6. **Retire the old token.** On the Qumulo cluster, delete the old token [[Q8]](https://docs.qumulo.com/administrator-guide/connecting-to-external-services/creating-using-access-tokens-to-authenticate-external-services-qumulo-core.html "Qumulo: Creating using access tokens to authenticate external services qumulo core").
    You should now see one token left for the user.

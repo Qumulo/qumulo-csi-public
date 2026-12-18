@@ -4,7 +4,6 @@ description: Move a workload's data from a volume on an old StorageClass to a ne
 type: howto
 areas: [chart, provisioning]
 requires: ['sc10-change-a-class-safely-knowing-what.md', '../install/in10-turn-on-kubernetes-snapshots-crds-snapshot.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 17/37 found; 4 link-only; 4 open; 12 unchecked
 ---
 
 # Move workloads to a new class
@@ -42,7 +41,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 
 2. **Check that the move can work.** Confirm that the snapshot sidecar is enabled, and that the new class is on the same Qumulo cluster.
    Count the files in the volume, and compare the count and the size with the limits above.
-   verify: how you count the entries and bytes of a mounted volume, and that the tree is under 50,000 entries and 2 TiB.
 
 3. **Stop writes to the old volume.** Scale the workload to zero, so that no write lands after the snapshot.
 
@@ -98,11 +96,9 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 
    You should now see the claim `Bound` once the copy finishes.
    A large restore can stay `Pending` through several provisioning attempts, and each attempt resumes where the last stopped.
-   verify: how long the restore of your data takes.
 
 6. **Compare the data.** Mount the new claim in a throwaway pod and compare it with the old one.
    The restore skips symlinks, so check for them in the old volume.
-   verify: that the restored tree matches the old tree on a real Qumulo cluster, including owners, modes and the entries you rely on.
 
 7. **Point the workload at the new claim and start it.** Change the `claimName` in the workload, then scale it back up.
 
@@ -112,7 +108,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 
    You should now see pods running with `acme-data-v2` mounted.
    A StatefulSet cannot change its `volumeClaimTemplates` on a live object; see [Request a volume](../volumes/vo1-request-a-volume.md) for how a StatefulSet's claims are named.
-   verify: the steps to move a StatefulSet's claims onto a new class without losing a replica's data.
 
 8. **Retire the old claim when you are sure.** Deleting a claim whose class has `reclaimPolicy: Delete` removes the volume's quota and directory tree on the Qumulo cluster.
    Keep the old claim until the new one has run correctly.

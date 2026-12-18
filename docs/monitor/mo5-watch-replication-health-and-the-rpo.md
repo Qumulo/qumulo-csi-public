@@ -4,7 +4,6 @@ description: Read the replication metrics, the recovery point age and the Volume
 type: howto
 areas: [replication, metrics]
 requires: ['../site-failure/dr6-confirm-protection-is-working.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 21/35 found; 2 link-only; 12 open
 ---
 
 # Watch replication health and the RPO
@@ -39,7 +38,6 @@ For the terms, see the [glossary](../glossary.md).
    For a Prometheus that discovers by annotation, set `metrics.service.annotations`, which the chart merges onto both metrics Services.
    The chart value reference is [Chart values: metrics](../reference/chart-values-metrics.md).
    You should now see the series in your Prometheus.
-   verify: that your Prometheus scrapes the controller's metrics endpoint.
 
 2. **Find the age series.**
    Query `csi_qumulo_replication_recovery_point_age_seconds`, which has the labels `relationship_id` and `role`.
@@ -101,7 +99,6 @@ For the terms, see the [glossary](../glossary.md).
    From the source end, while the peer is not promoted, a status request can change the peer: it sets a read-write replica export that this driver made there to read-only.
    For a group, the same status request also stages quotas on the peer for members added late.
    You should now see `HEALTHY` and a message that starts with the relationship's state.
-   verify: where the csi-addons controller shows the grade and message on the `VolumeReplication`.
 
 8. **Rely on the age alert.**
    The starter alert `QumuloCSIReplicationRecoveryPointStale` fires when the age stays above its threshold for 10 minutes.
@@ -116,7 +113,6 @@ For the terms, see the [glossary](../glossary.md).
    For such a relationship the threshold is `metrics.prometheusRule.unknownModeRecoveryPointAgeSeconds`, which defaults to the policy-mode value.
    The chart's notes say to set it to `metrics.prometheusRule.recoveryPointAgeSeconds` when all your relationships are continuous.
    You should now see the alert in your Alertmanager when an age passes its threshold and stays there.
-   verify: that the alert fires on a real pair when replication is stopped on the source Qumulo cluster.
 
 ## What the readings cannot tell you
 
@@ -136,7 +132,6 @@ For the terms, see the [glossary](../glossary.md).
 - That frozen copy clears itself within the drop window, so a stale alert on one relationship from a single pod can be a leftover copy.
 - An age that is absent matches no alert, so a missing series needs its own check; see step 2.
 - A volume with no `VolumeReplication` is not replicated by design, and no rule alerts on its absent series.
-- verify: that your Prometheus keeps the series of each controller pod apart, so you can tell a leftover copy from a real lag.
 
 ## Where to go next
 

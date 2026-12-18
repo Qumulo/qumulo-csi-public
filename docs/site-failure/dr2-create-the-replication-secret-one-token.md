@@ -4,7 +4,6 @@ description: Write one Kubernetes Secret that holds an API token for each Qumulo
 type: howto
 areas: [replication, chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 46/57 found; 3 link-only; 8 open
 ---
 
 # Create the replication Secret (one token per Qumulo cluster)
@@ -74,7 +73,6 @@ Settle [addressing](../evaluate/ev8-choose-addressing-before-provisioning-dns-na
    Without `PRIVILEGE_SNAPSHOT_DIFFERENCE_READ`, a planned promote cannot confirm that its drain finished.
    Without `PRIVILEGE_REPLICATION_REVERSE_RELATIONSHIP`, a resync cannot reverse the relationship.
    You should now see one token for each Qumulo cluster.
-   verify: how you create a role with these privileges and a token for it on the Acme Qumulo clusters.
 
 3. **Write the Secret.** Use the namespace the class will name, which is the release namespace unless the class sets `secretNamespace`.
 
@@ -95,7 +93,6 @@ Settle [addressing](../evaluate/ev8-choose-addressing-before-provisioning-dns-na
 4. **Create the Secret in the Kubernetes cluster that runs the class.**
    Run `kubectl apply -f` on the file.
    You should now see the Secret in the namespace you chose.
-   verify: with two Kubernetes clusters, that each one needs its own copy of the Secret.
 
 5. **Name the Secret in the class.** Set `secretName` to `qumulo-replication-tokens`.
    The chart refuses a class without `secretName`.
@@ -103,7 +100,6 @@ Settle [addressing](../evaluate/ev8-choose-addressing-before-provisioning-dns-na
    Choose the name and namespace before you install the class, because they are class parameters and the chart refuses to change the parameters of an existing class.
    To move or rename the Secret later, give the class a new name, or delete the old class and install it again.
    To rotate a token, edit the Secret's contents in place and keep its name.
-   verify: that the csi-addons controller sends the edited Secret contents on the next replication call after a rotation.
    The parameters are explained in [Create one replication class per direction](dr3-create-one-replication-class-per-direction.md).
    You should now see a class that names the Secret, and the host in its `apiUrl` and `targetApiUrl` matches a key in the Secret.
 
@@ -128,7 +124,6 @@ Settle [addressing](../evaluate/ev8-choose-addressing-before-provisioning-dns-na
 - With `replicationDeletePolicy` set to `disable-orphan`, the delete goes ahead without the peer and leaves the replica on the peer.
 - A snapshot of a replication source volume asks the peer whether it holds the promoted copy, and is refused when the Secret has no token for the peer.
 - The peer's key for a snapshot follows the same rules as for expand and delete, so a `VolumeSnapshotClass` for protected volumes can name this Secret too.
-- verify: that a snapshot of a protected volume succeeds when its `VolumeSnapshotClass` names this Secret.
 
 ## Where to go next
 

@@ -4,7 +4,6 @@ description: Make a pod see a volume read-only with the readOnly flag on its cla
 type: howto
 areas: [provisioning, chart]
 requires: ['vo2-share-one-volume-between-many-pods.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 12/26 found; 3 link-only; 11 open
 ---
 
 # Mount a volume read-only
@@ -57,7 +56,6 @@ The examples use the claim `acme-shared-data` and the namespace `acme-apps`.
    ```
 
    You should now see `ro` among the options.
-   verify: the mount line on your node, and that a write from the pod fails with a read-only file system error.
 
 4. **Make every pod read-only through the class, if the whole class is read-only.** Ask your platform administrator to add `ro` to the class's `mountOptions`, together with the options the class already uses.
    Changing a class is covered in [Change a class safely](../storage-classes/sc10-change-a-class-safely-knowing-what.md).

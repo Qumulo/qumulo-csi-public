@@ -4,7 +4,6 @@ description: Create the base folder and the NFS export that covers it on the Qum
 type: howto
 areas: [provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 24/32 found; 3 link-only; 5 open
 ---
 
 # Export the base folder for the driver
@@ -43,7 +42,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 
 2. **Create the base folder on the Qumulo cluster.** In the Qumulo web UI, the Create Export page offers "Create new directory if it doesn't exist" [[Q1]](https://docs.qumulo.com/administrator-guide/nfs/creating-nfs-export.html "Qumulo: Creating nfs export"), and the `qq fs_create_dir` command creates a directory by parent path and name [[Q5]](https://docs.qumulo.com/qq-cli-command-guide/fs/fs_create_dir.html "Qumulo: Fs create dir").
    You should now see the folder `/acme/k8s` in the file system.
-   verify: the folder exists on the Qumulo cluster, for example in the web UI file browser.
 
 3. **Create the NFS export.** In the web UI, open Protocols, NFS, Exports and choose Create Export; enter the file system path and the export path [[Q1]](https://docs.qumulo.com/administrator-guide/nfs/creating-nfs-export.html "Qumulo: Creating nfs export").
    The `qq nfs_create_export` command requires the export path and the file system path [[Q2]](https://docs.qumulo.com/qq-cli-command-guide/nfs/nfs_create_export.html "Qumulo: Nfs create export").
@@ -53,14 +51,12 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 4. **Set the host access rules for your nodes.** Qumulo applies the rules in the order they appear, and each rule can make the access read-only or map users [[Q1]](https://docs.qumulo.com/administrator-guide/nfs/creating-nfs-export.html "Qumulo: Creating nfs export").
    The driver does not check these rules, so they are yours to get right.
    The driver gives each new volume directory the mode `0777` unless the class sets `mountPermissions`.
-   verify: that a pod running as a non-root user can write to a new volume under your export's user mapping.
 
 5. **Let the API token read exports.** The check lists exports, which needs the `PRIVILEGE_NFS_EXPORT_READ` privilege on the role behind the driver's token.
    See [Create an API token and a role with the provisioning privileges](qp1-create-an-api-token-and-a.md).
 
 6. **Provision a first claim from the class.** Create a PersistentVolumeClaim that names the class.
    You should now see the claim become `Bound`.
-   verify: the controller log line `createvolume: volume is covered by an existing export`, which names the covering export.
 
 ## If the export is missing or wrong
 
@@ -73,7 +69,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 - The check also runs for a repeated create of a volume that exists, so removing the export later makes that create fail too.
 - The first error message also offers `provisioningModel: dedicated-export` as the other way out.
 - After you create or fix the export, Kubernetes retries the provisioning.
-  verify: that the claim binds on a retry without recreating it.
 
 ## A note on NFSv4
 

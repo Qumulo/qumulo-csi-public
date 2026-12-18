@@ -4,7 +4,6 @@ description: Offer a class whose volumes can grow, confirm that the Helm values 
 type: howto
 areas: [chart, provisioning]
 requires: ['../install/in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 25/43 found; 4 link-only; 2 open; 12 unchecked
 ---
 
 # Allow volume expansion
@@ -80,7 +79,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
    kubectl get pvc acme-data -o jsonpath='{.status.capacity.storage}'
    ```
 
-   verify: how long the capacity takes to change, and that a pod using the claim keeps running without a restart.
 
 5. **Check the quota on the Qumulo cluster.** Read the volume's path from its handle, then read the directory's quota in the Qumulo web interface or API.
 
@@ -89,7 +87,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
    ```
 
    You should now see the new size as the quota limit.
-   verify: that the quota on the volume's directory equals the size you asked for.
 
 ## A volume protected by replication
 

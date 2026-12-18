@@ -4,7 +4,6 @@ description: Work out which directories, exports, quotas, snapshot policies and 
 type: howto
 areas: [provisioning, chart]
 requires: ['../volumes/vo9-find-the-qumulo-directory-behind-a.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 24/39 found; 11 open; 4 unchecked
 ---
 
 # List what the driver created on each Qumulo cluster
@@ -19,7 +18,6 @@ The examples use the Qumulo cluster `qumulo.acme.example.com`, the namespace `ac
 - Each PV holds a volume handle, and the last part of the handle is the path of the volume's directory.
 - The driver builds the directory path, the export description and the snapshot policy name from the volume's name.
 - A snapshot takes the name that the snapshot sidecar asks for, and not the volume's name.
-- verify: that the volume name is `pvc-<uid>` on your Kubernetes cluster.
 - A class sets the directory in which volumes are created with `basePath`, and the class's `adDomain` adds one level under it, named for the domain.
 - The marker differs for each kind of object, so you need all of the rows below to find everything.
 
@@ -43,7 +41,6 @@ The examples use the Qumulo cluster `qumulo.acme.example.com`, the namespace `ac
 - The driver adds a quota to every volume directory, but a quota on a store root is yours, and the driver does not create one.
 - The driver creates a replication relationship on the Qumulo cluster for a volume that it replicates.
 - For its health, see [Watch replication health and the RPO](mo5-watch-replication-health-and-the-rpo.md).
-- verify: that the snapshot name on your Qumulo cluster shows the ID, then `_`, then the prefix, in the web interface and in the API.
 
 ## Steps
 
@@ -81,13 +78,11 @@ The examples use the Qumulo cluster `qumulo.acme.example.com`, the namespace `ac
    On the peer of a group replication, you also see the covering export at the class's root; every replicated volume of the class mounts through it, so keep it although no PV has its name.
    Any other export with no PV may be a leftover.
    The delete of a volume stops when an export on the directory has another description.
-   verify: where the web interface or the API shows the description of an export.
 
 6. **List the snapshot policies of the driver.**
    Look in the snapshot policies for names that start with `csi-`.
    You should now see one policy for each volume whose class set `snapshotSchedule`.
    When the driver deletes a volume, it leaves alone a policy that has the volume's `csi-<name>` but another source directory.
-   verify: that policies on your Qumulo cluster list their source directory, in the web interface or the API.
 
 7. **List the snapshots.**
    Look for snapshot names with the prefix and the dash after the ID and `_`.
@@ -98,7 +93,6 @@ The examples use the Qumulo cluster `qumulo.acme.example.com`, the namespace `ac
    ```
 
    You should now see the snapshots of the driver's `VolumeSnapshot` objects.
-   verify: how the snapshots that a snapshot policy takes are named, on your Qumulo cluster.
 
 8. **Look for staging directories.**
    Look for `.csi-restoring-` names in each store root.

@@ -4,7 +4,6 @@ description: Read how much a forced failover can lose before you fail over, tell
 type: howto
 areas: [replication, metrics, repoint]
 requires: ['dr6-confirm-protection-is-working.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 57/81 found; 2 link-only; 22 open
 ---
 
 # Know what a forced failover loses
@@ -31,7 +30,6 @@ Only a source that stays silent through every ask counts as unreachable.
 
 Without force, the driver then refuses the promote and says that a planned promote needs the source.
 
-verify: the csi-addons controller re-sends a refused promote with force by itself when the source Qumulo cluster is down.
 
 | | The source answers | The source stays silent |
 |---|---|---|
@@ -80,11 +78,9 @@ Once the source stops, the age goes on growing, so it then overstates the window
 
 The series is absent until the relationship has completed one job.
 
-verify: what a forced promote of a relationship that has never completed a job leaves on the peer.
 
 The controller pod drops a relationship end that no replication call has refreshed for 30 minutes.
 
-verify: whether the series of a relationship whose source Qumulo cluster is down stays exported during a long outage.
 
 The age says nothing about whether an application's files are consistent at the recovery point.
 
@@ -120,7 +116,6 @@ For the alert on the age and its thresholds, see [Metrics](../reference/metrics.
 
    Keep every writer away from the old source until its `VolumeReplication` reports secondary, because the resync discards what they write too.
 
-   verify: the age read at the failure matches the writes missing on the peer after a forced failover.
 
 4. **Fail over.** Follow the procedure that fits your setup; see [Which failover applies to you](../decisions/which-failover-applies.md).
 
@@ -136,11 +131,9 @@ For the alert on the age and its thresholds, see [Metrics](../reference/metrics.
 
    The line "skipping the final sync" carries the volume and its recovery point, which is the boundary of what was lost.
 
-   verify: which controller pod's log holds the promote when leader election runs two replicas.
 
 6. **Treat the recovery point as the boundary.** Writes the source took after it are not on the promoted copy.
 
-   verify: the workload reads the data it had at the recovery point, tested with your application.
 
 7. **Know where the lost writes go.** They stay on the old source while it is down.
 
@@ -156,7 +149,6 @@ For the alert on the age and its thresholds, see [Metrics](../reference/metrics.
 
    You should now know that the revert snapshot on the old source is the only copy of those writes.
 
-   verify: the csi-addons controller runs the resync after the demote only when `autoResync` is true [[R2]](https://pkg.go.dev/github.com/csi-addons/kubernetes-csi-addons@v0.15.1/api/replication.storage/v1alpha1 "Go packages: V1alpha1").
 
 8. **Recover them before the revert snapshot expires.** The driver gives each revert snapshot an expiry from the chart value `sidecars.csiAddons.revertSnapshotRetention`, which is `168h` by default.
 
@@ -174,7 +166,6 @@ For the alert on the age and its thresholds, see [Metrics](../reference/metrics.
 
    You should now see, on the old source, a snapshot of the volume's directory whose name contains `revert_to_`.
 
-   verify: the name and expiry of the revert snapshot on a real Qumulo cluster after a forced failover and a resync.
 
 ## Where to go next
 

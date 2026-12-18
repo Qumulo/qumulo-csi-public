@@ -4,7 +4,6 @@ description: State what the release workflow and Makefile show about where the d
 type: howto
 areas: [chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 20/21 found; 1 open
 ---
 
 # Verify where the images came from
@@ -40,7 +39,8 @@ gh attestation verify oci://ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-c
 ```
 
 The workflow's notes give the same `gh attestation verify` command, with the owner `Qumulo` and the release tag as the source ref.
-verify: run the command on a published image and confirm it passes, because the workflow cannot show that an attestation exists in the registry.
+
+- **Check:** Run the command on a published image and confirm it passes, because the workflow cannot show that an attestation exists in the registry.
 
 ## 3. Know what ties an image to a tag
 
@@ -60,6 +60,7 @@ verify: run the command on a published image and confirm it passes, because the 
 The release workflow and the Makefile have no step that generates or attaches an SBOM.
 The release workflow and the Makefile have no step that signs an image with a key, and the only signing step is the provenance attestation above.
 The chart pins the third-party sidecars by digest.
-verify: ask the project whether an SBOM or another signature is published outside the release workflow, because none is produced at this release.
-verify: confirm that nothing in the chart checks a signature or attestation of the third-party sidecars, because the chart only pins their digests.
-verify: confirm on your admission controller whether it can verify the Sigstore attestation on pull, because the chart does not enforce it.
+
+- **Check:** Ask the project whether an SBOM or another signature is published outside the release workflow, because none is produced at this release.
+- **Check:** Confirm that nothing in the chart checks a signature or attestation of the third-party sidecars, because the chart only pins their digests.
+- **Check:** Confirm on your admission controller whether it can verify the Sigstore attestation on pull, because the chart does not enforce it.

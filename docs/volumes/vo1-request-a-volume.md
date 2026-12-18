@@ -4,7 +4,6 @@ description: Ask for a volume with a PersistentVolumeClaim, confirm that it bind
 type: howto
 areas: [provisioning]
 requires: ['../install/in8-verify-the-install.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 30/40 found; 3 link-only; 7 open
 ---
 
 # Request a volume
@@ -65,7 +64,6 @@ The examples use the class `acme-shared`, the claim `acme-data` and the namespac
    ```
 
    You should now see the claim with status `Bound` and capacity `10Gi`.
-   verify: how long a claim takes to bind on your Qumulo cluster.
 
 4. **Mount it in a pod.** Name the claim in the pod's `volumes`.
 

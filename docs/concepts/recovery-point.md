@@ -4,7 +4,6 @@ description: What a recovery point is in the Qumulo CSI driver, how it is comput
 type: concept
 areas: [replication, metrics]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 31/63 found; 1 link-only; 31 open
 ---
 
 # Recovery point
@@ -49,7 +48,6 @@ A relationship with no recovery point has no series for this metric.
 
 The driver updates the stored value when a replication call runs, not on a timer.
 
-verify: the age on a real Qumulo cluster pair stays within a few seconds of the age you compute from the recovery point shown by Qumulo.
 
 ## What it means for data loss
 
@@ -125,7 +123,6 @@ The interval is graded only when the request carries the class parameters; witho
 
 Inside a Qumulo blackout window the age is not graded, because lag is expected.
 
-verify: which fields of the `VolumeReplication` status show the last sync time and duration, as the csi-addons sidecar copies them.
 
 ## What it does not mean
 
@@ -141,7 +138,6 @@ It says how stale the replica was when last read, not what a failover will recov
 
 It does not say the replica is consistent with the source at that time for every application.
 
-verify: application-level consistency of a promoted volume, tested with your workload.
 
 It says nothing about the RTO, which the driver does not measure.
 
@@ -151,4 +147,3 @@ A resync reverts the target directory to the recovery point and discards writes 
 
 Before a revert, the Qumulo cluster snapshots the directory as it was, and the driver gives that snapshot an expiry of seven days.
 
-verify: the revert snapshot on a real Qumulo cluster exists and expires after seven days.

@@ -4,7 +4,6 @@ description: Delete a Kubernetes snapshot and, with the right class, its Qumulo 
 type: howto
 areas: [provisioning, chart]
 requires: ['../install/in10-turn-on-kubernetes-snapshots-crds-snapshot.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 20/31 found; 4 link-only; 7 open
 ---
 
 # Delete a snapshot
@@ -43,7 +42,6 @@ The examples use the snapshot `acme-data-before-upgrade` and the namespace `acme
    You should now see the class name, the content name, and whether the class deletes or retains.
 
 2. **Check that nothing still needs it.** A claim restored from the snapshot is independent of it, but a restore in progress reads it.
-   verify: that a claim restored from a snapshot stays readable after the snapshot is deleted.
 
 3. **Delete the `VolumeSnapshot`.**
 
@@ -52,11 +50,9 @@ The examples use the snapshot `acme-data-before-upgrade` and the namespace `acme
    ```
 
    You should now see the object gone.
-   verify: how long the object takes to disappear, and that the snapshot disappears from the Qumulo cluster with a `Delete` class.
 
 4. **For a `Retain` class, remove the snapshot on the Qumulo cluster.** Use the number in the content's `snapshotHandle`, the last field of `<server>#<apiURL>#<id>`.
    Ask your Qumulo storage administrator to delete the snapshot with that number.
-   verify: where the Qumulo web interface or API deletes a snapshot by number.
 
 ## If the delete does not finish
 

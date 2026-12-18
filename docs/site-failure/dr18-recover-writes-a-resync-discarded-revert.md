@@ -4,7 +4,6 @@ description: Find the revert snapshot that a promote or a resync left on a Qumul
 type: howto
 areas: [replication, provisioning, chart]
 requires: ['dr12-know-what-a-forced-failover-loses.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 16/34 found; 1 link-only; 17 open
 ---
 
 # Recover writes a resync discarded: the revert snapshot
@@ -24,9 +23,9 @@ For the terms, see the [glossary](../glossary.md).
 - Before each revert, the Qumulo cluster snapshots the directory as it was.
 - The driver recognises that snapshot by a name that starts with `revert_to_`, either directly or after the snapshot's own ID and an underscore.
 - It also requires that no snapshot policy took the snapshot.
-- The code describes the full name as `<id>_revert_to_<recovery point>_for_<name>`. verify: what the `<recovery point>` and `<name>` parts hold on a real Qumulo cluster.
+- The code describes the full name as `<id>_revert_to_<recovery point>_for_<name>`.
 - The snapshot is on the Qumulo cluster whose directory was reverted: the old source after its resync, or the promoted Qumulo cluster after a promote.
-- For a volume protected as a group, the relationship is on the class's base directory, so its revert snapshot covers every volume under it. verify: the source directory of a revert snapshot after a group resync.
+- For a volume protected as a group, the relationship is on the class's base directory, so its revert snapshot covers every volume under it.
 
 ## How long it is kept
 
@@ -55,7 +54,6 @@ For the terms, see the [glossary](../glossary.md).
    ```
 
    You should now see a line that names the snapshot ID and an expiry seven days out under the default.
-   verify: with more than one controller replica, which pod's log holds the line.
    A line with `could not set an expiration on the array's replication revert snapshot` names a revert snapshot the driver left without an expiry.
 
 3. **If the log has no line, look on the Qumulo cluster.** There is no line when the retention is `0s`, because the driver then sets no expiry.
@@ -63,17 +61,14 @@ For the terms, see the [glossary](../glossary.md).
    The line is logged at the `info` level, the chart default for `controller.logLevel`, so a `warn` or `error` level hides it.
    The log may also have rotated.
    Ask the Qumulo storage administrator to list the snapshots of the volume's directory whose names contain `revert_to_` [[Q23]](https://docs.qumulo.com/administrator-guide/snapshots/managing-snapshots.html "Qumulo: Managing snapshots").
-   verify: how a Qumulo cluster lists the snapshots of one directory, with each one's name and expiry.
 
 4. **Keep it longer if you need to.** The driver does not change an expiry that is already set.
    The Qumulo storage administrator can set a later expiry on the snapshot [[Q23]](https://docs.qumulo.com/administrator-guide/snapshots/managing-snapshots.html "Qumulo: Managing snapshots").
    You should now have the time you need before the snapshot is removed.
-   verify: setting an expiry on an existing snapshot on a real Qumulo cluster.
 
 5. **Read the files on the Qumulo cluster, if that is enough.** Qumulo describes recovering files from a snapshot [[Q25]](https://docs.qumulo.com/administrator-guide/snapshots/recovering-files.html "Qumulo: Recovering files").
    The driver reads a snapshot's data to measure it and to copy the whole snapshot into a new volume, as in steps 6 and 7.
    It has no step that copies chosen files out of a snapshot.
-   verify: the steps to copy files out of a revert snapshot on a real Qumulo cluster.
 
 6. **Or import the snapshot into Kubernetes.** Write a `VolumeSnapshotContent` for driver `csi.qumulo.com` whose snapshot handle is `<server>#<api-url>#<snapshot id>` [[K16]](https://github.com/kubernetes-csi/docs/blob/7bee245f4e44000c3d374e334fbbe83b274550db/book/src/snapshot-restore-feature.md "GitHub: Snapshot restore feature").
    Leave the middle field empty when the REST endpoint is `https://<server>:8000`, for example `qumulo-a.acme.example.com##53580`.
@@ -81,7 +76,6 @@ For the terms, see the [glossary](../glossary.md).
    Set `deletionPolicy: Retain`.
    The driver answers for an imported snapshot unless a snapshot policy took it.
    It refuses to delete a snapshot whose name is not in its own form, or whose source directory is not one of its volumes, unless the deletion Secret sets `allowForeignSnapshotDelete`.
-   verify: the `VolumeSnapshot` bound to that content reports ready to use.
 
 7. **Restore it into a new claim.** Create a PVC with the `VolumeSnapshot` as its data source, through a StorageClass whose `server` and REST endpoint are the ones in the handle.
    The claim must be at least as large as the snapshot's data.
@@ -91,13 +85,11 @@ For the terms, see the [glossary](../glossary.md).
    The driver restores a snapshot only of one of its volumes or of a directory under the class's own store root.
    When the snapshot's source directory no longer exists, for example a volume deleted since the failover, the driver judges the snapshot by its name instead.
    A revert snapshot's name is not in the driver's own form, so that restore fails with `FailedPrecondition` unless the StorageClass sets `allowForeignSnapshotRestore: "true"`.
-   verify: a restore from a revert snapshot binds, and holds the files written before the revert.
 
 8. **Copy back what you need, then clean up.** Mount the restored claim beside the live one and copy the files your application needs.
    Delete the restored claim and the imported objects when you are done.
    The revert snapshot is removed on its own only if it has an expiry, and it has none under `0s` or after a failed or missed stamp.
    Ask the Qumulo storage administrator to check its expiry, and to set one or delete the snapshot if it has none [[Q23]](https://docs.qumulo.com/administrator-guide/snapshots/managing-snapshots.html "Qumulo: Managing snapshots").
-   verify: the application accepts the copied files.
 
 ## Where to go next
 

@@ -4,7 +4,6 @@ description: Match a pod stuck in ContainerCreating on a Qumulo volume to the re
 type: troubleshooting
 areas: [provisioning, chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 26/38 found; 12 open
 ---
 
 # Pod stuck in ContainerCreating
@@ -19,7 +18,6 @@ The examples use the namespace `acme-apps`.
 ## Symptom
 
 - The pod stays in `ContainerCreating` and does not start.
-- verify: that a pod waiting on a mount shows `ContainerCreating` rather than `Pending`.
 
 ## How to confirm
 
@@ -29,7 +27,6 @@ The examples use the namespace `acme-apps`.
    kubectl -n acme-apps describe pod <pod>
    ```
 
-   verify: that the kubelet event for the failed mount carries the node pod's message.
 
 2. Find the node that runs the pod.
 
@@ -44,14 +41,12 @@ The examples use the namespace `acme-apps`.
    kubectl -n qumulo-csi logs <node-pod> -c qumulo-csi-driver --tail=100
    ```
 
-   verify: that the driver logs every refusal that the event shows.
 
 ## The volume lacks a server or an export path
 
 - Message: `volume context is missing required key(s):` followed by `server`, `exportPath` or both.
 - Cause: the PV's volume context lacks a key that the node needs to build the mount source.
 - Fix: set both keys in the PV's volume context.
-- verify: which source writes these keys for a PV the driver made, and for a static PV.
 
 ## The class pins the NFS version twice
 
@@ -84,14 +79,12 @@ The examples use the namespace `acme-apps`.
 - Message: `is a symbolic link; the kubelet creates a directory` or `exists and is not a directory, so nothing can be mounted on it`.
 - Cause: something other than the kubelet made a link or a file at the volume's publish path on the node.
 - Fix: remove it on the node, and the kubelet's next attempt mounts.
-- verify: the kubelet's retry interval for a failed mount.
 
 ## Another device holds the target
 
 - Message: `already has` and `mounted; cannot publish`.
 - Cause: the publish path on the node holds a mount from a different source.
 - Fix: unmount that path on the node.
-- verify: whether deleting the pod gives the kubelet a new publish path.
 
 ## The replica is read-only
 

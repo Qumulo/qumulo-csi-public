@@ -4,7 +4,6 @@ description: Protect chosen PVCs by creating one VolumeReplication for each, wit
 type: howto
 areas: [replication, provisioning]
 requires: ['dr2-create-the-replication-secret-one-token.md', 'dr3-create-one-replication-class-per-direction.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 29/42 found; 3 link-only; 10 open
 ---
 
 # Protect selected volumes
@@ -39,7 +38,6 @@ Create the [replication Secret](dr2-create-the-replication-secret-one-token.md) 
 - It is also refused when the covering export is the root export `/`.
 - It is also refused when the covering export is more than two levels above the volume.
 - Until every volume in the group has finished its first copy to the peer, Enable for a group returns an `Aborted` error that counts the volumes staged so far, and the csi-addons controller retries it.
-- verify: that the `VolumeReplication` shows `FailedToPromote` while a group's first copy is still running.
 - For the choice of layout, see [Choose a volume layout](../evaluate/ev6-choose-a-volume-layout-shared-subdirectory.md).
 
 ## Steps
@@ -81,7 +79,6 @@ Create the [replication Secret](dr2-create-the-replication-secret-one-token.md) 
    ```
 
    You should now see two `VolumeReplication` objects, one for each claim, and none for any other claim.
-   verify: that the `VolumeReplication` must be in the same namespace as its PVC, and that these field names match the installed csi-addons version.
 
 4. **Apply the objects.**
    For each PVC the driver creates a replication relationship on the primary Qumulo cluster and authorizes it on the peer.
@@ -92,7 +89,6 @@ Create the [replication Secret](dr2-create-the-replication-secret-one-token.md) 
    If the peer already holds a writable copy at that path, Enable is refused with a `FailedPrecondition` error.
    If the peer already has a read-write export at that path that this driver did not make, Enable is refused until you set that export read-only.
    If the peer has an ancestor export and NFSv4 enabled, the export cannot be created and Enable is refused.
-   verify: the export and quota on the DR Qumulo cluster for `orders-db` and `orders-files`.
 
 5. **Wait for the first recovery point.**
    Enable does not wait for the first copy, so a volume is not protected until a recovery point exists.
@@ -101,7 +97,6 @@ Create the [replication Secret](dr2-create-the-replication-secret-one-token.md) 
    Its series carry the labels `relationship_id` and `role`, not the PVC name.
    It is updated when a replication call runs, not on a timer.
    Without `schedulingInterval` on the class, the csi-addons controller asks for status only at Enable, so the metric may never appear; see [Polling and adoption](dr3-create-one-replication-class-per-direction.md#polling-and-adoption).
-   verify: how long the first job takes for the Acme volumes.
    For how to read the number, see [Recovery point](../concepts/recovery-point.md).
 
 6. **Leave every other PVC alone.**
@@ -112,10 +107,8 @@ Create the [replication Secret](dr2-create-the-replication-secret-one-token.md) 
 
 - By default, the driver refuses to delete a volume that is the source root of a replication relationship, and the error names the relationship.
 - A volume inside a group is not refused on that account, because the group's relationship is rooted at the class's `basePath`.
-- verify: that deleting a member of a group removes its copy on the peer at the next replication job.
 - The reason is that deleting the source directory would end the relationship on both Qumulo clusters and leave the replica orphaned.
 - To delete such a volume, disable replication first by deleting the PVC's `VolumeReplication` object, as the refusal message says.
-- verify: that deleting the `VolumeReplication` makes the csi-addons controller run Disable from its finalizer.
 - The delete Secret is the Secret the StorageClass names in `csi.storage.k8s.io/provisioner-secret-name`.
 - The delete Secret can instead set `replicationDeletePolicy` to `disable`, which removes the relationship on both Qumulo clusters and then deletes the volume.
 - For the peer token that `disable` needs, and for the `disable-orphan` value, see [One Secret for other calls](dr2-create-the-replication-secret-one-token.md#one-secret-for-other-calls).

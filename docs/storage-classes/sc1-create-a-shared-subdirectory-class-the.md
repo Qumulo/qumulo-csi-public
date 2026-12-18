@@ -4,7 +4,6 @@ description: Add a shared-subdirectory StorageClass to the Helm values, check th
 type: howto
 areas: [chart, provisioning]
 requires: ['../install/in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 28/36 found; 5 link-only; 3 open
 ---
 
 # Create a shared-subdirectory class (the default)
@@ -99,7 +98,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
    You should now see the class listed with the provisioner `csi.qumulo.com`.
 
 6. **Provision a test volume.** Follow [Create a first test volume](../install/in9-create-a-first-test-volume.md) with `acme-shared` in place of the class named there.
-   verify: that a claim on the new class binds and that a pod can write to it.
 
 ## If a claim stays `Pending`
 

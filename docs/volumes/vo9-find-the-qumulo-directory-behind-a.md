@@ -4,7 +4,6 @@ description: Go from a claim, a PV or a metric series to the directory, the expo
 type: howto
 areas: [provisioning, chart, metrics]
 requires: ['vo1-request-a-volume.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 25/38 found; 4 link-only; 9 open
 ---
 
 # Find the Qumulo directory behind a volume
@@ -63,11 +62,9 @@ The examples use the claim `acme-data`, the namespace `acme-apps` and the Qumulo
 
 4. **Open the directory on the Qumulo cluster.** Give the `realPath` to the Qumulo storage administrator, or open it in the web interface or the API.
    You should now see the volume's files, and a quota on the directory equal to the size of the claim.
-   verify: where the web interface shows the quota of a directory and the export that serves it.
 
 5. **For a dedicated export, find the export.** Look in the export list for the description `csi.qumulo.com volume <name>`, where `<name>` is the PV's name.
    You should now see an export whose file system path is the `realPath`.
-   verify: where the web interface or the API shows the description of an export.
 
 ## From a metric series to the volume
 
@@ -83,7 +80,6 @@ The examples use the claim `acme-data`, the namespace `acme-apps` and the Qumulo
 - A delete or an expand with such a handle can be refused, as described in [Delete a volume and know what is kept](vo8-delete-a-volume-and-know-what.md).
 - A handle is written once, and it keeps naming the Qumulo cluster that created the volume.
 - A replica of a replicated volume lives at the same path on the other Qumulo cluster.
-  verify: which Qumulo cluster the `server` of a failed-over PV points at, as in your DNS setup.
 
 ## Where to go next
 

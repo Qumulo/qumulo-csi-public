@@ -4,7 +4,6 @@ description: List the pod-spec features of the controller Deployment and the nod
 type: howto
 areas: [chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 21/26 found; 5 open
 ---
 
 # Pass policy engines (Gatekeeper, Kyverno)
@@ -12,7 +11,7 @@ review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 21/26 found; 5 open
 This page is for a platform team whose admission policy (Gatekeeper, Kyverno or a similar engine) refuses the driver's pods.
 It lists what the chart renders in the pod spec of the [controller pod](../glossary.md#controller-pod-driver-kubernetes) and the [node pod](../glossary.md#node-pod-driver-kubernetes), so you can write narrow exceptions.
 It states only what the chart renders.
-How your policy engine reacts is not something the chart shows, so it is left as `verify:` notes.
+How your policy engine reacts is not something the chart shows, so those points are left as checks for you to run, each marked **Check:**.
 The Kubernetes Pod Security Standards define baseline and restricted profiles [[K19]](https://v1-35.docs.kubernetes.io/docs/concepts/security/pod-security-standards/ "Kubernetes: Pod security standards").
 For the OpenShift equivalent, see [Audit what the chart's SCC allows](se5-audit-what-the-chart-s-scc.md).
 For a pod that admission already refused, see [Recover an install that admission refused](../install/in12-recover-an-install-that-admission-refused.md).
@@ -65,6 +64,6 @@ The node pod is a DaemonSet and the controller pod is a Deployment.
 - The sidecar images are pinned by tag and digest.
 - The node image tag defaults to the chart's `appVersion`.
 
-verify: render the chart and run it through your policy engine in audit mode, and confirm the list of violations matches the table above.
-verify: confirm on the Kubernetes cluster whether your baseline policy treats the registrar's and liveness probe's uid 0 as a violation, because the pod spec sets no `runAsUser` for them.
-verify: confirm whether your policy engine checks init containers, ephemeral containers or only the pod's `containers` list, because the chart renders no init container.
+- **Check:** Render the chart and run it through your policy engine in audit mode, and confirm the list of violations matches the table above.
+- **Check:** Confirm on the Kubernetes cluster whether your baseline policy treats the registrar's and liveness probe's uid 0 as a violation, because the pod spec sets no `runAsUser` for them.
+- **Check:** Confirm whether your policy engine checks init containers, ephemeral containers or only the pod's `containers` list, because the chart renders no init container.

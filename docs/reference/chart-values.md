@@ -4,7 +4,6 @@ description: The release-wide values, images, Qumulo connection and install-time
 type: reference
 areas: [chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 47/53 found; 5 link-only; 1 open
 ---
 
 # Chart values

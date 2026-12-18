@@ -4,7 +4,6 @@ description: Gather the logs and object listings of each driver component, the c
 type: troubleshooting
 areas: [chart, metrics]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 22/32 found; 10 open
 ---
 
 # Collect logs for a support case
@@ -76,10 +75,8 @@ kubectl -n qumulo-csi logs -l app.kubernetes.io/component=controller -c csi-prov
 kubectl -n qumulo-csi logs -l app.kubernetes.io/component=controller -c csi-addons --prefix
 ```
 - Its log shows the replication calls it receives and sends.
-- verify: which csi-addons objects, such as `VolumeReplication` and `VolumeReplicationClass`, to add to a case: `kubectl get volumereplication -A -o yaml`.
 
 ## Before you send
 
 - Raise the driver's level to `debug` only while the fault repeats, as in [Read the logs and change the log level](../monitor/mo7-read-the-logs-and-change-the.md).
 - Add the listing of the objects the driver made on the Qumulo cluster, as in [List what the driver created on each Qumulo cluster](../monitor/mo8-list-what-the-driver-created-on.md).
-- verify: that a log taken at `debug` holds no token, by searching it for the first characters of your token.

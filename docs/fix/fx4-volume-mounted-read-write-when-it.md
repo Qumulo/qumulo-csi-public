@@ -4,7 +4,6 @@ description: Match a pod that can write a volume it should only read, or a pod h
 type: troubleshooting
 areas: [provisioning, chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 20/33 found; 13 open
 ---
 
 # Volume mounted read-write when it should be read-only
@@ -36,7 +35,6 @@ The examples use the namespace `acme-apps`.
    kubectl -n acme-apps describe pod <pod>
    ```
 
-   verify: that the event text shows the node pod's message.
 
 3. Read the log of the [node pod](../glossary.md#node-pod-driver-kubernetes) on the pod's node.
 
@@ -65,7 +63,6 @@ The examples use the namespace `acme-apps`.
 - The node refuses with `FailedPrecondition`.
 - The node also unmounts a mount that it just made.
 - Fix: set `readOnly: true` on the pod's `persistentVolumeClaim` volume; the node then accepts a read-only mount over a writable superblock.
-- verify: which kernels leave an NFS superblock writable, and the RHCOS release where it was seen.
 - Record `uname -r` and the node's mountinfo for support, as the message says.
 
 ## The node could not read the mount state
@@ -86,4 +83,3 @@ The examples use the namespace `acme-apps`.
 - Cause: the path on the node holds a mount whose read-only state differs from the new request.
 - The node returns `AlreadyExists` and leaves the mount in place.
 - Fix: delete the pod so the kubelet unpublishes and publishes again.
-- verify: that deleting the pod removes the old mount before the new publish.

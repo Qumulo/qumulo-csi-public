@@ -4,7 +4,6 @@ description: Match a provisioning failure behind an OpenShift cluster proxy, or 
 type: troubleshooting
 areas: [chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 28/32 found; 4 open
 ---
 
 # Proxy and CA failures on OpenShift
@@ -60,7 +59,6 @@ You should now see the provision error, the controller's events, the proxy and C
 - Cause: the controller does not trust the CA that signed the Qumulo certificate, or the certificate has no name that matches the class's `server` or `apiUrl`.
 - Fix on OpenShift: set `openshift.trustedCABundle` to `true`, and add the CA to the cluster Proxy's `trustedCA`.
 - The chart acts on `openshift.trustedCABundle` only when it renders for OpenShift.
-- verify: that the CA added to the Proxy's `trustedCA` reaches the controller's ConfigMap.
 
 ## The chart refuses the CA options
 
@@ -73,7 +71,6 @@ You should now see the provision error, the controller's events, the proxy and C
 - Cause: the pod waits until OpenShift fills the trusted CA ConfigMap.
 - The ConfigMap carries the label `config.openshift.io/inject-trusted-cabundle`.
 - Fix: check that the ConfigMap exists in `qumulo-csi` and holds the key `ca-bundle.crt`.
-- verify: how long OpenShift takes to fill the ConfigMap, and the event your pod shows while it waits.
 
 ## A changed CA is not picked up
 

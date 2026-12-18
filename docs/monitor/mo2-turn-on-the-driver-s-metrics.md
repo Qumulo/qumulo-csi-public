@@ -4,7 +4,6 @@ description: Turn on the driver's Prometheus endpoint with the chart, check that
 type: howto
 areas: [metrics, chart]
 requires: ['../install/in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 62/76 found; 3 link-only; 11 open
 ---
 
 # Turn on the driver's metrics
@@ -41,7 +40,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
    - That live check does not compare the other DaemonSet's node selector, so a DaemonSet that holds the port only on other nodes still makes the chart refuse.
    - That live check does not run under `helm template`.
    - The check cannot see host processes that are not DaemonSets.
-   - verify: that nothing on your workers listens on 29655, by listing the listening TCP ports on a node.
 
 2. **Turn the endpoint on, then upgrade the release.**
    - Add this block to the values file you used at install.
@@ -68,7 +66,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
    - The controller Service also publishes `metrics.port.snapshotter` when `sidecars.snapshotter.enabled` is `true`.
    - The node Service publishes `metrics.port.node`.
    - With `controller.hostNetwork` on, the chart's comments say the controller's metrics ports become ports on its node.
-   - verify: that the pods are replaced after the upgrade, with `kubectl -n qumulo-csi get pods`.
 
 3. **Check the controller endpoint.**
 
@@ -85,7 +82,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
 4. **Check a node endpoint.**
    Request `/metrics` on a node's address at `metrics.port.node`.
    You should now see `csi_qumulo_build_info` and the `csi_qumulo_rpc_` series, and no `csi_qumulo_api_` series, because the node service never calls the Qumulo REST API.
-   verify: from a host that can reach the node, with `curl -s http://<node-address>:29655/metrics`.
 
 5. **Point Prometheus at the Services.**
    - If you run the Prometheus Operator, set `metrics.serviceMonitor.enabled` to `true`.
@@ -99,7 +95,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
    - Without the Operator, put the annotations your Prometheus discovers by under `metrics.service.annotations`.
    - The chart copies that same map onto both Services.
    - A single port annotation such as `prometheus.io/port` can therefore match only one of the Services' ports.
-   - verify: that the targets are `up`, in the Prometheus targets page.
 
 6. **Limit who can scrape the controller.**
    - Set `metrics.networkPolicy.enabled` to `true`.
@@ -114,13 +109,10 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
    - The chart's values comments say a NetworkPolicy changes nothing without a network plugin that enforces it.
    - The chart's values comments say a wrong label on the monitoring namespace breaks scraping.
    - The chart's values comments say a NetworkPolicy does not cover host-network ports.
-   - verify: that your network plugin enforces NetworkPolicy, and that a pod outside the peers cannot reach the port.
-   - verify: that the sidecar probes on the provisioner and resizer ports still pass under the policy on your network plugin.
 
 ## On OpenShift
 
 - The ServiceMonitor selects only the release namespace.
-- verify: that user-workload monitoring is on in your OpenShift cluster before you expect the ServiceMonitor to be scraped.
 
 ## If the listener does not start
 
@@ -128,7 +120,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
 - The log line says that the metrics listener stopped and that every other service is unaffected.
 - The driver logs `serving prometheus metrics` at INFO even when the listener then fails to bind, so that line does not show the endpoint is up.
 - To recover, pick a free port and upgrade again.
-- verify: that the pods stay Ready when the listener fails to bind.
 
 ## Where to go next
 

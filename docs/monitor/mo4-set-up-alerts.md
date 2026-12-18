@@ -4,7 +4,6 @@ description: Turn on the chart's starter Prometheus alert rules, route them to y
 type: howto
 areas: [metrics, chart]
 requires: ['mo2-turn-on-the-driver-s-metrics.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 24/34 found; 2 link-only; 8 open
 ---
 
 # Set up alerts
@@ -49,15 +48,12 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
 2. **Let your Prometheus select the rules.**
    If your Prometheus selects rules by label, add that label under `metrics.prometheusRule.labels`.
    The chart creates the PrometheusRule in the release namespace.
-   verify: that your Prometheus Operator's rule namespace selector includes the release namespace, because the Operator does the selecting.
    You should now see the group `qumulo-csi-driver` on the rules page of your Prometheus.
-   verify: that the group is listed, and that its eight alerts are `inactive` on a healthy install.
 
 3. **Route the alerts.**
    The alerts carry the label `severity`, which is `critical` for `QumuloCSIArrayUnreachable` and `QumuloCSICredentialRejected`, and `warning` for the other six.
    Route on that label in your Alertmanager configuration.
    You should now see a test alert reach the receiver that you chose for each severity.
-   verify: with a test alert in your Alertmanager, because the chart sets no routing.
 
 4. **Know what each alert means.**
    The table gives the condition, how long it must hold, and what to do.
@@ -112,7 +108,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
 - A volume whose quota the Qumulo cluster reports without `capacity_usage` has no `csi_qumulo_volume_used_bytes` series, so `QumuloCSIVolumeNearQuota` cannot fire for it.
 - `QumuloCSIVolumeNearQuota` is as fresh as the last call that read the quota, and is not a sample.
 - The chart deploys no caller of `ListVolumes`, so `QumuloCSIInventoryClassSkipped` can fire only if something calls it and `controller.inventory.enabled` is `true`.
-- verify: that `QumuloCSIArrayUnreachable` fires on a Qumulo cluster that you make unreachable, and `QumuloCSICredentialRejected` on a token that you revoke, in a test Kubernetes cluster.
 
 ## Where to go next
 

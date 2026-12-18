@@ -4,7 +4,6 @@ description: Restore a claim from a snapshot of a volume that has been deleted, 
 type: howto
 areas: [provisioning, chart]
 requires: ['sn5-restore-into-a-new-volume-and.md', '../volumes/vo8-delete-a-volume-and-know-what.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 19/31 found; 4 link-only; 8 open
 ---
 
 # Restore after the source volume is gone
@@ -40,12 +39,10 @@ The examples use the deleted claim `acme-data`, the snapshot `acme-data-before-u
    ```
 
    You should now see `READY` as `true` and the size of the data when the snapshot was taken.
-   verify: that `READY` stays `true` after the source volume is deleted.
 
 2. **If the `VolumeSnapshot` is gone, find out whether the snapshot is.** A class with `deletionPolicy: Delete` removed it with the object, and a class with `Retain` left it.
    Ask your Qumulo storage administrator whether the snapshot is still on the Qumulo cluster, and for its number.
    If it is, you need a `VolumeSnapshotContent` that names it; build one as [Use a backup tool such as Velero](sn9-use-a-backup-tool-such-as.md) describes.
-   verify: whether deleting a namespace deletes the `VolumeSnapshot` objects in it, and so the snapshots of a `Delete` class.
 
 3. **Pick a class on the same Qumulo cluster.** Read the `server` of the class you want and compare it with the class of the old claim.
 
@@ -82,7 +79,6 @@ The examples use the deleted claim `acme-data`, the snapshot `acme-data-before-u
 
    You should now see the claim `Bound` once the copy finishes.
    A large restore can stay `Pending` through several attempts, and each attempt resumes where the last stopped.
-   verify: how long the restore of your data takes.
 
 5. **Check the data, then reconnect the workload.** Follow [Check the restored data](sn6-check-the-restored-data.md), and then [Restore into a new volume and reconnect the workload](sn5-restore-into-a-new-volume-and.md) from the step that points the workload at the new claim.
 

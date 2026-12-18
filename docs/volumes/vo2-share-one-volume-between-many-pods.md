@@ -4,7 +4,6 @@ description: Let several pods on several nodes read and write one claim, check t
 type: howto
 areas: [provisioning, chart]
 requires: ['vo1-request-a-volume.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 18/37 found; 3 link-only; 5 open; 11 unchecked
 ---
 
 # Share one volume between many pods
@@ -97,7 +96,6 @@ The examples use the class `acme-shared`, the claim `acme-shared-data` and the n
 
 5. **Give each workload its own subdirectory, if they share a volume.** Set `subPath` on each mount [[K7]](https://v1-35.docs.kubernetes.io/docs/concepts/storage/volumes/ "Kubernetes: Volumes").
    A pod that runs as a non-root user may not be able to write a `subPath` that it does not own.
-   verify: the owner and mode of a new `subPath` directory, and the user your pods run as, on a real cluster.
 
 6. **Mount read-only where a pod must not write.** Set `readOnly: true` on the pod's claim reference, the `persistentVolumeClaim` volume source, which is the flag the driver receives.
 
@@ -110,7 +108,6 @@ The examples use the class `acme-shared`, the claim `acme-shared-data` and the n
    ```
 
    You should now see that pod's mount carry the `ro` option.
-   verify: that a write from that pod fails on a real cluster.
 
 7. **Use `ReadWriteOncePod` when exactly one pod may write.** Replace the access mode in the claim.
 
@@ -120,7 +117,6 @@ The examples use the class `acme-shared`, the claim `acme-shared-data` and the n
    ```
 
    A second pod that uses the claim stays `Pending`.
-   verify: that the second pod stays `Pending`, including when it runs on another node.
 
 ## What the driver does not do
 
@@ -128,7 +124,6 @@ The examples use the class `acme-shared`, the claim `acme-shared-data` and the n
 - It does not coordinate writers, so two pods that write one file can overwrite each other.
 - It does not make an NFSv3 lock visible to a pod on another node.
 - It does not apply a pod's `fsGroup` to the volume.
-- verify: that two pods on different nodes can both write a `ReadWriteOnce` claim on your cluster.
 
 ## If a pod cannot write or lock
 

@@ -4,7 +4,6 @@ description: Read the driver's known defects and its deliberate boundaries befor
 type: howto
 areas: [provisioning, replication]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 2/10 found; 2 open; 6 unchecked
 ---
 
 # Read the known issues and the boundaries that are not defects

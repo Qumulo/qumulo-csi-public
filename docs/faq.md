@@ -4,7 +4,6 @@ description: Short answers to the questions an operator asks first about the Qum
 type: reference
 areas: [provisioning, replication, metrics]
 requires: []
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 14/34 found; 14 link-only; 6 open
 ---
 
 # Frequently asked questions

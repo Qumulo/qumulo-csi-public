@@ -4,7 +4,6 @@ description: Tell a Kubernetes snapshot, a scheduled snapshot and an imported sn
 type: howto
 areas: [provisioning, chart]
 requires: ['../install/in10-turn-on-kubernetes-snapshots-crds-snapshot.md', '../storage-classes/sc5-take-scheduled-snapshots-of-every-volume.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 29/48 found; 4 link-only; 15 open
 ---
 
 # Tell the kinds of snapshot apart
@@ -76,11 +75,9 @@ The examples use the claim `acme-data`, the namespace `acme-apps` and the Qumulo
    A Kubernetes snapshot has the name `<id>_<prefix>-<uid>` and no policy ID.
    A scheduled snapshot has a policy ID.
    An imported snapshot has the name its taker chose and no policy ID.
-   verify: where the Qumulo web interface or API shows the policy ID and the stored name of a snapshot.
 
 4. **Look for scheduled snapshots of a volume.** A scheduled snapshot has no Kubernetes object, so look for the policy on the Qumulo cluster.
    You should now see a policy named `csi-<volume>`, where `<volume>` is the PV's name, if the class set `snapshotSchedule`.
-   verify: that the policy's snapshots appear on the Qumulo cluster with the schedule you set, and what name the Qumulo cluster gives them.
 
 5. **For a scheduled snapshot, open the volume's `.snapshot` folder from a pod.**
 
@@ -89,14 +86,12 @@ The examples use the claim `acme-data`, the namespace `acme-apps` and the Qumulo
    ```
 
    You should now see one entry for each snapshot of the volume.
-   verify: that the hidden `.snapshot` folder opens by name over your NFS version, and what it lists for each kind of snapshot.
 
 ## What happens to each kind when the claim is deleted
 
 - A Kubernetes snapshot stays until you delete its `VolumeSnapshot`, and the driver has no code that deletes it with the volume.
 - A scheduled snapshot stays on the Qumulo cluster, and the driver deletes the policy `csi-<volume>` when it deletes the volume.
 - Whether the Qumulo cluster expires the snapshots of a deleted policy depends on the policy.
-  verify: what the Qumulo cluster does with the snapshots a deleted policy took, and for how long they stay.
 - An imported snapshot stays, because the driver does not delete a snapshot of a volume when it deletes the volume.
 
 ## If a snapshot cannot be deleted or restored

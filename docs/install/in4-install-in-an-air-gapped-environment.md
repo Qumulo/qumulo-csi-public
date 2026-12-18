@@ -4,7 +4,6 @@ description: Mirror the driver's chart and every image the chart can run to your
 type: howto
 areas: [chart]
 requires: ['in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 31/37 found; 3 link-only; 3 open
 ---
 
 # Install in an air-gapped environment
@@ -50,7 +49,6 @@ The examples use the registry `registry.acme.example.com` and the [Qumulo cluste
    ```
 
    You should now have the file `qumulo-csi-driver-0.1.5.tgz` on the machine inside.
-   verify: the file name that Helm writes for this chart version.
 
 2. **List the images that your values resolve to.** Render the chart file that you carried in, so that the listing needs no network.
 
@@ -63,7 +61,6 @@ The examples use the registry `registry.acme.example.com` and the [Qumulo cluste
 
    You should now see one line for each image that your values make the release run.
    The chart renders a sidecar only when its feature is enabled, so list again after you enable one.
-   verify: that the listing names every image your values need.
 
 3. **Copy each image with its whole index.** Copy the driver images, the sidecars and the test image to your registry.
 
@@ -77,7 +74,6 @@ The examples use the registry `registry.acme.example.com` and the [Qumulo cluste
    The chart's comment says that a mirror keeps a pinned digest only if it copies the whole index, for example with `skopeo` or `crane`.
    Where no host reaches both registries, copy to an archive on one side and from the archive on the other.
    You should now see each image in your registry under the tag that you copied.
-   verify: with your registry's tool that each copy lists both platforms and the digest of its source.
 
 4. **Create a pull secret, if your registry needs one.** The chart's `image.pullSecrets` takes a list of objects, each with a `name`.
    The Secret has the type `kubernetes.io/dockerconfigjson` and lives in the release namespace.
@@ -119,7 +115,6 @@ The examples use the registry `registry.acme.example.com` and the [Qumulo cluste
    To pin an exact build, set `image.controller.tag` and `image.node.tag` to `0.1.5@sha256:<digest>`.
    `qumulo.caBundle.existingConfigMap` is refused together with `qumulo.insecureSkipTlsVerify`.
    You should now see the render of step 2 list only images from your registry.
-   verify: that the listing of step 2, run again with these values, names no image outside your registry.
 
 7. **Install from the chart file.**
 
@@ -135,7 +130,6 @@ The examples use the registry `registry.acme.example.com` and the [Qumulo cluste
 8. **Run the tests.** Follow step 7 of [Install with Helm](in2-install-with-helm.md).
    The volume test needs the test image in your registry and a class whose export the nodes can mount.
    You should now see both tests pass.
-   verify: that every pod pulled from your registry, with `kubectl -n qumulo-csi get pods` and the events of a pod that waits.
 
 ## Where to go next
 

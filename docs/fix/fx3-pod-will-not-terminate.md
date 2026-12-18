@@ -4,7 +4,6 @@ description: Match a pod stuck in Terminating on a Qumulo volume to the node pod
 type: troubleshooting
 areas: [provisioning, chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 28/41 found; 13 open
 ---
 
 # Pod will not terminate
@@ -38,7 +37,6 @@ The examples use the namespace `acme-apps`.
    You should now see lines that begin `nodeunpublishvolume:` for the pod's mount.
 
 3. Check whether the Qumulo cluster answers from that node.
-   verify: which command in the node image tests the Qumulo cluster's NFS port.
 
 ## How the node unmounts
 
@@ -54,7 +52,6 @@ The examples use the namespace `acme-apps`.
 - Cause: the plain `umount` blocks on a server that does not answer, so the node escalates.
 - Log line: `nodeunpublishvolume: target unmounted only after escalating`, when the ladder cleared the mount.
 - Fix: wait for the forced rungs to finish, or restore the Qumulo cluster.
-- verify: whether a pod on a dead mount terminates within its grace period.
 
 ## The unmount is slow, not hung
 
@@ -64,7 +61,6 @@ The examples use the namespace `acme-apps`.
 - Fix: wait; the kubelet retries.
 - To wait longer before the node forces, raise `node.unmountTimeout` to a Go duration.
 - Keep it below the workload pod's `terminationGracePeriodSeconds`.
-- verify: the grace period that the pod's spec sets.
 
 ## Other mounts share the superblock
 
@@ -78,7 +74,6 @@ The examples use the namespace `acme-apps`.
 - Message: `is still in the mount table after umount, umount -f and umount -l`.
 - Cause: every rung ran and the mount is still listed.
 - Fix: read the first error that the message carries, and clear what it names.
-- verify: what else on a node can hold a mount that a lazy unmount does not detach.
 
 ## Files landed on the node's own disk
 
@@ -87,7 +82,6 @@ The examples use the namespace `acme-apps`.
 - Fix: copy what you need out of the target directory, then remove it; the unpublish completes.
 - When the move succeeds, the node moves the files into a subfolder of a folder in the kubelet directory whose name ends in -orphaned.
 - The node logs the new path under the key `movedTo`.
-- verify: the folder's full name on a real node.
 
 ## A pod on a stale mount
 

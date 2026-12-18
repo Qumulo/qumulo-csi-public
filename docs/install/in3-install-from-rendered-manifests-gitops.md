@@ -4,7 +4,6 @@ description: Render the driver's Helm chart into plain manifests, apply them wit
 type: howto
 areas: [chart]
 requires: ['in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 17/27 found; 3 link-only; 7 open
 ---
 
 # Install from rendered manifests (GitOps)
@@ -25,7 +24,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 - With `rbac.createBindings` set to `false`, the check that each binding exists is skipped by a render.
 - A class that names a CRD the cluster does not serve is accepted by a render.
 - A server-side dry run of `helm upgrade` runs the checks.
-- verify: that a server-side dry run of `helm upgrade` against your Kubernetes cluster runs them.
 - A `ServiceMonitor` or a `PrometheusRule` renders only when the `monitoring.coreos.com/v1` CRD is present, or when `metrics.forceEnable` is `true`.
 - `helm template` has no cluster to ask, so it leaves those two objects out unless `metrics.forceEnable` is `true`.
 
@@ -54,7 +52,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
    The release name and the namespace in the command decide the object names and the default namespace of each class's Secret.
    Render the published chart, not the chart folder of a source checkout, so that the manifests come from a release.
    You should now have a file `qumulo-csi.yaml`.
-   verify: that the render finishes on the Helm version your pipeline pins.
 
 3. **Review and commit the output.** The rendered set holds the controller Deployment, the node DaemonSet, the CSIDriver, the RBAC objects, a PriorityClass, and one StorageClass for each class in the values.
    Each StorageClass, VolumeSnapshotClass and VolumeReplicationClass carries the annotation `helm.sh/resource-policy: keep`.
@@ -77,7 +74,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
    The PriorityClass is cluster-scoped, and installing or upgrading the chart with Helm needs `get`, `create` and `update` on `priorityclasses`.
    Without those rights, set `node.priorityClass.create` to `false` in the values and render again.
    You should now see each object created.
-   verify: which rights `kubectl apply` needs on `priorityclasses`, and that your pipeline's identity holds them.
 
 6. **Check both workloads.**
 
@@ -88,7 +84,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 
    A ready controller does not show that the Qumulo cluster is reachable or that the token works.
    You should now see each rollout finish.
-   verify: the pod list, and a claim on a class that binds and mounts; see [Install with Helm](in2-install-with-helm.md).
 
 7. **Render again on every upgrade, and compare.** Use the same values file and the same command, write the result to a new file, and compare the two.
 

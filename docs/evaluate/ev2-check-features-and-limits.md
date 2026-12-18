@@ -4,7 +4,6 @@ description: Read what the Qumulo CSI driver supports and refuses before you com
 type: howto
 areas: [provisioning]
 requires: []
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 0/10 found; 5 link-only; 5 open
 ---
 
 # Check features and limits
@@ -39,4 +38,3 @@ This page is for the architect who is deciding whether the driver fits a workloa
    [the DR topology](ev7-choose-the-dr-topology-one-or.md).
 
 Then read [Known issues and boundaries](../known-issues.md) for what works differently from what you would expect.
-verify: the limits of the Qumulo cluster itself, such as the largest quota and the number of NFS exports, because the driver code sets no such maximum.

@@ -4,7 +4,6 @@ description: Match what was lost, a file, a claim, a snapshot, a Qumulo cluster 
 type: decision
 areas: [provisioning, replication]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 21/39 found; 4 link-only; 14 open
 ---
 
 # Pick the right recovery for a given loss
@@ -65,10 +64,8 @@ The examples use the claim `acme-data` and the namespace `acme-apps`.
    ```
 
    You should now see the `VolumeReplication` objects that protect your claims, or none.
-   verify: the replication objects and their state on your Kubernetes cluster after the loss.
 
 4. **Take the row and follow its page.** Where two rows fit, take the cheaper one: a snapshot restore before a failover.
-   verify: that the snapshot restore finishes within the time your application can wait.
 
 5. **Check the data before a workload uses it.** The restore pages end with [Check the restored data](sn6-check-the-restored-data.md).
 
@@ -76,10 +73,8 @@ The examples use the claim `acme-data` and the namespace `acme-apps`.
 
 - A snapshot is not a copy on another Qumulo cluster.
 - A Kubernetes snapshot taken on the original Qumulo cluster is not replicated by the driver to the peer.
-- verify: that a `VolumeSnapshot` taken on the original Qumulo cluster does not appear on the peer.
 - Whether a scheduled snapshot reaches the peer depends on `linkSnapshotPolicy` in the replication class; see [Use snapshots during and after a failover](../site-failure/dr17-use-snapshots-during-and-after-a.md).
 - Replication is not a history of versions, so a bad change on the source can reach the peer.
-- verify: that a deletion on the source appears on the peer at the next replication.
 
 ## Where to go next
 

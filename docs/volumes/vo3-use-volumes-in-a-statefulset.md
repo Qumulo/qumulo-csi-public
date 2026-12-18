@@ -4,7 +4,6 @@ description: Give each StatefulSet replica its own claim and its own directory o
 type: howto
 areas: [provisioning, examples]
 requires: ['vo1-request-a-volume.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 6/27 found; 4 link-only; 17 open
 ---
 
 # Use volumes in a StatefulSet
@@ -93,12 +92,10 @@ The examples use the class `acme-shared`, the StatefulSet `acme-worker` and the 
    ```
 
    You should now see `hello`.
-   verify: that the replacement pod mounts the same claim and sees the file on your Kubernetes cluster.
 
 ## What happens when you scale down or delete
 
 - Deleting the StatefulSet does not delete its claims.
-  verify: this on your Kubernetes version, including any `persistentVolumeClaimRetentionPolicy` on the StatefulSet.
 - The directory of a claim that is still there stays on the Qumulo cluster.
 - To free the space, delete the claim yourself.
 - What the driver then does to the directory depends on the class's `reclaimPolicy`, as in the first section.

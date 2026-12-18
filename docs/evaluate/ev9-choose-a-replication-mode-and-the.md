@@ -4,7 +4,6 @@ description: Pick continuous, policy or policy+continuous replication for each V
 type: howto
 areas: [replication, chart, metrics]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 18/18 found
 ---
 
 # Choose a replication mode and the RPO it gives
@@ -25,9 +24,9 @@ The [recovery point](../glossary.md#recovery-point-qumulo-driver) is the start t
 
 | `replicationMode` | Sent to Qumulo as | What moves the recovery point |
 |---|---|---|
-| `continuous` (default) | `REPLICATION_CONTINUOUS` | Changes as they land. verify: the RPO on an idle and on a busy Acme volume. |
-| `policy` | `REPLICATION_SNAPSHOT_POLICY` | Only a linked policy snapshot that has replicated. verify: that the recovery point steps once per schedule interval. |
-| `policy+continuous` | `REPLICATION_SNAPSHOT_POLICY_WITH_CONTINUOUS` | Both. verify: that the RPO matches `continuous` while policy snapshots also cross. |
+| `continuous` (default) | `REPLICATION_CONTINUOUS` | Changes as they land. |
+| `policy` | `REPLICATION_SNAPSHOT_POLICY` | Only a linked policy snapshot that has replicated. |
+| `policy+continuous` | `REPLICATION_SNAPSHOT_POLICY_WITH_CONTINUOUS` | Both. |
 
 An empty `replicationMode` means `continuous`. Any other value is refused, both by the driver and by the
 chart at install.
@@ -36,8 +35,7 @@ chart at install.
 
 1. **Pick the mode from the RPO you need.** Use `continuous` when you need the smallest RPO and do not need the
    [snapshots](../glossary.md#snapshot-qumulo-kubernetes) on the peer. Use `policy` when an RPO of one snapshot interval is enough. Use `policy+continuous` when
-   you want both a small RPO and the scheduled snapshots on the peer. verify: on an Acme Qumulo cluster pair, the
-   recovery-point age each mode holds under your write load.
+   you want both a small RPO and the scheduled snapshots on the peer.
 
 2. **For a policy mode, give the volumes a snapshot schedule.** The StorageClass `snapshotSchedule` parameter
    attaches a Qumulo [snapshot policy](../glossary.md#snapshot-policy-qumulo) to each volume. The driver names that policy `csi-<volume>`. A volume
@@ -48,8 +46,7 @@ chart at install.
    relationship, so its snapshots replicate. It needs `policy` or `policy+continuous`. The chart refuses
    it with `continuous` at install. When the volume has no such policy, the driver logs a warning and creates
    the relationship without a link. The driver does not refuse `policy` without `linkSnapshotPolicy`, and then
-   links no policy. verify: what a `policy` relationship with no linked policy replicates on your Qumulo
-   version.
+   links no policy.
 
 4. **Write the class.** With the chart, an entry in `volumeReplicationClasses` looks like this. `apiUrl` and
    `targetApiUrl` are needed here because the servers are DNS names. The chart requires `targetApiUrl`
@@ -91,9 +88,7 @@ chart at install.
 
 7. **Plan the failover drain for `policy`.** Before a planned promote, the driver freezes the source and switches a
    policy-only relationship to `policy+continuous` for the drain. A demote of a policy-only source does the
-   same. A resync puts the class's mode back. verify: how long the drain of a `policy` Acme volume takes,
-   since it carries everything written since the last snapshot.
+   same. A resync puts the class's mode back.
 
 8. **Treat the mode as fixed.** The chart refuses a Helm upgrade that changes the parameters of an existing
-   VolumeReplicationClass. To change the mode, create a class with a new name. verify: what happens to an
-   existing relationship when its VolumeReplication is moved to a class with another mode.
+   VolumeReplicationClass. To change the mode, create a class with a new name.

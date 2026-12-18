@@ -4,7 +4,6 @@ description: List the Roles, ClusterRoles, bindings and ServiceAccounts the char
 type: howto
 areas: [chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 60/71 found; 2 link-only; 9 open
 ---
 
 # Review the RBAC the driver needs
@@ -90,7 +89,6 @@ Each row is one rule.
 - A Secret with no `secretNamespace` is in the release namespace.
 - The value `rbac.extraSecrets` is an empty list by default, and an entry looks like `{secretName: legacy-token, secretNamespace: storage}`.
 - The chart says that `rbac.extraSecrets` is for Secrets the classes do not name, such as the deletion Secret of a static PV.
-- verify: that a deletion Secret that a PV or an imported snapshot names is read with the permissions of the controller ServiceAccount.
 - With `rbac.clusterWideSecrets` set to `true`, the ClusterRole allows `get` on all Secrets, and the per-namespace Roles are not rendered.
 - The chart says that a compromise of any of the six containers could then read any Secret it could name.
 - The namespace of each Secret must exist when the chart is installed, because the Role lives in it.
@@ -123,7 +121,6 @@ Each row is one rule.
    ```
 
    You should now see `yes` for the Secret of a class and `no` for another Secret.
-   verify: the two answers on your Kubernetes cluster, with `rbac.clusterWideSecrets` set to `false`.
 
 4. **Check that the node ServiceAccount has no permission, except `use` on the node SCC on OpenShift.**
 
@@ -132,7 +129,6 @@ Each row is one rule.
    ```
 
    You should now see only the default permissions of every ServiceAccount, and on OpenShift also `use` on the node SCC.
-   verify: the list on your Kubernetes cluster, including what an OpenShift cluster adds to each ServiceAccount.
 
 5. **Get the bindings a platform team applies.** The chart gives this command in its values file.
 

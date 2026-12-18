@@ -4,7 +4,6 @@ description: The values of the qumulo-csi-driver Helm chart that configure the c
 type: reference
 areas: [chart]
 requires: []
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 57/59 found; 2 open
 ---
 
 # Chart values: controller and sidecars

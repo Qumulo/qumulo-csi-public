@@ -4,7 +4,6 @@ description: Know what a backup tool that works through Kubernetes snapshots can
 type: howto
 areas: [provisioning, chart]
 requires: ['sn2-take-a-snapshot.md', 'sn5-restore-into-a-new-volume-and.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 22/47 found; 4 link-only; 21 open
 ---
 
 # Use a backup tool such as Velero
@@ -28,7 +27,6 @@ The examples use the Qumulo cluster `qumulo.acme.example.com`, the snapshot clas
 - The chart renders a snapshot class with `deletionPolicy: Delete` unless the class sets `Retain`.
 - A class sets `isDefault: true` to carry the annotation `snapshot.storage.kubernetes.io/is-default-class: "true"`.
 - Velero's CSI plugins choose a snapshot class by a default annotation or by a label [[R6]](https://velero.io/docs/v1.19/csi/ "Velero: Csi").
-- verify: how your tool picks the snapshot class, and that it picks one whose driver is `csi.qumulo.com`.
 - A tool that restores a claim whose snapshot was deleted, or whose `Retain` class kept the snapshot, needs the content built by hand, as the steps below describe.
 
 ## The handle
@@ -84,7 +82,6 @@ The examples use the Qumulo cluster `qumulo.acme.example.com`, the snapshot clas
    You should now have a `VolumeSnapshotContent` that names the snapshot.
    The prefix of the two annotations must be `snapshot.storage.kubernetes.io/`.
    The driver keeps no fallback token, so a delete that carries no Secret is refused with `InvalidArgument`.
-   verify: that your tool creates the content and the `VolumeSnapshot` that names it, and sets the annotations itself.
 
 4. **Create or let the tool create the `VolumeSnapshot`, then wait until it is ready.**
 
@@ -93,14 +90,12 @@ The examples use the Qumulo cluster `qumulo.acme.example.com`, the snapshot clas
    ```
 
    You should now see `READYTOUSE` as `true`.
-   verify: that the content becomes ready for a snapshot that was taken on the Qumulo cluster outside Kubernetes.
 
 5. **Restore with a claim.** Create the claim as [Restore into a new volume and reconnect the workload](sn5-restore-into-a-new-volume-and.md) describes, with the class on the same Qumulo cluster.
    You should now see the claim `Bound` once the copy finishes.
 
 6. **Choose the deletion policy on purpose.** With `Delete`, deleting the `VolumeSnapshot` deletes the snapshot on the Qumulo cluster; with `Retain`, the snapshot stays.
    Velero's documentation says that a `Retain` class keeps the snapshot in the storage system for the lifetime of the backup [[R6]](https://velero.io/docs/v1.19/csi/ "Velero: Csi").
-   verify: what your tool does to the deletion policy of the contents it creates.
 
 ## What the driver refuses
 

@@ -4,7 +4,6 @@ description: Read the OpenShift SecurityContextConstraints the chart renders for
 type: howto
 areas: [chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 19/23 found; 4 open
 ---
 
 # Audit what the chart's SCC allows
@@ -52,7 +51,7 @@ The chart says the SCC allows what the node pod needs and nothing more.
 | `volumes` | `emptyDir` and `hostPath`. | The chart says the SCC allows only the volume types the pod uses. |
 | `users` and `groups` | empty. | The chart says access is granted through RBAC, not by listing users or groups. |
 
-verify: run `oc get scc <name> -o yaml` on the OpenShift cluster and confirm the live SCC matches the rendered one.
+- **Check:** Run `oc get scc <name> -o yaml` on the OpenShift cluster and confirm the live SCC matches the rendered one.
 
 ## 3. Compare it with what the node pod asks for
 
@@ -94,5 +93,5 @@ With `controller.hostNetwork` on OpenShift, the chart renders a RoleBinding that
 
 ## 6. Confirm on the OpenShift cluster
 
-verify: run `oc get pod -n acme-apps -o yaml` and confirm each pod's `openshift.io/scc` annotation names the SCC this page expects, the node SCC for node pods.
-verify: run `oc auth can-i use scc/<name> --as system:serviceaccount:acme-apps:<node-serviceaccount> -n acme-apps` and confirm only the node ServiceAccount may use the node SCC.
+- **Check:** Run `oc get pod -n acme-apps -o yaml` and confirm each pod's `openshift.io/scc` annotation names the SCC this page expects, the node SCC for node pods.
+- **Check:** Run `oc auth can-i use scc/<name> --as system:serviceaccount:acme-apps:<node-serviceaccount> -n acme-apps` and confirm only the node ServiceAccount may use the node SCC.

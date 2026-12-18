@@ -4,7 +4,6 @@ description: Find why the failover or failback subcommand of the repoint tool st
 type: troubleshooting
 areas: [repoint]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 41/42 found; 1 open
 ---
 
 # `qumulo-csi-repoint` finds no mirrored pairs
@@ -37,7 +36,6 @@ For the terms, see the [glossary](../glossary.md).
 - Fix: run `mirror` with `-dry-run=false`, as in [Pre-create the DR objects with `mirror`](../site-failure/dr5-pre-create-the-dr-objects-with.md).
 - Fix: or apply the manifests that the dry run printed with `kubectl apply -f`.
 - You should now see a mirrored PV for each protected volume when you list the PVs.
-- verify: that `kubectl get pv <mirrored-pv> -o yaml` shows the annotation.
 - `mirror` writes only the PV and its claim, not a `VolumeReplication`.
 - Once the pair is found, the run stops with `no VolumeReplication protects PVC` unless each side's claim has its own `VolumeReplication` or a group object covers it.
 
@@ -77,4 +75,3 @@ For the terms, see the [glossary](../glossary.md).
 - Running `mirror` again does not fix it, because it only creates PVs and never updates them.
 - Fix: remove or replace the stale PV, then run `mirror` again.
 - Pass only the source PVs with `-f`, because without `-f` `mirror` also reads the PVs already under mirrored names as sources.
-- verify: how to remove the stale PV safely, because its reclaim policy may be `Delete` or `Retain`.

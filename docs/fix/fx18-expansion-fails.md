@@ -4,7 +4,6 @@ description: Match a claim that does not grow, or a resize error in the events o
 type: troubleshooting
 areas: [provisioning, replication]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 22/30 found; 8 open
 ---
 
 # Expansion fails
@@ -33,7 +32,6 @@ You should now see the resize error in the events, in the `csi-resizer` log, or 
 ## The class does not allow expansion
 
 - Cause: the class has `allowVolumeExpansion: false`.
-- verify: the message your Kubernetes cluster shows when it refuses the edit.
 - Fix: allow expansion in the Helm values, as in [Allow volume expansion](../storage-classes/sc8-allow-volume-expansion.md).
 
 ## The new size is not larger

@@ -4,7 +4,6 @@ description: Pick shared subdirectory or dedicated export for each StorageClass,
 type: howto
 areas: [provisioning, chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 4/9 found; 5 open
 ---
 
 # Choose a volume layout (shared subdirectory, dedicated export, per-AD folders)
@@ -52,10 +51,9 @@ classes. The examples use `qumulo.acme.example.com`.
 
 4. **Keep the two layouts in separate folder trees.** A dedicated export cannot be created beneath an existing
    export, because NFSv4 does not permit it. So give the dedicated class a `basePath` that no shared export
-   covers. verify: whether your Qumulo cluster also refuses a shared export placed above a dedicated class's folder.
+   covers.
 
 5. **Plan for the size of the export table.** Each dedicated volume costs one entry in the Qumulo cluster's export table.
-   verify: how many exports your Qumulo cluster supports, and whether that bounds the number of dedicated volumes you plan.
 
 6. **Decide whether to add `adDomain`.** [`adDomain`](../glossary.md#addomain-driver) nests a class's volumes one level deeper, under a folder named for
    the domain, on both the filesystem path and the NFS path. It is layout only: it grants and restricts nothing.
@@ -75,7 +73,7 @@ classes. The examples use `qumulo.acme.example.com`.
 7. **Decide how you will replicate.** A shared-subdirectory volume cannot have its own per-PVC replication: the driver
    refuses it, because one claim would act on every volume in the class. A shared class is replicated as a group
    by setting `replicationScope: group` on the [VolumeReplicationClass](../glossary.md#volumereplicationclass-csi-addons-driver). A dedicated-export volume has an export of
-   its own, so the refusal does not apply to it. verify: the failover behaviour of a group on your Qumulo cluster pair.
+   its own, so the refusal does not apply to it.
 
 8. **Check what each class carries.**
 

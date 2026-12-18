@@ -4,7 +4,6 @@ description: Match the error "unknown StorageClass parameter(s)" on a claim that
 type: troubleshooting
 areas: [provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 13/22 found; 9 open
 ---
 
 # Unknown StorageClass parameter
@@ -17,13 +16,11 @@ For every parameter the driver accepts, see [StorageClass parameters](../referen
 - A PVC in `acme-apps` stays `Pending`.
 - The driver answers CreateVolume with `InvalidArgument`.
 - The message starts with `unknown StorageClass parameter(s):`, lists the names, then `(recognized: ` and the accepted names.
-- verify: that `kubectl describe pvc` shows this text in an event on the claim.
 
 ## Confirm
 
 - Read the claim's events: `kubectl -n acme-apps describe pvc <name>`.
 - Read the controller log: `kubectl -n qumulo-csi logs deploy/<controller-deployment> -c qumulo-csi-driver`.
-- verify: the controller Deployment name in your release.
 - List the class's parameters: `kubectl get storageclass <class> -o jsonpath='{.parameters}'`.
 
 ## Cause: a parameter name the driver does not know
@@ -34,7 +31,6 @@ For every parameter the driver accepts, see [StorageClass parameters](../referen
 - Names are matched without regard to case, so `StoreRealPath` is not the problem; `storerealpth` is.
 - Fix: correct the spelling, or remove a parameter that belongs to another driver.
 - Fix: a StorageClass cannot be edited in place for its parameters, so create the corrected class under a new name; see [Change a class safely](../storage-classes/sc10-change-a-class-safely-knowing-what.md).
-- verify: that Kubernetes refuses an edit of `parameters` on an existing StorageClass.
 
 ## Cause: two names that differ only by case
 
@@ -48,5 +44,4 @@ For every parameter the driver accepts, see [StorageClass parameters](../referen
 ## After the fix
 
 - You should now see the PVC bind on its next provisioning retry.
-- verify: how long the retry takes on your provisioner.
 - The same check runs when the driver is asked for capacity, so the controller log can show the same text prefixed `GetCapacity:` before any claim exists.

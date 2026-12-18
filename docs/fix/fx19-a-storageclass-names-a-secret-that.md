@@ -4,7 +4,6 @@ description: Match a provisioning, expand or delete failure to a class whose Sec
 type: troubleshooting
 areas: [chart, provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 19/27 found; 7 open; 1 unchecked
 ---
 
 # A StorageClass names a Secret that does not work
@@ -36,7 +35,6 @@ You should now see the Secret name and namespace in the class parameters, and th
 - The chart refuses a class that sets no `secretName`.
 - The Secret's namespace is `secretNamespace`, and the release namespace when the class sets none.
 - Cause: the Secret does not exist in that namespace.
-- verify: the event text that the sidecar shows for a Secret it cannot read.
 - Fix: create the Secret in the namespace the class names, as in [Serve two Qumulo clusters from one release](../storage-classes/sc3-serve-two-qumulo-clusters-from-one.md).
 
 ## The Secret has no token key
@@ -53,7 +51,6 @@ You should now see the Secret name and namespace in the class parameters, and th
 - Message: `A volume provisioned before those were set`, and `needs the secret references patched onto its PersistentVolume`.
 - Cause: the volume was created before its class named the expand and delete Secrets.
 - Fix: patch the Secret references onto the PersistentVolume.
-- verify: which PersistentVolume fields carry the Secret references on your Kubernetes cluster.
 
 ## Delete or snapshot uses a different reference
 
@@ -67,4 +64,3 @@ You should now see the Secret name and namespace in the class parameters, and th
 - The alert `QumuloCSICredentialRejected` fires when the rate of 401 answers stays above zero for five minutes.
 - Cause: the token is expired, revoked or minted on another Qumulo cluster.
 - Fix: mint a new token as in [Create an API token and a role with the provisioning privileges](../prepare-qumulo/qp1-create-an-api-token-and-a.md), and update the Secret.
-- verify: whether the controller reads a changed Secret on its next call or needs a restart.

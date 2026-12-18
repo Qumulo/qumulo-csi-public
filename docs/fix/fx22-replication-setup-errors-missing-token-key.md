@@ -4,7 +4,6 @@ description: Match the error a replication call returns, a missing token key in 
 type: troubleshooting
 areas: [replication]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 43/59 found; 16 open
 ---
 
 # Replication setup errors: missing token key, 403 on a privilege, wrong peer
@@ -18,7 +17,6 @@ For the terms, see the [glossary](../glossary.md).
 ## Symptom
 
 - A replication call fails with one of the messages below.
-- verify: where the csi-addons controller shows the message, on the `VolumeReplication` or in the controller log.
 
 ## Missing token key for the Qumulo cluster
 
@@ -27,7 +25,6 @@ For the terms, see the [glossary](../glossary.md).
 - Cause: the Secret has no key named after the host the controller dials, none named after the volume's `server`, and none named `token`.
 - The driver keeps no fallback credential.
 - Fix: add a key named after the host in the message, with the token minted on that Qumulo cluster.
-- verify: that the csi-addons controller retries a call refused with `InvalidArgument`, so the call succeeds after the fix without recreating the `VolumeReplication`.
 
 ## Missing token key for the peer
 
@@ -35,14 +32,12 @@ For the terms, see the [glossary](../glossary.md).
 - Cause: the Secret has no key named after the host of the peer endpoint, which is the host of `targetApiUrl`, or `targetServer` when that is an IP address.
 - The peer's key is looked up by that host and by nothing else.
 - Fix: add a key named after the host in the message.
-- verify: that the csi-addons controller retries a call refused with `InvalidArgument`, so the call succeeds after the fix without recreating the `VolumeReplication`.
 
 ## 403 on a privilege
 
 - Message: the call fails with `qumulo api` and the route, then `HTTP 403` and the class and text the Qumulo cluster gave.
 - Cause: the token's role lacks a privilege.
 - The driver passes on the Qumulo cluster's answer as it came and adds no privilege name to it.
-- verify: that the Qumulo cluster's 403 answer names the missing privilege.
 - The starter alert `QumuloCSIPrivilegeMissing` fires when 403 answers keep arriving for ten minutes on any route except resolving a file ID to a path and measuring a snapshot's data.
 - Its description says the operation's error names the privilege.
 - The missing-token message lists seven privileges for each replication token: the five replication privileges plus `PRIVILEGE_REPLICATION_SOURCE_READ` and `PRIVILEGE_REPLICATION_TARGET_READ`, which provisioning already needs.
@@ -52,8 +47,6 @@ For the terms, see the [glossary](../glossary.md).
 - So a token without those two privileges blocks the delete and expand of unprotected volumes too.
 - That token comes from the StorageClass's Secret, which the chart names for provisioning, delete and expand, not from the replication class.
 - Fix for the relationship table: grant `PRIVILEGE_REPLICATION_SOURCE_READ` and `PRIVILEGE_REPLICATION_TARGET_READ` to that token's role.
-- verify: whether a token already issued picks up privileges added to its role, or must be minted again.
-- verify: that the csi-addons controller retries the failed call after the privilege is added.
 
 ## The class names the volume's own Qumulo cluster as the target
 
@@ -71,7 +64,6 @@ For the terms, see the [glossary](../glossary.md).
 - Cause: the class has a mistyped `targetBasePath`, or `targetServer` names a third Qumulo cluster.
 - Fix: correct the class so that the peer is the Qumulo cluster that holds the replica, at the path where it lives.
 - Create the corrected class under a new name, because the chart refuses to change the parameters of an existing class.
-- verify: whether csi-addons accepts a changed class name on an existing `VolumeReplication`.
 
 ## The relationship is ENDED
 
@@ -82,7 +74,6 @@ For the terms, see the [glossary](../glossary.md).
 - If that copy is writable, Enable refuses with `FailedPrecondition` and `refusing to protect volume`.
 - If the peer refuses to authorize the new relationship, Enable fails with `FailedPrecondition` and `refused to authorize relationship`.
 - That message suggests setting `allowNonEmptyTarget` to `"true"` in the class when the directory already holds data and overwriting it is intended, which takes a new class.
-- verify: that the peer refuses to authorize a relationship into a directory that already holds data unless `allowNonEmptyTarget` is set.
 - You should now see a relationship that is no longer ENDED.
 
 ## A class parameter is missing
@@ -95,4 +86,3 @@ For the terms, see the [glossary](../glossary.md).
 - Fix: create a new class that sets the named parameter, because the chart refuses to change the parameters of an existing class.
 - For a DNS name, use an endpoint that never moves between the Qumulo clusters.
 - Point the `VolumeReplication` at the new class.
-- verify: whether csi-addons accepts a changed class name on an existing `VolumeReplication`.

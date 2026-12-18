@@ -4,7 +4,6 @@ description: Match two pods on different nodes that each hold the same file lock
 type: troubleshooting
 areas: [provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 18/24 found; 6 open
 ---
 
 # File locking does not work across nodes
@@ -70,4 +69,3 @@ The examples use the namespace `acme-apps`.
 - The node adds neither a version option nor `nolock` to a class with no `protocol` and no version in its `mountOptions`.
 - Cause: the kernel negotiates the version, and the driver cannot say which one a node lands on.
 - Fix: set `protocol: nfs4.1` on the class.
-- verify: the NFS version and the `local_lock` option in the mount line of a pod, from `kubectl -n acme-apps exec <pod> -- grep nfs /proc/mounts`.

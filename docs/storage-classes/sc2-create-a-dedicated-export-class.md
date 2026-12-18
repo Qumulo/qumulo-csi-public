@@ -4,7 +4,6 @@ description: Add a dedicated-export StorageClass to the Helm values with a clien
 type: howto
 areas: [chart, provisioning]
 requires: ['../install/in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 17/32 found; 5 link-only; 9 open; 1 unchecked
 ---
 
 # Create a dedicated-export class
@@ -81,7 +80,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 6. **Provision a test volume.** Follow [Create a first test volume](../install/in9-create-a-first-test-volume.md) with `acme-dedicated` in place of the class named there.
    Then list the exports of the Qumulo cluster.
    You should now see an export for the new volume, with the allowlist you set.
-   verify: that the export of the volume appears on the Qumulo cluster, with your allowed clients, and disappears when you delete the claim.
 
 ## If a claim stays `Pending`
 

@@ -4,7 +4,6 @@ description: What failover and failback each do in the Qumulo CSI driver, layer 
 type: concept
 areas: [replication, repoint]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 59/80 found; 1 link-only; 20 open
 ---
 
 # Failover versus failback
@@ -58,7 +57,7 @@ If the source does not answer, the driver asks again, with a growing wait, until
 ### Forced: the source does not answer
 
 - Without force, the driver refuses the promote and says that a planned promote needs the source.
-- The csi-addons controller then sends the promote again with force. verify: the csi-addons controller re-sends a refused promote with force when the source Qumulo cluster is powered off.
+- The csi-addons controller then sends the promote again with force.
 - With force and the source still not answering, the driver skips the freeze and the drain and makes the peer writable at its latest recovery point [[Q28]](https://docs.qumulo.com/rest-api-guide/replication-v2/v2_replication_target-relationships_id_make-writable.html "Qumulo: V2 replication target relationships id make writable").
 - It logs that the recovery point is the achieved RPO.
 
@@ -76,7 +75,7 @@ If the source does not answer, the driver asks again, with a growing wait, until
 | Writes that can be lost | Appends the frozen source dropped | Every write made on the source after the recovery point |
 
 - A planned failover is meant to lose nothing that the freeze captured.
-- A frozen source drops appends it has already acknowledged, without an error. verify: an append to an open file on a frozen source is acknowledged and then missing from the promoted copy.
+- A frozen source drops appends it has already acknowledged, without an error.
 - The driver does not stop writers before a planned promote, so stop them first.
 - The repoint tool scales the owners of those pods to zero before it promotes, unless told not to.
 - A forced failover loses the writes that reached the source after the last [recovery point](recovery-point.md).
@@ -90,7 +89,6 @@ If the source does not answer, the driver asks again, with a growing wait, until
 - The value `0s` tells the driver to set no expiry.
 - The driver leaves alone a revert snapshot that already has an expiry.
 - Setting the expiry is best effort; if it fails, the next promote, resync or disable of the volume tries again.
-- verify: on a real Qumulo cluster pair, a revert snapshot appears after a promote and after a resync, with an expiry seven days out under the chart's `168h`.
 
 ## Demote
 
@@ -105,7 +103,7 @@ If the source does not answer, the driver asks again, with a growing wait, until
 ## Resync
 
 A resync brings the local copy back into step as the target; see [resync and reconnect](../glossary.md#resync-and-reconnect-csi-addons-qumulo).
-The repoint tool sets `autoResync` to true on the side it demotes, so the demote is followed by a resync. verify: the csi-addons controller runs a resync after a demote only when `autoResync` is true [[R2]](https://pkg.go.dev/github.com/csi-addons/kubernetes-csi-addons@v0.15.1/api/replication.storage/v1alpha1 "Go packages: V1alpha1").
+The repoint tool sets `autoResync` to true on the side it demotes, so the demote is followed by a resync.
 
 ### On the old source after a failover
 

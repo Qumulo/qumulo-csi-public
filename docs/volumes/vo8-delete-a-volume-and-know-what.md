@@ -4,7 +4,6 @@ description: Delete a claim, read what the reclaim policy of its class removes f
 type: howto
 areas: [provisioning, chart]
 requires: ['vo1-request-a-volume.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 22/47 found; 4 link-only; 21 open
 ---
 
 # Delete a volume and know what is kept
@@ -73,7 +72,6 @@ The examples use the claim `acme-data` and the namespace `acme-apps`.
    ```
 
    You should now see no pod that mounts `acme-data`.
-   verify: what Kubernetes does with a delete of a claim that a running pod still mounts.
 
 4. **Delete the claim.**
 
@@ -90,7 +88,6 @@ The examples use the claim `acme-data` and the namespace `acme-apps`.
    ```
 
    You should now see the PV disappear.
-   verify: how long the removal of a large tree takes on your Qumulo cluster.
 
 ## If the volume does not go away
 
@@ -105,7 +102,6 @@ The examples use the claim `acme-data` and the namespace `acme-apps`.
 - A message that the PV does not own the directory means its name differs from the directory, and the driver refuses to remove it.
 - A message that the volume is the source of a replication relationship means the delete Secret does not set `replicationDeletePolicy`.
 - A message about the controller's ServiceAccount means the controller could not list PVs, and the delete is retried with nothing removed.
-  verify: the exact permission the controller needs on your Kubernetes cluster.
 
 ## Where to go next
 

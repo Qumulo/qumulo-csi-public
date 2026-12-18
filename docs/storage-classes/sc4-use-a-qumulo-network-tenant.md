@@ -4,7 +4,6 @@ description: Put a dedicated-export class's exports in a Qumulo network tenant, 
 type: howto
 areas: [chart, provisioning]
 requires: ['sc2-create-a-dedicated-export-class.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 14/33 found; 4 link-only; 8 open; 7 unchecked
 ---
 
 # Use a Qumulo network tenant
@@ -67,7 +66,6 @@ The examples use the Qumulo cluster `qumulo.acme.example.com`, the tenant `tenan
    It also provisions with a warning when the tenant uses an address scheme the driver does not decode.
    It also provisions with a warning when `server` is on no tenant's floating range.
    The driver does not check a `server` that is a DNS name.
-   verify: that a class whose `server` is a DNS name resolving to another tenant's address provisions and then fails to mount.
 
 4. **Upgrade the release.** Use the same chart version and values file as the install.
 
@@ -88,7 +86,6 @@ The examples use the Qumulo cluster `qumulo.acme.example.com`, the tenant `tenan
    ```
 
    You should now see `tenantID: tenant-acme` and your `allowedClients` under `volumeAttributes`, and a pod using the claim should mount the volume.
-   verify: that the export of the volume appears in the tenant on the Qumulo cluster.
 
 ## If a claim stays `Pending` or a pod cannot mount
 

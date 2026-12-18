@@ -4,7 +4,6 @@ description: Match a PV stuck in Released because the driver refused to delete i
 type: troubleshooting
 areas: [provisioning, replication]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 29/37 found; 1 link-only; 7 open
 ---
 
 # DeleteVolume refused
@@ -18,13 +17,11 @@ For the terms, see the [glossary](../glossary.md).
 
 - The PV stays `Released` and its Qumulo directory is still there.
 - The controller answers DeleteVolume with `FailedPrecondition`, and the message names what refused the delete.
-- verify: that the message shows as an event on the PV.
 
 ## Confirm
 
 - Read the PV's events: `kubectl describe pv <name>`.
 - Read the controller log: `kubectl -n qumulo-csi logs deploy/<controller-deployment> -c qumulo-csi-driver`.
-- verify: the controller Deployment name in your release.
 - Match the message to a section below.
 
 ## Cause: the volume is the source of a replication relationship
@@ -34,7 +31,6 @@ For the terms, see the [glossary](../glossary.md).
 - Fix: disable replication first by deleting the `VolumeReplication` object, then retry the delete.
 - Fix instead: set `replicationDeletePolicy` to `disable` in the delete Secret, and the driver removes the relationship on both Qumulo clusters, then deletes the volume.
 - The replica directory, its export and its quota stay on the peer.
-- verify: which Secret your class passes to DeleteVolume, and that the key is read from it.
 
 ## Cause: the peer's end could not be removed
 
@@ -78,4 +74,3 @@ For the terms, see the [glossary](../glossary.md).
 ## After the fix
 
 - You should now see the PV deleted on the next retry.
-- verify: how long the external provisioner waits between delete retries.

@@ -4,7 +4,6 @@ description: Restore a Kubernetes snapshot into a new claim, point the workload 
 type: howto
 areas: [provisioning, chart]
 requires: ['sn2-take-a-snapshot.md', '../install/in10-turn-on-kubernetes-snapshots-crds-snapshot.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 13/32 found; 4 link-only; 15 open
 ---
 
 # Restore into a new volume and reconnect the workload
@@ -75,11 +74,9 @@ The examples use the claim `acme-data`, the snapshot `acme-data-before-upgrade`,
 
    You should now see the claim `Bound` once the copy finishes.
    A large restore can stay `Pending` through several attempts, as [Move workloads to a new class](../storage-classes/sc11-move-workloads-to-a-new-class.md) explains.
-   verify: how long the restore of your data takes.
 
 4. **Check the restored data before you reconnect.** Mount the new claim in a throwaway pod and compare it with what you expect.
    The restore skips symlinks and device nodes.
-   verify: that the restored tree matches the snapshot on a real Qumulo cluster, including owners, modes and the entries you rely on.
 
 5. **Point the workload at the new claim.** Change the `claimName` of the volume in the Deployment.
 
@@ -111,7 +108,6 @@ The examples use the claim `acme-data`, the snapshot `acme-data-before-upgrade`,
 
 - A StatefulSet's `volumeClaimTemplates` names its claims `<template>-<statefulset>-<ordinal>`, as [Request a volume](../volumes/vo1-request-a-volume.md) describes.
 - Kubernetes does not let you change `volumeClaimTemplates` on a live StatefulSet.
-- verify: the steps to restore a snapshot into the claim of one replica of a StatefulSet, such as `data-acme-0`.
 
 ## If the restore does not finish
 

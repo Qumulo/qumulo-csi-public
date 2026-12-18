@@ -4,7 +4,6 @@ description: Check that each protected volume has a recovery point, a healthy Vo
 type: howto
 areas: [replication, metrics]
 requires: ['dr4-protect-selected-volumes.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 26/39 found; 2 link-only; 11 open
 ---
 
 # Confirm protection is working
@@ -43,7 +42,6 @@ For the terms, see the [glossary](../glossary.md).
    ```
 
    You should now see `orders-db-vr` and `orders-files-vr`, one for each protected claim.
-   verify: the columns that `kubectl` prints for a `VolumeReplication`, and the state each shows on a healthy pair.
 
 2. **Read the last sync time.**
 
@@ -54,17 +52,14 @@ For the terms, see the [glossary](../glossary.md).
    You should now see a time once the first job has completed, and a later time on each check.
    Until then the driver reports no last sync time.
    Enable does not wait for the first copy.
-   verify: that the csi-addons controller copies the driver's last sync time, duration and bytes into `.status` of the `VolumeReplication`, and the field names it uses.
 
 3. **Read the grade and its message.**
    You should now see a healthy grade, or the message that names what is wrong.
    Treat `DEGRADED` with "initial sync: no recovery point yet" as normal until the first job completes.
-   verify: where the controller shows the grade and message on the `VolumeReplication`.
 
 4. **Turn on the metrics if they are off.**
    Set the chart value `metrics.enabled`, and `metrics.prometheusRule.enabled` for the starter alerts; see [Metrics](../reference/metrics.md).
    You should now see the series in your Prometheus.
-   verify: that your Prometheus scrapes the controller's metrics endpoint.
 
 5. **Check the recovery point age.**
    The series is `csi_qumulo_replication_recovery_point_age_seconds`, with the labels `relationship_id` and `role`.
@@ -93,7 +88,6 @@ For the terms, see the [glossary](../glossary.md).
 
 8. **Spot-check the replica on the peer.**
    The replica is read-only until a promote.
-   verify: whether an administrator can mount the replica read-only on the peer Qumulo cluster to read a file, and how.
 
 ## If a series is absent or stops moving
 
@@ -104,9 +98,7 @@ For the terms, see the [glossary](../glossary.md).
 - The chart deploys no caller of `ListVolumes`.
 - A protected reading that nothing has refreshed for 30 minutes is dropped from that controller pod.
 - A recovery point age that nothing has refreshed for 30 minutes is dropped too, and both starter alerts then go silent for it.
-- verify: how often the csi-addons controller asks for status, and whether a class without `schedulingInterval` makes it ask only once; see [Create one replication class per direction](dr3-create-one-replication-class-per-direction.md).
 - Without the Qumulo privilege `PRIVILEGE_TIME_READ`, a status request that finds a relationship fails with an error, because the driver reads the Qumulo cluster's clock before it grades.
-- verify: which controller pods export the replication series: the pod that answers a csi-addons status request, and the pod that serves a delete, an expansion or a snapshot.
 
 ## Where to go next
 

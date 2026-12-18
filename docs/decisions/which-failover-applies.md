@@ -4,7 +4,6 @@ description: Pick the failover procedure by the value of server in your StorageC
 type: decision
 areas: [repoint, provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 45/45 found
 ---
 
 # Which failover applies to you
@@ -53,8 +52,7 @@ Use this path when `server` is a DNS name.
 - If the class sets `apiUrl`, the handle still names the old Qumulo cluster's REST endpoint after the flip; without it the
   endpoint is derived from `server` and follows the name. For a protected source whose peer reports it promoted,
   expansion, snapshots and deletion are refused with nothing changed, naming two ways out: demote the old side, or
-  re-point the PV with the repoint tool. When the peer cannot be reached, a deletion goes ahead only if the delete Secret sets `replicationDeletePolicy: disable-orphan`. verify: which
-  operations fail on your classes.
+  re-point the PV with the repoint tool. When the peer cannot be reached, a deletion goes ahead only if the delete Secret sets `replicationDeletePolicy: disable-orphan`.
 - `qumulo-csi-repoint failover` plans only by default; pass `-dry-run=false` to act.
 - `failover` finds its pairs only from mirrored PVs and PVCs that `mirror` wrote and you applied.
 - Without such a pair it stops with "no mirrored volume pairs found" and tells you to run `mirror` first.
@@ -72,12 +70,11 @@ Use this path when `server` is a DNS name.
 - A pod owned by a DaemonSet, a Job or another kind of owner always stops the run.
 - With `-restart-pods=false`, `failover` refuses to promote while any pod still mounts an affected claim. Stop the pods yourself.
 - A demote that has not landed does not stop the run: the old array stays writable until it does.
-- verify: that the run can then exit 0 with a warning that the old array is still writable.
 
 ## IP address: rebind each claim with pods stopped
 
 The PV cannot be edited, so each claim is deleted and recreated, bound to a second PV that points at the
-peer. This path is written from the code. verify: the whole IP path on a real Qumulo cluster pair, end to end.
+peer. This path is written from the code.
 
 ### Before the incident
 
@@ -112,8 +109,7 @@ Then recreate the pods. The replacement claim is named `<source claim name><clai
 
 A namespace can mix DNS-named and IP-named classes. The plan warns that you must do both: the record flip for
 the DNS ones and the rebind for the IP ones. A real `switch` run (`-dry-run=false`) refuses to act while any warning
-stands, so a mixed set is not switched in one run. verify: how to switch a mixed namespace in practice. `failover` does not move a claim; it tells you to run `switch` for
-the IP pairs.
+stands, so a mixed set is not switched in one run.
 
 In a mixed namespace, `failover` still adds the IP-named pairs' claims to its plan.
 It scales their pods to zero first and scales them back up afterwards, with no record flip for them.

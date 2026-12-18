@@ -4,7 +4,6 @@ description: Match a changed class setting that has no effect, or an upgrade tha
 type: troubleshooting
 areas: [chart, provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 19/23 found; 4 open
 ---
 
 # A StorageClass change seems ignored
@@ -43,7 +42,6 @@ You should now see which values the class holds and which values the release was
 ## The class on the Kubernetes cluster was not compared
 
 - The chart compares only when the Kubernetes cluster returns an existing class of that name.
-- verify: that `helm template`, which asks no Kubernetes cluster, skips the comparison and so shows no refusal.
 
 ## Existing volumes keep their old values
 

@@ -4,7 +4,6 @@ description: Check which Qumulo CSI driver a Kubernetes cluster runs or a page d
 type: howto
 areas: [provisioning, chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 26/41 found; 3 link-only; 12 open
 ---
 
 # Tell this driver apart from Qumulo's older CSI driver (`qumulo.csi.k8s.io`)
@@ -14,7 +13,6 @@ This documentation describes the newer one, whose provisioner is `csi.qumulo.com
 Qumulo's administrator guide describes an older driver, version 1.2.0, whose provisioner is `qumulo.csi.k8s.io` [[Q21]](https://docs.qumulo.com/administrator-guide/connecting-to-external-services/connecting-kubernetes-cluster-with-container-storage-interface-csi-driver.html "Qumulo: Connecting kubernetes cluster with container storage interface csi driver").
 This page is for the architect or platform administrator who has to know which one a Kubernetes cluster runs, or which one a page describes.
 Facts about the older driver come only from Qumulo's guide [[Q21]](https://docs.qumulo.com/administrator-guide/connecting-to-external-services/connecting-kubernetes-cluster-with-container-storage-interface-csi-driver.html "Qumulo: Connecting kubernetes cluster with container storage interface csi driver"); facts about this driver come from its code.
-verify: that Qumulo's guide still describes version 1.2.0 with these features on the day you read it.
 For the terms, see the [glossary](../glossary.md).
 
 ## Steps

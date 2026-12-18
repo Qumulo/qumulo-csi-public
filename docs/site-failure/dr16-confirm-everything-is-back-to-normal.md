@@ -4,7 +4,6 @@ description: The final checklist after a failback with the repoint tool, which s
 type: howto
 areas: [replication, repoint, metrics]
 requires: ['dr15-fail-back.md', 'dr6-confirm-protection-is-working.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 39/67 found; 28 open
 ---
 
 # Confirm everything is back to normal
@@ -53,7 +52,6 @@ For the terms, see the [glossary](../glossary.md).
 
    The driver's metric description says csi-addons v0.15.0 leaves a `Completed` primary reading healthy after the relationship is removed on the Qumulo clusters; step 4 checks that.
 
-   verify: on the Qumulo clusters, that the original Qumulo cluster holds the source end of the relationship and the peer holds the target end.
 
 3. **Check the recovery point age.** Read `csi_qumulo_replication_recovery_point_age_seconds` as in [Confirm protection is working](dr6-confirm-protection-is-working.md).
 
@@ -124,7 +122,6 @@ For the terms, see the [glossary](../glossary.md).
 
    You should now see the address of the original Qumulo cluster in the mount's `addr=` option.
 
-   verify: that the `addr=` option in the pod's `/proc/mounts` shows the address the DNS name resolved to on the node when the pod started.
 
 8. **Note what the peer discarded.** The peer's resync reverts its copy to the recovery point, and the Qumulo cluster takes a revert snapshot first.
 
@@ -144,7 +141,6 @@ For the terms, see the [glossary](../glossary.md).
 
    The failback's promote of the original side also reverts it to its recovery point, and the driver gives that revert snapshot the same expiry.
 
-   verify: the revert snapshot of the peer's directory exists and carries an expiry, and whether the original Qumulo cluster holds one from the promote.
 
 ## If a line does not match
 

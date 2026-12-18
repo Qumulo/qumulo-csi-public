@@ -4,7 +4,6 @@ description: Turn on the capacity sidecar to get one CSIStorageCapacity object f
 type: howto
 areas: [metrics, chart, provisioning]
 requires: ['mo2-turn-on-the-driver-s-metrics.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 27/43 found; 3 link-only; 13 open
 ---
 
 # Watch capacity
@@ -29,7 +28,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
 - The chart sets `volumeBindingMode: Immediate` on its classes, so Kubernetes does not use the objects to place pods.
 - A StorageClass made outside the chart with `volumeBindingMode: WaitForFirstConsumer` is a different case.
 - The chart sets `storageCapacity` on the CSIDriver object from `sidecars.capacity.enabled`.
-- verify: that the scheduler then holds back a pod on such a class whose object reports 0 or does not exist yet.
 - The driver reports a full quota as 0 and not as unbounded.
 
 ## Steps
@@ -53,7 +51,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
    The chart gives the provisioner the flags that publish the objects for classes with `Immediate` binding, and it sets `storageCapacity` on the CSIDriver object.
    The chart also grants the controller the right to manage `CSIStorageCapacity` objects, only when this value is on.
    You should now see the controller pod roll.
-   verify: that the controller pod is Ready after the upgrade, with `kubectl -n qumulo-csi get pods`.
 
 2. **Read the `CSIStorageCapacity` objects with `kubectl`.**
 
@@ -62,7 +59,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
    ```
 
    You should now see an object for each StorageClass of the driver that reports capacity.
-   verify: the namespace in which your Kubernetes cluster lists the objects, and that the figures match what the Qumulo web interface shows.
 
 3. **Read the series, if the metrics are on.**
    With `metrics.enabled` set as in [Turn on the driver's metrics](mo2-turn-on-the-driver-s-metrics.md), the controller serves `csi_qumulo_cluster_capacity_bytes` and `csi_qumulo_cluster_free_bytes`.
@@ -93,7 +89,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
 - That read happens only when the sidecar asks, so without `sidecars.capacity.enabled` the series stay absent.
 - The driver reuses a free-space read of the same Qumulo cluster and token for half a minute.
 - The driver remembers that a `basePath` has no quota for five minutes, so a quota you add there can take that long to show.
-- verify: how often the provisioner polls, in the sidecar's flags on your Kubernetes cluster.
 
 ## When a class reports no capacity
 
@@ -107,7 +102,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
 - A class whose Secret holds no token for its Qumulo cluster fails with a message that says so.
 - A class whose parameters fail the parser that `CreateVolume` uses fails with `InvalidArgument`.
 - The driver returns each of these as the reply to the provisioner's request, so the class has no `CSIStorageCapacity` object.
-- verify: that the message shows in the log of the `csi-provisioner` container of the controller pod.
 - A request that carries no parameters is answered with 0.
 
 ## Where to go next

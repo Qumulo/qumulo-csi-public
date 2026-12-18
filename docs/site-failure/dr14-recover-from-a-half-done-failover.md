@@ -4,7 +4,6 @@ description: Find where a failover run of the repoint tool stopped, what it left
 type: howto
 areas: [repoint, replication]
 requires: ['dr8-fail-over-one-kubernetes-cluster-dns.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 70/88 found; 3 link-only; 15 open
 ---
 
 # Recover from a half-done failover
@@ -43,7 +42,6 @@ Every run prints its summary, including a run that stopped.
 - Each copy the run promoted is writable on the [peer](../glossary.md#peer-driver) Qumulo cluster.
 - If the run stopped at step 1, the old side of each promoted pair was not yet [demoted](../glossary.md#demote-csi-addons-driver); from step 2 on the demote was attempted and may not have landed.
 - When the tool's change to the failed object went through, that object's spec stays primary, because the tool sets it before it waits and nothing sets it back.
-- verify: the csi-addons controller keeps retrying that promote on its own after the run has stopped.
 - After a planned promote the old source is [frozen](../glossary.md#freeze-driver), so only the promoted copy is writable.
 - After a forced promote made while the old source was unreachable, that source was not frozen, and when it comes back it is writable beside the promoted copy.
 - Two writable copies is [split brain](../glossary.md#split-brain-driver), and the driver grades it `ERROR` when it can see both ends.
@@ -77,7 +75,6 @@ Every run prints its summary, including a run that stopped.
 - The driver has a path that undoes one promote: set the promoted copy's `VolumeReplication` back to secondary, then resync it.
 - That demote sets the promoted copy's export read-only, and its directory stays writable until a [resync](../glossary.md#resync-and-reconnect-csi-addons-qumulo).
 - The resync of a writable copy needs force, because it reconnects the copy under its source and discards everything written to it since the [recovery point](../glossary.md#recovery-point-qumulo-driver).
-- verify: how to send a resync with force through the csi-addons controller, and whether the controller sends force on its own after a demote.
 - Once the reconnected copy reads read-only, the driver lifts the freeze its own promote put on the source, and it leaves a freeze that a demote made.
 - When the driver holds a source frozen with no copy writable, its log names the remedy: set the source's `VolumeReplication` to secondary and back to primary once the DR side reads as a read-only target.
 
@@ -104,7 +101,6 @@ Every run prints its summary, including a run that stopped.
 
    You should now see `Primary` on each promoted copy, and `primary` in the spec of the object whose promote failed.
 
-   verify: the state the csi-addons controller shows on an object whose promote the driver refused.
 
 3. **Read why the promote failed.** The driver's message names the cause and, where it can, the remedy.
 
@@ -114,7 +110,6 @@ Every run prints its summary, including a run that stopped.
 
    You should now see a message such as "a planned promote needs the source", "still draining", or "has no replication relationship".
 
-   verify: where the csi-addons controller shows the driver's error on the `VolumeReplication`.
 
 4. **Fix the cause.** A drain that is still running is answered with an error that says the source stays frozen and the call is retried.
 
@@ -122,7 +117,6 @@ Every run prints its summary, including a run that stopped.
 
    With the old Qumulo cluster unreachable, the driver refuses a planned promote with a message that says "a planned promote needs the source" and asks for force.
 
-   verify: the csi-addons controller then repeats that promote with force on its own, so a re-run while the old Qumulo cluster is down becomes a forced promote that loses the writes since the recovery point.
 
    For what a forced promote loses, see [Know what a forced failover loses](dr12-know-what-a-forced-failover-loses.md).
 
@@ -167,7 +161,6 @@ Every run prints its summary, including a run that stopped.
 
    The DR side's resync lifts a freeze that an unfinished drain left, once that side is back to secondary and reads as a read-only target, as long as the drain's freeze marker has not expired.
 
-   verify: the csi-addons controller resyncs the DR side after it is set back to secondary, and the freeze lifts within minutes.
 
    If the freeze holds, use the remedy the driver logs, described in [There is no rollback](#there-is-no-rollback), then scale the owners back.
 

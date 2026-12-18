@@ -4,7 +4,6 @@ description: Recognise the two errors a dedicated-export or nfs4.1 class gets fr
 type: troubleshooting
 areas: [provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 19/28 found; 1 link-only; 8 open
 ---
 
 # `dedicated-export` refused under NFSv4
@@ -17,7 +16,6 @@ For the terms, see the [glossary](../glossary.md).
 ## Symptom
 
 - A [PVC](../glossary.md#pvc-kubernetes) of a [dedicated-export](../glossary.md#dedicated-export-driver) class stays `Pending`.
-- verify: that the provisioning event on the PVC carries the driver's message text.
 
 ## Confirm
 

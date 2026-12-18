@@ -4,7 +4,6 @@ description: Install the snapshot CRDs and snapshot controller on a Kubernetes c
 type: howto
 areas: [chart, provisioning]
 requires: ['in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 26/40 found; 3 link-only; 11 open
 ---
 
 # Turn on Kubernetes snapshots (CRDs, snapshot controller)
@@ -41,7 +40,6 @@ The examples use the namespace `qumulo-csi`, the Secret `qumulo-api-token`, and 
    Apply the three CRDs `volumesnapshotclasses`, `volumesnapshots` and `volumesnapshotcontents` from the external-snapshotter project, then its snapshot controller RBAC and deployment.
    The driver's example walkthrough uses the `release-8.2` branch of that project for all five files.
    The external-snapshotter CRDs serve `snapshot.storage.k8s.io/v1` [[K22]](https://github.com/kubernetes-csi/external-snapshotter/blob/9aea5b81a82aa262567bb4345c1caf2510d026dc/README.md "GitHub: README").
-   verify: that the external-snapshotter release you install works with the chart's `csi-snapshotter` image on your Kubernetes version.
 
 3. **Create the Secret that the snapshot class will name.**
    Use the same Secret as your StorageClass, or one for the same Qumulo cluster.
@@ -75,7 +73,6 @@ The examples use the namespace `qumulo-csi`, the Secret `qumulo-api-token`, and 
    You should now see a `csi-snapshotter` container in the controller pod.
    The chart's install notes then print that snapshots are enabled.
    When the chart can read the cluster's API list, it refuses to render a snapshot class if the cluster does not serve `snapshot.storage.k8s.io/v1`.
-   verify: what the refusal looks like when the CRDs are missing, on your Helm version.
 
 6. **Take a snapshot of a claim.**
 
@@ -96,7 +93,6 @@ The examples use the namespace `qumulo-csi`, the Secret `qumulo-api-token`, and 
    ```
 
    You should now see `READYTOUSE` become `true`.
-   verify: how long a snapshot takes to become ready on your Qumulo cluster.
 
 7. **Restore the snapshot as a new claim.**
 

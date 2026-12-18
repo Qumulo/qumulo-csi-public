@@ -4,7 +4,6 @@ description: Check what must be in place before you install the Qumulo CSI drive
 type: howto
 areas: [chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 5/11 found; 2 link-only; 4 open
 ---
 
 # Check the prerequisites
@@ -26,14 +25,12 @@ The examples use the Qumulo cluster `qumulo.acme.example.com`.
 3. **Check that the controller can reach the REST API.** The controller calls the Qumulo REST API, which by default answers on port 8000 of the `server`.
    The node mounts NFS from the `server` on port 2049.
    For Acme, the controller reaches `https://qumulo.acme.example.com:8000`.
-   verify: that the controller pods can open port 8000, and the node pods' hosts port 2049, on the Qumulo cluster through your firewalls.
 
 4. **Check the certificate of the Qumulo cluster.** The chart verifies the certificate of the Qumulo cluster unless `qumulo.insecureSkipTlsVerify` is set, and the chart keeps that setting off by default.
    The chart's comment says a Qumulo cluster's own self-signed certificate can never verify.
    Qumulo documents how to install a signed certificate [[Q39]](https://docs.qumulo.com/administrator-guide/authentication-qumulo-core/installing-signed-ssl-certificate.html "Qumulo: Installing signed ssl certificate").
    A certificate from a private authority needs `qumulo.caBundle`, which the chart mounts on the controller only.
    You should now have a certificate whose name matches how the driver addresses the Qumulo cluster, and whose authority the controller trusts.
-   verify: that the controller connects to the REST API with the certificate as installed.
 
 5. **Create the API token and its role.** The driver reads its token from a Kubernetes Secret.
    See [Create an API token and a role with the provisioning privileges](../prepare-qumulo/qp1-create-an-api-token-and-a.md).
@@ -45,7 +42,6 @@ The examples use the Qumulo cluster `qumulo.acme.example.com`.
 7. **If you want snapshots, install the snapshot machinery.** The snapshot CRDs and the snapshot controller are shared by every CSI driver, an administrator installs them once, and the chart does not install them.
    The sidecar for snapshots is off until `sidecars.snapshotter.enabled` is set, because the controller pod cannot become ready without the CRDs.
    The chart's check is `kubectl get crd | grep snapshot`, which should list three CRDs, and `kubectl get pods -A | grep snapshot-controller`.
-   verify: the snapshot CRDs and controller on your Kubernetes cluster.
 
 8. **If you want replication, install csi-addons.** The sidecar for it is off until `sidecars.csiAddons.enabled` is set.
    See [Install csi-addons for replication](in11-install-csi-addons-for-replication.md), and for the Qumulo side [Add the five replication privileges](../prepare-qumulo/qp2-add-the-five-replication-privileges-on.md).

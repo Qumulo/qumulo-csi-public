@@ -4,7 +4,6 @@ description: Read how the Qumulo CSI driver runs in a Kubernetes cluster and rea
 type: howto
 areas: [chart, provisioning]
 requires: []
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 1/7 found; 2 link-only; 4 open
 ---
 
 # Understand how the driver works

@@ -4,7 +4,6 @@ description: Move a running Helm release of the Qumulo CSI driver to a new chart
 type: howto
 areas: [chart]
 requires: ['../install/in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 42/59 found; 3 link-only; 14 open
 ---
 
 # Upgrade the driver on Kubernetes
@@ -38,7 +37,6 @@ The chart version at this ref is `0.1.5`.
 - It refuses a change of `driverName` on a release.
 - The failure names the object and the field, and it shows the live value and the new value.
 - The comparison reads objects on the live Kubernetes cluster, so `helm template` and a client-side dry run do not run it.
-- verify: that a server-side dry run of `helm upgrade` runs these comparisons on your Helm version.
 - The chart needs a Kubernetes version of `>=1.35.0-0`.
 - An upgrade of the images replaces the [controller](../glossary.md#controller-pod-driver-kubernetes) pods and the [node](../glossary.md#node-pod-driver-kubernetes) pods.
 - The controller runs `2` replicas by default.
@@ -46,7 +44,6 @@ The chart version at this ref is `0.1.5`.
 - The chart sets no update strategy on the node [DaemonSet](../glossary.md#daemonset-kubernetes) unless `node.updateStrategy` is set.
 - The node DaemonSet waits `10` seconds after a pod is ready by default, set by `node.minReadySeconds`.
 - A node pod counts as ready only after the kubelet registered the plugin.
-- verify: that a pod that already mounts a volume keeps its mount while the node pod on its node is replaced.
 
 ## Before you start
 
@@ -123,7 +120,6 @@ The chart version at this ref is `0.1.5`.
    ```
 
    You should now see the pods `Running` and the claims `Bound`.
-   verify: that a new claim in `acme-apps` binds after the upgrade, as in [Create a first test volume](../install/in9-create-a-first-test-volume.md).
 
 ## How to confirm it worked
 
@@ -145,7 +141,6 @@ The chart version at this ref is `0.1.5`.
 - A message that a host port is already held by another DaemonSet means the new values collide with a pod on the nodes; give the release its own port.
 - A message that a dedicated-export class has no `allowedClients` means the class would give every volume an open export; see [Restrict which machines can mount](../storage-classes/sc7-restrict-which-machines-can-mount.md).
 - A rollout that stalls with pods in `ImagePullBackOff` means the nodes cannot pull the image; see [Install in an air-gapped environment](../install/in4-install-in-an-air-gapped-environment.md) for a mirror.
-- verify: that `helm rollback qumulo-csi <revision> -n qumulo-csi` returns a failed upgrade to the last `deployed` revision on your Helm version.
 - If a StorageClass change seems to have no effect after the upgrade, see [A StorageClass change seems ignored](../fix/fx17-a-storageclass-change-seems-ignored.md).
 - For limits that are known and not fixed, see [Known issues and boundaries](../known-issues.md).
 

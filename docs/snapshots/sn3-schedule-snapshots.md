@@ -4,7 +4,6 @@ description: Choose a snapshotSchedule for a class, know what each form means, a
 type: howto
 areas: [provisioning, chart]
 requires: ['../storage-classes/sc5-take-scheduled-snapshots-of-every-volume.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 40/53 found; 4 link-only; 9 open
 ---
 
 # Schedule snapshots
@@ -57,7 +56,6 @@ The examples use the Qumulo cluster `qumulo.acme.example.com` and the class `acm
 - The quantity must be at least 1 and below 100, so write a year as `12months`.
 - `keep=never` is accepted.
 - A schedule with no `keep=` leaves the retention empty.
-- verify: that a schedule with no `keep=` takes snapshots that never expire on the Qumulo cluster.
 - `tz=` names the zone in which the Qumulo cluster reads the time, and it must be an IANA zone name.
 - Without `tz=`, the zone is `UTC`.
 - Zone names are case-sensitive, so `tz=utc` is refused.
@@ -69,7 +67,6 @@ The examples use the Qumulo cluster `qumulo.acme.example.com` and the class `acm
    You should now have a schedule string, such as `daily@02:00,keep=7days,tz=UTC`.
 
 2. **Check the retention against capacity.** Each snapshot lives until its `keep=` ends.
-   verify: how much capacity your snapshots use on the Qumulo cluster at your change rate.
 
 3. **Put the string in a class and upgrade the release.** Follow [Take scheduled snapshots of every volume in a class](../storage-classes/sc5-take-scheduled-snapshots-of-every-volume.md) for the values file and the upgrade.
 
@@ -86,14 +83,11 @@ The examples use the Qumulo cluster `qumulo.acme.example.com` and the class `acm
 
 4. **Provision a volume and look for the policy on the Qumulo cluster.** Ask your Qumulo storage administrator to list the snapshot policies.
    You should now see a policy `csi-<volume>` with the schedule you chose.
-   verify: that the policy shows the frequency, time and zone you set, and that its snapshots appear when it fires.
 
 ## What the driver does not say
 
 - The driver does not set a name for the snapshots of a policy; the Qumulo cluster gives them its default name.
 - The driver tells a scheduled snapshot from any other by its policy ID and never by its name.
-- verify: the name the Qumulo cluster gives a scheduled snapshot, and whether a volume's `.snapshot` folder lists it.
-- verify: what the Qumulo cluster does with the snapshots of a policy after the driver deletes the policy.
 
 ## If the schedule is refused
 

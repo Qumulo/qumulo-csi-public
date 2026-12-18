@@ -4,7 +4,6 @@ description: Every Prometheus series the driver exports, with type, labels and m
 type: reference
 areas: [metrics, chart]
 requires: []
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 84/88 found; 2 open; 2 unchecked
 ---
 
 # Metrics

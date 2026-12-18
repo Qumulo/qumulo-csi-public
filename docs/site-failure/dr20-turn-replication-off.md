@@ -4,7 +4,6 @@ description: Take replication out in the order the chart requires, the VolumeRep
 type: howto
 areas: [replication, chart]
 requires: ['dr4-protect-selected-volumes.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 43/74 found; 3 link-only; 26 open; 2 unchecked
 ---
 
 # Turn replication off
@@ -35,7 +34,6 @@ For the terms, see the [glossary](../glossary.md).
 - Disable run from the side that holds the promoted copy removes both ends, because that side's end is the target end.
 - A frozen old source stays frozen: when the peer holds the writable copy, Disable keeps the freeze, so that the source does not become a second writable copy.
 - The controller log then warns that the freeze is kept, and says that if the directory stays read-only, you resync that side or re-enable and promote it.
-- verify: whether deleting the relationship lifts the freeze on the old source's directory.
 - If you want both sides off, fail back first; see [Fail back](dr15-fail-back.md).
 
 ## Steps
@@ -48,7 +46,6 @@ For the terms, see the [glossary](../glossary.md).
 
    You should now see the `VolumeReplication` of the side your workloads use as `Primary`.
 
-   verify: the columns that `kubectl` prints for a `VolumeReplication`.
 
    If the primary side's object is `Primary`, the peer holds a read-only replica, and steps 2 to 8 apply as written.
 
@@ -66,17 +63,14 @@ For the terms, see the [glossary](../glossary.md).
 
    You should now see no `VolumeReplication` left in the namespace.
 
-   verify: that deleting a [VolumeReplication](../glossary.md#volumereplication-csi-addons) is what makes csi-addons call Disable.
 
    The controller log carries the line `relationship removed on both arrays` for the Disable that removed both ends.
 
-   verify: the Qumulo side shows the relationship gone on both Qumulo clusters.
 
    If the peer does not answer, Disable on a side whose end is the source fails with `Unavailable`, and the next attempt runs once the peer answers.
 
    If the peer does not answer, Disable on a side whose end is the target removes only that end, and the peer's source end reads `ENDED` when it returns.
 
-   verify: that a `VolumeReplication` whose Disable fails stays in Terminating until a later attempt succeeds.
 
    If the peer answers but holds no end of the relationship, Disable is refused with `InvalidArgument`, and the message names the class parameters in lower case, `targetbasepath` and `targetserver`.
 
@@ -104,7 +98,6 @@ For the terms, see the [glossary](../glossary.md).
 
    For the values, see [Chart values: classes the chart creates](../reference/chart-values-classes.md).
 
-   verify: the container list of the controller pod after the upgrade.
 
    After the upgrade, set `allowClassRemoval` back to `false`, because it also turns off the check for StorageClasses and VolumeSnapshotClasses.
 
@@ -120,7 +113,6 @@ For the terms, see the [glossary](../glossary.md).
 
    If a class that the release uses loses its CRD first, Helm can no longer read the release's manifest, and every upgrade and rollback fails.
 
-   verify: how csi-addons was installed on your Kubernetes cluster, and the matching uninstall.
 
 6. **Remove the mirrored PV and PVC.** This step applies only if you ran the repoint tool's `mirror`, which wrote them for the DR side; the chart steps do not remove them.
 
@@ -131,21 +123,17 @@ For the terms, see the [glossary](../glossary.md).
    kubectl delete pv <mirrored-pv>
    ```
 
-   verify: that deleting the mirrored claim and its PV leaves the replica directory on the peer Qumulo cluster.
 
 7. **Remove the replica on the peer by hand.** The driver does not delete the replica directory, its export or its quota.
 
    Disable can also leave a marker snapshot whose name begins `csi-unpromoted-` on the replica's root, which expires after 30 days; see [Re-protect after a plain Disable](dr19-re-protect-after-a-plain-disable.md).
 
-   verify: whether the deleted directory's space stays held until that marker snapshot is deleted or expires.
 
-   verify: the Qumulo steps that remove the replica's export, quota and directory on the peer Qumulo cluster.
 
 8. **Confirm the series are gone.** When the driver removes a relationship, it retires that relationship's series.
 
    You should now see no `csi_qumulo_replication_recovery_point_age_seconds` series for the relationship; see [Metrics](../reference/metrics.md).
 
-   verify: what `csi_qumulo_volume_replication_protected` reads for the volume after the delete, and whether `QumuloCSIVolumeUnprotected` fires.
 
 ## If you also delete the volume
 

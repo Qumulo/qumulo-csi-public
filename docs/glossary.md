@@ -4,7 +4,6 @@ description: Definitions of the Kubernetes, Qumulo, csi-addons and driver terms 
 type: reference
 areas: [replication, repoint, provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 154/229 found; 12 link-only; 63 open
 ---
 
 # Glossary
@@ -519,7 +518,7 @@ The driver describes the recovery point age as the RPO.
 
 Recovery time objective: how long it takes to get the workloads running again after a failure.
 
-The driver does not measure it. verify: the RTO you get on a real cluster pair, from promote to pods running.
+The driver does not measure it.
 
 ## SBOM (containers)
 

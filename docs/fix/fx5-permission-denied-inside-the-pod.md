@@ -4,7 +4,6 @@ description: Match a permission denied error from a pod that writes to a Qumulo 
 type: troubleshooting
 areas: [provisioning, chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 14/27 found; 13 open
 ---
 
 # Permission denied inside the pod
@@ -48,7 +47,6 @@ The examples use the namespace `acme-apps`.
 - Cause: a pod that is not uid `0` is neither the owner nor in the owning group, so it cannot write when the mode is `0755` or tighter.
 - Fix: set `mountPermissions` to a mode that lets the pod's user write, or leave it at the default.
 - A class parameter cannot be changed on an existing class, so add a new class and move the workload; see [Change a class safely](../storage-classes/sc10-change-a-class-safely-knowing-what.md).
-- verify: whether changing the mode of an existing volume directory on the Qumulo cluster takes effect for a pod that already has it mounted.
 
 ## The pod sets an fsGroup that nothing applies
 
@@ -57,16 +55,13 @@ The examples use the namespace `acme-apps`.
 - Cause: with `None`, a workload that relies on `fsGroup` to gain write access does not get it, so the directory mode decides.
 - Fix: leave `mountPermissions` at a mode the pod can write, or set the chart value `fsGroupPolicy` to `File` for single-writer volumes only.
 - The chart refuses a value other than `None`, `File` or `ReadWriteOnceWithFSType`.
-- verify: the time the kubelet takes to walk a large volume at each pod start with `File`.
 
 ## A subPath directory is not writable
 
 - Cause: the kubelet creates a `subPath` directory itself, as root with mode `0755`, so a non-root pod does not own it.
-- verify: the owner and mode of a `subPath` directory the kubelet created on your Kubernetes version.
 - Fix: for a pod on a tightened volume, create the directory with an init container; see [Run as non-root and get file permissions right](../volumes/vo5-run-as-non-root-and-get.md).
 
 ## The mode is right but the write is still refused
 
 - Cause: an export an administrator made by hand may map the pod's uid to another identity.
 - Fix: read the export's identity mapping on the Qumulo cluster and compare it with the uid the pod runs as.
-- verify: the identity mapping that your own export applies to a pod's uid.

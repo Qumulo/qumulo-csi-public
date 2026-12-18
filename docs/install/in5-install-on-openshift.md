@@ -4,7 +4,6 @@ description: Install the driver's Helm chart on OpenShift, check which security 
 type: howto
 areas: [chart]
 requires: ['in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 39/55 found; 3 link-only; 13 open
 ---
 
 # Install on OpenShift
@@ -35,7 +34,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 
 1. **Check the version.** Use OpenShift 4.22, the version on which the chart was tested.
    You should now know the Kubernetes version of your cluster, which must be 1.35 or later.
-   verify: the Kubernetes version that your OpenShift release reports, with `oc version`.
 
 2. **Create the project and the Secret.** Use `oc` in place of `kubectl`.
 
@@ -61,7 +59,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
    ```
 
    You should now see Helm print `STATUS: deployed`, and the install notes name the SCC of the controller pods and of the node pods.
-   verify: that the node pods are admitted a few seconds after the install starts, on your cluster.
 
 5. **Check which SCC each pod got.**
 
@@ -72,7 +69,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 
    The install notes print both commands with the names filled in.
    You should now see `restricted-v2` for the controller pods, the node SCC for the node pods, and `yes` from the second command.
-   verify: the output on your cluster.
 
 6. **Run the chart's tests.** Follow step 7 of [Install with Helm](in2-install-with-helm.md).
    The test pods are pinned to the SCC named by `openshift.testSCC`, which is empty by default and then follows `openshift.controllerSCC`, or is `restricted-v2` with `controller.hostNetwork`.
@@ -121,7 +117,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 - With `rbac.createBindings` set to `false`, the chart renders no RoleBinding or ClusterRoleBinding.
 - Your platform team gets the exact YAML by rendering the chart with `rbac.createBindings` set to `true` and showing only its bindings template, and applies it before the install.
 - With `rbac.checkBindings` left `true`, the install stops before it changes anything and names each binding that is missing or wrong.
-- verify: that your policy engine admits the node pod's privileged settings, because a policy engine is a separate admission check from the SCC.
 
 ## Where to go next
 

@@ -4,7 +4,6 @@ description: Read which log levels the driver has, what it logs for each CSI cal
 type: howto
 areas: [chart, provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 24/28 found; 4 open
 ---
 
 # Know what the driver logs and how it keeps secrets out
@@ -49,8 +48,8 @@ The commands use the namespace `acme-apps`.
 - The node pods hold no Qumulo credentials, because the node service never calls the REST API.
 - With Kerberos, the chart says the driver never handles a credential, because the node uses the keytab of the host.
 
-verify: search a debug-level log from a real provisioning run on the Kubernetes cluster for the token value, and confirm it is absent.
-verify: confirm that no error text the driver builds from a Secret includes a value, because the code shows this only for the missing-key error.
+- **Check:** Search a debug-level log from a real provisioning run on the Kubernetes cluster for the token value, and confirm it is absent.
+- **Check:** Confirm that no error text the driver builds from a Secret includes a value, because the code shows this only for the missing-key error.
 
 ## 4. Change the verbosity
 
@@ -63,8 +62,10 @@ helm upgrade qumulo-csi ./qumulo-csi-driver-0.1.5.tgz -n acme-apps --reuse-value
   --set controller.logLevel=debug --set node.logLevel=debug
 ```
 
-verify: confirm the pods restart after the upgrade and that `rpc served` lines then appear in the logs.
+- **Check:** Confirm the pods restart after the upgrade and that `rpc served` lines then appear in the logs.
+
 The chart passes `--v=2` to the sidecars.
 The chart appends the `extraArgs` of a sidecar after its own flags, verbatim.
 The liveness probe sidecar does not take `extraArgs`.
-verify: confirm that a `--v` value in a sidecar's `extraArgs` overrides the `--v=2` the chart sets, and what each sidecar then logs, because sidecar logging is not driver code.
+
+- **Check:** Confirm that a `--v` value in a sidecar's `extraArgs` overrides the `--v=2` the chart sets, and what each sidecar then logs, because sidecar logging is not driver code.

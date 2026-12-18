@@ -4,7 +4,6 @@ description: Match a Kerberos volume that does not provision or does not mount t
 type: troubleshooting
 areas: [provisioning, chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 25/32 found; 7 open
 ---
 
 # Kerberos mounts fail
@@ -80,4 +79,3 @@ The examples use the namespace `acme-apps`.
 - Cause: without `rpc.gssd` on the host, a Kerberos mount fails at the GSS handshake.
 - The host's kernel resolves the upcall, so the daemon cannot run in the node pod.
 - Fix: run `rpc.gssd` on every node that can run a pod on a Kerberos volume.
-- verify: the error text that `mount.nfs` gives on a node with a keytab and no `rpc.gssd`, and which log shows it.

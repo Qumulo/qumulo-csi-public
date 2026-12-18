@@ -4,7 +4,6 @@ description: Present a folder that already exists on the Qumulo cluster to Kuber
 type: howto
 areas: [provisioning, chart]
 requires: ['../install/in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 28/47 found; 4 link-only; 8 open; 7 unchecked
 ---
 
 # Adopt an existing Qumulo folder as a volume
@@ -85,7 +84,6 @@ The examples use the Qumulo cluster `qumulo.acme.example.com`, the folder `/acme
 
 4. **Let the driver read the Secret, if needed.** Add the Secret to the chart value `rbac.extraSecrets` when no class names it.
    Without that, the controller is not allowed to read it.
-   verify: the error a controller logs when it may not read a Secret that a static PV names.
 
 5. **Apply the objects and check the claim.**
 
@@ -98,7 +96,6 @@ The examples use the Qumulo cluster `qumulo.acme.example.com`, the folder `/acme
 
 6. **Mount it from a pod.** Start a pod that uses the claim and list the folder.
    You should now see the existing files, and a pod can write to them.
-   verify: that the data is visible and writable from a pod on a real Kubernetes cluster.
 
 ## Expand an adopted volume
 

@@ -4,7 +4,6 @@ description: Match a snapshot or restore symptom, a controller pod that is not r
 type: troubleshooting
 areas: [provisioning, chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 29/44 found; 15 open
 ---
 
 # Snapshot and restore errors: missing CRDs, `OutOfRange`, `ResourceExhausted`
@@ -30,7 +29,6 @@ The examples use the namespace `qumulo-csi` for the driver and `acme-apps` for t
 - Check the controller pod: `kubectl -n qumulo-csi get pods -l app.kubernetes.io/component=controller`.
 - Read the claim's events: `kubectl -n acme-apps describe pvc acme-data-restored`.
 - Read the driver's own message: `kubectl -n qumulo-csi logs -l app.kubernetes.io/component=controller -c qumulo-csi-driver | tail -n 200`.
-- verify: that the event on the claim carries the driver's message, as it comes from the provisioner sidecar.
 
 ## The snapshot CRDs or the snapshot controller are missing
 
@@ -62,7 +60,6 @@ The examples use the namespace `qumulo-csi` for the driver and `acme-apps` for t
 - The driver sets both limits in code, and no StorageClass parameter moves them.
 - The driver does not retry this error: the claim stays `Pending`.
 - Fix: delete the `Pending` claim, then restore from a snapshot of a smaller tree.
-- verify: that deleting the claim clears the partial staged restore on a real Qumulo cluster.
 
 ## A restore that is still running is not an error
 

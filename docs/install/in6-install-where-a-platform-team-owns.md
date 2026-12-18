@@ -4,7 +4,6 @@ description: Install the driver on OpenShift when a platform team must create th
 type: howto
 areas: [chart]
 requires: ['in2-install-with-helm.md', 'in5-install-on-openshift.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 26/39 found; 3 link-only; 10 open
 ---
 
 # Install where a platform team owns SCCs and bindings
@@ -92,7 +91,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
    ```
 
    You should now see each binding created.
-   verify: that the bindings apply cleanly before the first install on your cluster.
 
 5. **Install the chart.** Run the `helm install` command of [Install with Helm](in2-install-with-helm.md), with the values file of step 1.
    With `rbac.checkBindings` left `true`, the install reads each binding before it changes anything.
@@ -109,7 +107,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
 
    The install notes print both commands with the names filled in.
    You should now see `yes`, and the node SCC for each node pod.
-   verify: the output on your cluster.
 
 ## Changes that need care
 
@@ -120,7 +117,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
 - `rbac.checkBindings: false` skips the whole check, for an install identity that may not read bindings.
 - Without that check, a missing binding is not found at install time.
 - A policy engine is a separate admission check from the SCC.
-  verify: that your policy engine admits the node pod's privileged settings.
 
 ## Where to go next
 

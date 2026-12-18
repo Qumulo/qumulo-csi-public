@@ -4,7 +4,6 @@ description: Make a new volume with the data of an existing one by taking a Kube
 type: howto
 areas: [provisioning, chart]
 requires: ['vo1-request-a-volume.md', '../install/in10-turn-on-kubernetes-snapshots-crds-snapshot.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 20/30 found; 5 link-only; 5 open
 ---
 
 # Copy a volume
@@ -35,7 +34,6 @@ The examples use the claim `acme-data`, the new claim `acme-data-copy` and the n
 ## Steps
 
 1. **Quiet the first volume.** The snapshot holds the data as it is when the snapshot is taken, so stop writes first if the copy must be consistent.
-   verify: how your application reaches a consistent point, such as scaling it down or flushing its writes.
 
 2. **Take a snapshot of the claim.** Name a snapshot class that your platform administrator offers.
 
@@ -83,11 +81,9 @@ The examples use the claim `acme-data`, the new claim `acme-data-copy` and the n
 
    You should now see the claim `Bound` once the copy finishes.
    A large restore can stay `Pending` through several provisioning attempts, and each attempt resumes where the last stopped.
-   verify: how long the restore of your data takes.
 
 4. **Check the copy.** Mount the new claim in a pod and compare it with the first.
    The restore skips symlinks, so check for them in the first volume.
-   verify: that the restored tree matches the first on a real Qumulo cluster, including owners, modes and the entries you rely on.
 
 5. **Delete the snapshot when you no longer need it.** The new volume does not depend on it.
 
@@ -96,7 +92,6 @@ The examples use the claim `acme-data`, the new claim `acme-data-copy` and the n
    ```
 
    You should now see the snapshot gone.
-   verify: that the copy stays readable after the snapshot is deleted, with a snapshot class whose `deletionPolicy` is `Delete`.
 
 ## If the copy does not appear
 

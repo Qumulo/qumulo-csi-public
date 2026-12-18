@@ -4,7 +4,6 @@ description: Decide whether a dedicated-export class needs NFSv4 on the Qumulo c
 type: howto
 areas: [provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 15/29 found; 4 link-only; 10 open
 ---
 
 # Turn on NFSv4 for dedicated exports
@@ -42,25 +41,20 @@ The examples use the Qumulo cluster `qumulo.acme.example.com`.
 1. **Check the exports above the class's folder.** List the exports of the Qumulo cluster and find any whose export name is a prefix of the class's `basePath`.
    For Acme, the dedicated class uses `/acme/dedicated`, so an export named `/` or `/acme` is in the way.
    You should now have a list of the exports that cover or sit above the folder.
-   verify: the export list on your Qumulo cluster.
 
 2. **Decide what happens to each export above the folder.** Qumulo's choices are to delete it, or to rename it so it is not a prefix of another export [[Q7]](https://docs.qumulo.com/administrator-guide/nfs/nfsv4.1-enabling-using.html "Qumulo: Nfsv4.1 enabling using").
    Deleting an export gives every live mount beneath it a stale file handle at once.
-   verify: which mounts sit beneath each export before you change it, and that the pods are drained.
 
 3. **Create the exports a shared-subdirectory class needs, if you have one.** A class that kept using the removed export needs its own export first; see [Export the base folder for the driver](qp3-export-the-base-folder-for-the.md).
    You should now see an export that covers each shared class's `basePath`.
 
 4. **Turn on NFSv4.1.** Qumulo's command is `qq nfs_modify_settings --enable-v4`, and Qumulo documents enabling it only through the `qq` CLI [[Q7]](https://docs.qumulo.com/administrator-guide/nfs/nfsv4.1-enabling-using.html "Qumulo: Nfsv4.1 enabling using").
    You should now see NFSv4 enabled in the output of `qq nfs_get_settings` [[Q7]](https://docs.qumulo.com/administrator-guide/nfs/nfsv4.1-enabling-using.html "Qumulo: Nfsv4.1 enabling using").
-   verify: the output of `qq nfs_get_settings` on your Qumulo cluster.
 
 5. **Let the API token read the NFS settings.** Add `PRIVILEGE_NFS_SETTINGS_READ` to the role behind the driver's token; see [Create an API token and a role with the provisioning privileges](qp1-create-an-api-token-and-a.md).
-   verify: that a class with `protocol: nfs4.1` provisions with the role as it stands.
 
 6. **Wait for the driver to re-read the settings.** The driver can keep answering from its earlier reading for up to five minutes.
    You should now see the claim become `Bound` on the next retry.
-   verify: the time from enabling NFSv4 to a bound claim on your Kubernetes cluster.
 
 ## If it goes wrong
 

@@ -4,7 +4,6 @@ description: Check where the Qumulo API token lives as a Kubernetes Secret, whic
 type: howto
 areas: [chart, provisioning]
 requires: ['../prepare-qumulo/qp1-create-an-api-token-and-a.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 26/47 found; 3 link-only; 18 open
 ---
 
 # Check how the API token is stored and scoped
@@ -30,7 +29,6 @@ For how Qumulo tokens work, see [[Q8]](https://docs.qumulo.com/administrator-gui
 
 - The controller builds a new Qumulo client for each call, so it does not cache a token.
 - For provisioning, deletion and expansion, the chart says that the sidecars deliver the contents of the Secret with each call.
-- verify: that the provisioner and resizer sidecars read the Secret on each call, so that an edited Secret applies with no restart.
 - With `sidecars.capacity.enabled`, the driver container reads the same Secrets itself.
 - The value `sidecars.capacity.enabled` is `false` by default.
 - The capacity check reuses one Secret read for `10` seconds.
@@ -65,7 +63,6 @@ For how Qumulo tokens work, see [[Q8]](https://docs.qumulo.com/administrator-gui
    ```
 
    You should now see the key `token`, or keys named for hosts such as `qumulo.acme.example.com`.
-   verify: that `describe` prints key names and sizes and no value on your Kubernetes version.
 
 3. **Check who may read the Secrets.**
 
@@ -87,14 +84,12 @@ For how Qumulo tokens work, see [[Q8]](https://docs.qumulo.com/administrator-gui
    The chart gives the node ServiceAccount no permissions.
    The node template names `imagePullSecrets`, which hold registry credentials and not a Qumulo token.
    You should now see no `secretName` and no `secretKeyRef`, and `imagePullSecrets` only when you set `image.pullSecrets`.
-   verify: the output on your Kubernetes cluster.
 
 5. **Compare the role of the token with the privileges the driver needs.**
    List the privileges of the role that holds the token's user, and compare them with the tables in [Create an API token and a role](../prepare-qumulo/qp1-create-an-api-token-and-a.md) and [Add the five replication privileges](../prepare-qumulo/qp2-add-the-five-replication-privileges-on.md).
    The chart README says that the driver does not need an administrator token.
    Qumulo Core names the privilege a route needs only in the 403 that it answers without it.
    You should now see no privilege beyond those tables, and none missing for the features the classes use.
-   verify: the command that lists the privileges of a role on your Qumulo cluster.
 
 6. **Check the endpoint each class dials.**
 

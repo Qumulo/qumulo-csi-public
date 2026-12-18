@@ -4,7 +4,6 @@ description: Find out which pods OpenShift refused and why, then correct the cha
 type: howto
 areas: [chart]
 requires: ['in5-install-on-openshift.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 11/29 found; 3 link-only; 15 open
 ---
 
 # Recover an install that admission refused
@@ -25,7 +24,6 @@ The examples use the release `qumulo-csi` in the project `qumulo-csi`.
 - Setting `openshift.assignControllerUID` to `true` leaves the fixed user ID out for any SCC name on OpenShift.
 - Setting `openshift.assignControllerUID` to `false` keeps the fixed user ID `65532` for any SCC name.
 - When admission refuses a pod, the DaemonSet or Deployment creates no pod, so its events hold the reason and no pod log exists.
-- verify: that `helm install` reports success while admission refuses the pods, on your Helm version.
 
 ## Steps
 
@@ -38,7 +36,6 @@ The examples use the release `qumulo-csi` in the project `qumulo-csi`.
 
    The chart's install notes print the first command with your names filled in.
    You should now see, for each pod that exists, the SCC that admitted it, and for each pod that does not exist, a `FailedCreate` event on the Deployment or the DaemonSet.
-   verify: the wording of the event on your OpenShift version.
 
 2. **Match the symptom.**
    - No node pods at all: go to step 3.
@@ -64,7 +61,6 @@ The examples use the release `qumulo-csi` in the project `qumulo-csi`.
    You should now see `yes`.
    When the chart creates the node SCC, it also creates the grant, and on a new project the pods can be refused for a few seconds until both are in effect.
    The DaemonSet retries.
-   verify: that the node pods are admitted within a minute or two on your cluster.
    When your cluster admin made the SCC (`openshift.nodeSCC.create` set to `false`), the admin must grant `use` of it to the node service account, and `openshift.nodeSCC.name` must name it exactly.
    The node SCC must allow a privileged container, the host network, host ports and host paths.
    The node service account is named `<fullname>-node`.
@@ -76,7 +72,6 @@ The examples use the release `qumulo-csi` in the project `qumulo-csi`.
    Set `openshift.assignControllerUID: true` so the chart leaves the fixed ID out.
    The `helm test` pods follow the same setting.
    When your cluster uses its own restricted SCC instead of `restricted-v2`, set `openshift.controllerSCC` to its name.
-   verify: that the controller pods are admitted after the change on your cluster.
 
 6. **Host networking with a restricted SCC.**
    With `controller.hostNetwork` on, the chart refuses to render when `openshift.controllerSCC` starts with `restricted`, because that SCC refuses host networking.
@@ -89,12 +84,10 @@ The examples use the release `qumulo-csi` in the project `qumulo-csi`.
    ```
 
    You should now see the controller pods and a node pod on each node running, each under the SCC from step 1.
-   verify: that an upgrade corrects the objects of a revision that failed part way, on your Helm version.
 
 8. **If the pods still carry the old settings, replace the objects.**
    Delete the controller Deployment, or the node DaemonSet, that still carries the failed revision's settings, and run the upgrade again.
    Deleting the controller Deployment stops provisioning, resize and snapshot calls until the new pods are ready.
-   verify: that mounted volumes and running workloads are not affected while the Deployment is gone.
 
 ## Where to go next
 

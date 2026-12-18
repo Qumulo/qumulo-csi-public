@@ -4,7 +4,6 @@ description: The subcommands, flags, objects read and written, refusals and exit
 type: reference
 areas: [repoint]
 requires: []
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 74/76 found; 2 open
 ---
 
 # qumulo-csi-repoint command

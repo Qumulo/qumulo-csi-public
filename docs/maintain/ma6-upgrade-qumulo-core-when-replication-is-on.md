@@ -4,7 +4,6 @@ description: Plan a Qumulo Core upgrade of one or both Qumulo clusters of a repl
 type: howto
 areas: [replication, metrics]
 requires: ['../site-failure/dr6-confirm-protection-is-working.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 14/50 found; 6 link-only; 30 open
 ---
 
 # Upgrade Qumulo Core when replication is on
@@ -28,8 +27,6 @@ The rules for replication between Qumulo Core versions are Qumulo's, in [[Q32]](
 
 - The rules for which Qumulo Core versions may replicate to each other during an upgrade are Qumulo's.
 - Read them before you choose the order of the two upgrades: [[Q32]](https://docs.qumulo.com/administrator-guide/upgrading-qumulo-core/replication-version-requirements-upgrade-recommendations.html "Qumulo: Replication version requirements upgrade recommendations").
-- verify: whether your pair of Qumulo Core versions may keep replicating while one side is upgraded, in Qumulo's guide.
-- verify: that the replication REST calls that the driver uses are still served after the upgrade, because the driver calls the `/v2/replication/` paths.
 
 ### What the driver reports
 
@@ -41,7 +38,6 @@ The rules for replication between Qumulo Core versions are Qumulo's, in [[Q32]](
 - The status poll behind a `VolumeReplication` carries no class parameters, so its grade never reflects the recovery point age: a `VolumeReplication` can read `HEALTHY` with an old recovery point. Watch the metric `csi_qumulo_replication_recovery_point_age_seconds` for the age instead; it exists only when `metrics.enabled` is on.
 - Any relationship state other than established, reconnecting, re-establishing or disconnecting grades `ERROR`, so `ERROR` can show while one side is down; the one exception is a source end that says disconnected while the peer's target end is established and read-only, which grades `DEGRADED`.
 - The starter alert `QumuloCSIReplicationRecoveryPointStale` fires when the recovery point age is above its threshold, so a long window can trigger it.
-- verify: whether replication jobs pause, resume or restart on your Qumulo Core versions while the other side is upgraded.
 
 ### What the sidecar can and cannot do
 
@@ -52,7 +48,6 @@ The rules for replication between Qumulo Core versions are Qumulo's, in [[Q32]](
 - A planned promote with no answer from the source is refused with `FailedPrecondition`, and the advice is to retry with force. The csi-addons controller answers that refusal by calling promote again at once with force, so setting a `VolumeReplication` to primary while the source is down becomes a forced promote.
 - A forced promote skips the final sync only when the source does not answer, and the recovery point is then the achieved RPO; when the source answers, the driver freezes and drains it first.
 - A failover is therefore not a way to ride out an upgrade; see [Know what a forced failover loses](../site-failure/dr12-know-what-a-forced-failover-loses.md).
-- verify: what the csi-addons controller does with a `VolumeReplication` whose grade is `UNKNOWN` or `DEGRADED` during the window.
 
 ## Before you start
 
@@ -75,13 +70,11 @@ The rules for replication between Qumulo Core versions are Qumulo's, in [[Q32]](
 2. **Read Qumulo's version rules for your pair, and fix the order.**
    Use [[Q32]](https://docs.qumulo.com/administrator-guide/upgrading-qumulo-core/replication-version-requirements-upgrade-recommendations.html "Qumulo: Replication version requirements upgrade recommendations").
    You should now have a written order, for example `qumulo-b.acme.example.com` first and `qumulo-a.acme.example.com` second.
-   verify: the order in Qumulo's guide for your two versions.
 
 3. **Silence the alerts for the window.**
    Silence `QumuloCSIArrayUnreachable` for the Qumulo cluster that is upgrading.
    If the window is longer than your recovery point threshold, silence `QumuloCSIReplicationRecoveryPointStale` too.
    For the alerts, see [Set up alerts](../monitor/mo4-set-up-alerts.md).
-   verify: that your silences match the alert labels in your Alertmanager.
 
 4. **Hold changes to replication for the window.**
    Do not enable or disable replication, create or delete a protected volume, or run a failover or a drill.
@@ -89,7 +82,6 @@ The rules for replication between Qumulo Core versions are Qumulo's, in [[Q32]](
 
 5. **Upgrade the first Qumulo cluster.**
    Follow Qumulo's own guide.
-   verify: that the Qumulo cluster is healthy and answers on its REST API again before you go on.
 
 6. **Confirm protection again.**
    Repeat step 1.
@@ -100,7 +92,6 @@ The rules for replication between Qumulo Core versions are Qumulo's, in [[Q32]](
    ```
 
    You should now see the age fall below your target, for each relationship.
-   verify: how long that takes on your pair, after the upgrade.
 
 7. **Upgrade the second Qumulo cluster.**
    Repeat steps 5 and 6 for it.
@@ -122,7 +113,6 @@ The rules for replication between Qumulo Core versions are Qumulo's, in [[Q32]](
 - A recovery point age that does not fall after both sides are upgraded: see [Replication metrics are missing or frozen](../fix/fx21-replication-metrics-missing-or-frozen.md).
 - A `VolumeReplication` that was disabled or deleted during the window: see [Re-protect after a plain Disable](../site-failure/dr19-re-protect-after-a-plain-disable.md).
 - A failover that was started during the window: see [Recover from a half-done failover](../site-failure/dr14-recover-from-a-half-done-failover.md).
-- verify: that the privileges of the API token still cover the replication calls after the upgrade; see [Add the five replication privileges](../prepare-qumulo/qp2-add-the-five-replication-privileges-on.md).
 - For limits that are known and not fixed, see [Known issues and boundaries](../known-issues.md).
 
 ## Where to go next

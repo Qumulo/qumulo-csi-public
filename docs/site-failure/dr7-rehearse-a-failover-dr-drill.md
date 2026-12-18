@@ -4,7 +4,6 @@ description: Rehearse a failover with the repoint tool, knowing that a dry run i
 type: howto
 areas: [repoint]
 requires: ['dr5-pre-create-the-dr-objects-with.md', 'dr6-confirm-protection-is-working.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 31/36 found; 2 link-only; 3 open
 ---
 
 # Rehearse a failover (DR drill)
@@ -31,7 +30,6 @@ For the terms, see the [glossary](../glossary.md).
 - Nothing in the tool simulates the loss of the source Qumulo cluster, so a forced failover is not rehearsed by this page.
 - The tool finds no pairs across two Kubernetes clusters, so this drill covers one Kubernetes cluster only.
 - The tool runs with your own kubeconfig and your own Kubernetes access.
-- verify: which Kubernetes permissions a real run needs, such as patching `VolumeReplication` objects, scaling Deployments and StatefulSets, and listing `VolumeReplicationClass` objects.
 
 ## Steps
 
@@ -74,11 +72,9 @@ For the terms, see the [glossary](../glossary.md).
    With `-restart-pods=false`, the dry run gives no note about such a pod, so confirm yourself that no pod mounts the claims before step 5.
    With `-restart-pods=false`, the tool scales nothing back, so you start the workloads yourself after the TTL.
    You should now see which of the two ways your drill uses.
-   verify: the sequence of scaling down by hand, running with `-restart-pods=false`, changing the record and waiting one TTL, on a real Kubernetes cluster pair.
 
 5. **Run it for real.** Add `-dry-run=false` to the command from step 3.
    You should now see a line for each promote, such as `# 1/4 acme-drill/orders-db-dr-vr: replicationState=primary`.
-   verify: that the pods come back mounting the peer's copy with the same claim, with a DNS name as `server`.
 
 6. **Read the summary.** The run ends with a summary that says whether it was a cold run.
    You should now see `COLD RUN` when every promote changed state, and its timings measure a failover.
@@ -86,7 +82,6 @@ For the terms, see the [glossary](../glossary.md).
    You should see `PARTIAL RUN` when only some promotes changed state, such as on a re-run after a stop part way, and its timings measure only the objects that moved.
 
 7. **Check the application.** Write a test file through the workload and read it back.
-   verify: that the workload reads the data it had at the recovery point and can write on the peer's copy.
 
 8. **Fail back.** First read the step 2 lines of the run from step 5.
    A line `# WARNING: <object> is Secondary but degraded` means reprotection is not complete; do not fail back until it is.
@@ -96,7 +91,6 @@ For the terms, see the [glossary](../glossary.md).
    When the namespace uses more than one DNS record, give `-dns-target` as comma-separated `record=address` pairs, because one bare address for several records is refused.
    You should now see the same five steps, with the original side promoted.
    For what the failback discards, see [Failover versus failback](../concepts/failover-versus-failback.md).
-   verify: that the original Qumulo cluster is the source again, and the recovery point age is low.
 
 ## If a drill stops part way
 

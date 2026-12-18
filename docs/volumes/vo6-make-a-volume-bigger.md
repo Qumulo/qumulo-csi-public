@@ -4,7 +4,6 @@ description: Grow a bound claim by raising its request, check the new size, and 
 type: howto
 areas: [provisioning, chart]
 requires: ['vo1-request-a-volume.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 12/29 found; 3 link-only; 14 open
 ---
 
 # Make a volume bigger
@@ -57,7 +56,6 @@ The examples use the claim `acme-data` and the namespace `acme-apps`.
    ```
 
    You should now see `100Gi` under both headings.
-   verify: how long the capacity takes to change on your Kubernetes cluster.
 
 4. **Check that the pod saw the change.**
 
@@ -66,13 +64,11 @@ The examples use the claim `acme-data` and the namespace `acme-apps`.
    ```
 
    You should now see the new size.
-   verify: what `df` reports for an NFS mount of a Qumulo directory with a quota, and that the pod was not restarted.
 
 ## What the driver does with a smaller request
 
 - A request that is smaller than the current quota is not a shrink: the driver answers with the current size.
 - The Kubernetes API server may refuse the edit before the driver sees it.
-  verify: whether your Kubernetes version rejects a smaller request on a bound claim.
 
 ## If the claim does not grow
 

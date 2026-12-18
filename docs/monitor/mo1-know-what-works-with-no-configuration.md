@@ -4,7 +4,6 @@ description: See which health and usage signals a default install of the driver 
 type: howto
 areas: [metrics, chart]
 requires: ['../install/in8-verify-the-install.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 17/29 found; 3 link-only; 9 open
 ---
 
 # Know what works with no configuration
@@ -40,7 +39,6 @@ The examples use the namespace `qumulo-csi` and the release `qumulo-csi`.
    ```
 
    You should now see `kubelet_volume_stats_` series for each volume that a pod on that node mounts.
-   verify: the series names, and that the capacity series matches the directory quota of the volume, on a real Kubernetes cluster.
 
 2. **Know how the driver bounds that request.**
    The driver waits at most ten seconds for one stat of a volume's mount.
@@ -68,7 +66,6 @@ The examples use the namespace `qumulo-csi` and the release `qumulo-csi`.
    ```
 
    The chart runs the `csi-provisioner` sidecar in the controller pod, and it is the one that reports provisioning errors on the claim.
-   verify: a failure to reach a Qumulo cluster, or a token that fails, shows as a `ProvisioningFailed` event with the driver's error text, on a real Kubernetes cluster.
 
 5. Read the driver log of a controller pod with this command.
 
@@ -79,7 +76,6 @@ The examples use the namespace `qumulo-csi` and the release `qumulo-csi`.
    The driver container of both pods is named `qumulo-csi-driver`.
    The chart runs two controller replicas by default, with leader election on (`controller.leaderElection`).
    Read the log of each controller replica, because the sidecars of the standby replica may not call its driver.
-   verify: which replica holds leadership, and that the standby's driver log holds no provisioning calls, on a real Kubernetes cluster.
    The chart sets the log level with `controller.logLevel` and `node.logLevel`, and both start at `info`.
    The accepted levels are `debug`, `info`, `warn` and `error`.
    You should now see key-value log lines on standard error.

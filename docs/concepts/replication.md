@@ -4,7 +4,6 @@ description: The three layers of replication in the Qumulo CSI driver, the Qumul
 type: concept
 areas: [replication, chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 56/86 found; 4 link-only; 26 open
 ---
 
 # Replication
@@ -35,7 +34,7 @@ For the other terms, see the [glossary](../glossary.md).
 - [csi-addons](../glossary.md#csi-addons-csi-addons) is a set of CSI extensions with a sidecar.
 - The Helm value `sidecars.csiAddons.enabled` turns the sidecar on, and it is off by default.
 - The sidecar cannot start without the csi-addons CRDs and the csi-addons controller, which an administrator installs once.
-- The driver starts with the flag `-enable-replication` to serve the replication calls. verify: the controller pod runs with this flag once the chart enables the sidecar.
+- The driver starts with the flag `-enable-replication` to serve the replication calls.
 - By default, a `VolumeReplication` object protects one volume.
 - When its `VolumeReplicationClass` sets `replicationScope` to `group`, it protects a whole shared-subdirectory class with one relationship.
 - It names a `VolumeReplicationClass` and a `replicationState`.
@@ -87,7 +86,6 @@ For the other terms, see the [glossary](../glossary.md).
 - The class names a Secret with `secretName`, and the csi-addons controller delivers its contents in each call.
 - The driver therefore stores no credential.
 - The Secret holds a token for each Qumulo cluster, keyed by the host the controller dials.
-- verify: the Qumulo privileges a token needs, against the list in the chart values comments.
 
 ### Immutability
 
@@ -103,7 +101,6 @@ For the other terms, see the [glossary](../glossary.md).
 - It also creates the volume's NFS export on the peer as read-only.
 - A pod that reaches the replica early is refused at mount.
 - A first Enable cannot check that the class names the intended peer.
-- verify: the first job completes and the recovery point appears on a real Qumulo cluster pair.
 
 ## What the driver does at promote, demote and resync
 

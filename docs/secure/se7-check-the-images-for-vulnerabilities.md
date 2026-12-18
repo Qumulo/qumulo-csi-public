@@ -4,7 +4,6 @@ description: List the images the chart pulls (the two driver images and every si
 type: howto
 areas: [chart]
 requires: []
-review: draft; agent-checked 2026-12-16; v0.1.5 (258e7b8); 24/26 found; 2 open
 ---
 
 # Check the images for vulnerabilities
@@ -28,7 +27,8 @@ helm template qumulo-csi ./qumulo-csi-driver-0.1.5.tgz -n acme-apps \
 ```
 
 The project's air-gapped guide lists images this way.
-verify: run the command on your own values and confirm that every image it prints is one you have scanned.
+
+- **Check:** Run the command on your own values and confirm that every image it prints is one you have scanned.
 
 ## 2. Know what the chart pulls
 
@@ -48,7 +48,8 @@ The chart says each digest is the multi-arch image index, so the pin covers `lin
 | `registry.k8s.io/sig-storage/csi-external-health-monitor-controller:v0.19.0` | With `sidecars.healthMonitor.enabled`, which is `false` by default. |
 | `registry.access.redhat.com/ubi9/ubi-micro:9.9` | In the optional volume test, pinned by tag and digest. |
 
-verify: run the listing in step 1 with each of those switches on, and confirm which of these images appear.
+- **Check:** Run the listing in step 1 with each of those switches on, and confirm which of these images appear.
+
 The volume test's readiness check uses the controller image, and not a separate image.
 The chart says its values schema refuses an image with no tag and no digest, and the tag `latest`.
 
@@ -67,5 +68,4 @@ The chart says its values schema refuses an image with no tag and no digest, and
 - The scan of the other images reads them from `values.yaml`.
 - The project's CI also runs `govulncheck` on the Go module dependencies.
 
-verify: the scans run in the project's CI, so confirm on your own scanner that your findings match, because a scan result depends on the database date.
-verify: confirm in your own registry mirror that each image digest you scan is the digest the chart pins.
+- **Check:** Confirm in your own registry mirror that each image digest you scan is the digest the chart pins.

@@ -4,7 +4,6 @@ description: Plan a maintenance window on a Qumulo cluster that the driver serve
 type: howto
 areas: [chart, provisioning, metrics]
 requires: ['../install/in8-verify-the-install.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 29/64 found; 4 link-only; 31 open
 ---
 
 # Do planned maintenance on a Qumulo cluster
@@ -40,19 +39,16 @@ What Qumulo Core does during maintenance is outside the driver; see Qumulo's own
 - A DNS timeout, a refused connection or an I/O timeout is not treated that way, because a Qumulo cluster that restarts answers like that.
 - An answer of 500 or above from the Qumulo cluster is also `Unavailable`.
 - A volume expansion and a list of snapshots by source answer an outage with `Unavailable` too.
-- verify: how long a `CreateVolume` for a new claim waits during a rolling upgrade of Qumulo Core, and that the claim binds once the Qumulo cluster answers.
 
 ### Mounts and unmounts on the nodes
 
 - A class that sets no `mountOptions` gets `hard` and `timeo=600`.
 - A class that sets `mountOptions` replaces that default whole, and the chart adds no `hard` to it.
 - A `hard` mount blocks I/O until the Qumulo cluster answers, which is what `hard` means.
-- verify: that a pod with a mounted volume resumes its I/O after the window, on your Qumulo Core version and mount options.
 - A new mount is bounded to 90 seconds per `mount` call, so the kubelet gets an error it can retry.
 - A health check of a mount gives up after 10 seconds and reports `MountUnresponsive`.
 - A plain unmount is given 30 seconds, and `node.unmountTimeout` changes that when set.
 - After that the node plugin tries `umount -f` and then `umount -l`, when the Qumulo cluster fails a bounded check or the error names an unresponsive server.
-- verify: on a test Kubernetes cluster, that a pod deleted during an outage leaves no mount on the node.
 
 ### Monitoring
 
@@ -98,7 +94,6 @@ What Qumulo Core does during maintenance is outside the driver; see Qumulo's own
 
 3. **Silence the unreachable alert for the window.**
    Create the silence in your Alertmanager for `QumuloCSIArrayUnreachable` on the cluster label that names `qumulo.acme.example.com`.
-   verify: that the alert and its labels match your silence, in your Alertmanager.
 
 4. **Hold changes to volumes during the window.**
    Do not create, delete, expand or snapshot volumes on the classes of this Qumulo cluster until the window ends.
@@ -106,7 +101,6 @@ What Qumulo Core does during maintenance is outside the driver; see Qumulo's own
 
 5. **Run the maintenance on the Qumulo cluster.**
    Follow Qumulo's own guide for the task.
-   verify: which address of `qumulo.acme.example.com` keeps answering while one Qumulo node restarts, because that decides whether `hard` mounts pause or continue.
 
 6. **Check that the driver can reach the Qumulo cluster again.**
    The first call after the maintenance closes the pause; the controller makes one when a claim or a snapshot needs it.
@@ -116,7 +110,6 @@ What Qumulo Core does during maintenance is outside the driver; see Qumulo's own
    ```
 
    You should now see the value `1` for `qumulo.acme.example.com`, once a call has been made.
-   verify: the value in your Prometheus after the window.
 
 7. **Check the workloads and the claims.**
 
@@ -140,7 +133,6 @@ What Qumulo Core does during maintenance is outside the driver; see Qumulo's own
 ## What can go wrong
 
 - A pod whose I/O does not resume after the window: read the node's log and the mount state before you restart anything.
-  verify: with `kubectl -n qumulo-csi logs` on the node pod of that node.
 - Claims that stay `Pending` with an event naming `Unavailable` mean the Qumulo cluster did not answer yet; they bind after it does.
 - Replication metrics that stay missing or frozen after the window: see [Replication metrics are missing or frozen](../fix/fx21-replication-metrics-missing-or-frozen.md).
 - A planned failover that was refused: see [Recover from a half-done failover](../site-failure/dr14-recover-from-a-half-done-failover.md).

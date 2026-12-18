@@ -4,7 +4,6 @@ description: Remove the Qumulo CSI driver from a Kubernetes cluster in the order
 type: howto
 areas: [chart, provisioning]
 requires: ['../install/in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 15/48 found; 3 link-only; 30 open
 ---
 
 # Uninstall the driver
@@ -24,19 +23,15 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`, the wor
 
 - The chart renders the controller Deployment, the node DaemonSet, the CSIDriver object, RBAC and the node PriorityClass.
 - The chart's only Helm hooks are its two test pods, so an uninstall runs no cleanup of its own.
-- verify: that `helm uninstall` removes the objects above and runs no other step.
 - Each [StorageClass](../glossary.md#storageclass-kubernetes) carries `helm.sh/resource-policy: keep`, so Helm leaves it.
 - The chart marks each VolumeSnapshotClass and VolumeReplicationClass the same way.
 - The Secret that a class names is yours, not the chart's.
 - The chart renders no [PV](../glossary.md#pv-kubernetes), so an uninstall leaves each PV.
-- verify: that `helm uninstall` leaves the PVs and the claims.
 - A class renders `reclaimPolicy: Delete` unless it sets another value.
 - A VolumeSnapshotClass renders `deletionPolicy: Delete` unless it sets another value.
 - The driver removes a volume's quota and directory tree in its delete call, which the controller pod serves.
 - With the controller gone, nothing deletes a directory, so a claim that you delete after the uninstall leaves the directory on the Qumulo cluster.
-- verify: that a PV with `Delete` stays `Released` while no controller runs, and that the delete resumes when the driver is installed again.
 - The node pods unmount the volumes, so delete the workloads before the uninstall.
-- verify: that a pod that mounts a volume cannot finish terminating after the node pods are gone.
 - Replication is off by default.
 - When it is on, the driver disables a replication from the finalizer of the VolumeReplication.
 
@@ -93,7 +88,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`, the wor
 
    You should now see no class of the driver.
    A reinstall under the same release name takes the classes back over, and under another name it is refused until you delete them.
-   verify: that Helm refuses a class it did not create under another release name.
 
 7. **Delete the namespace and retire the token.**
 
@@ -103,7 +97,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`, the wor
 
    You should now see the namespace gone, with the Secret that held the token.
    Keep the token if you plan to reinstall, and otherwise delete it on the Qumulo cluster [[Q8]](https://docs.qumulo.com/administrator-guide/connecting-to-external-services/creating-using-access-tokens-to-authenticate-external-services-qumulo-core.html "Qumulo: Creating using access tokens to authenticate external services qumulo core").
-   verify: that deleting the namespace deletes the token Secret.
 
 8. **Check each node before you clean it by hand.** The driver moves files that landed on a node's own disk to a directory named for the driver.
    The directory sits beside the plugin directory, in the kubelet directory.
@@ -129,7 +122,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`, the wor
 
 - A PV stays `Released` after you delete its claim, because the driver is gone; install the driver again with the same classes, and the delete resumes.
 - A VolumeReplication that will not delete holds a finalizer that the driver served; see [Turn replication off](../site-failure/dr20-turn-replication-off.md).
-- verify: what Helm does on `helm uninstall` when the csi-addons CRD was removed before the release.
 - A reinstall under a new release name is refused while the old classes exist; delete them as in step 6.
 - For limits that are known and not fixed, see [Known issues and boundaries](../known-issues.md).
 

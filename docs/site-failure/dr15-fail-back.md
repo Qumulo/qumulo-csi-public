@@ -4,7 +4,6 @@ description: Move the workloads of one namespace back to the original Qumulo clu
 type: howto
 areas: [repoint, replication, metrics]
 requires: ['dr8-fail-over-one-kubernetes-cluster-dns.md', 'dr6-confirm-protection-is-working.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 66/90 found; 2 link-only; 22 open
 ---
 
 # Fail back
@@ -33,7 +32,6 @@ For the terms, see the [glossary](../glossary.md).
 | Scale the owners back | `failback`, step 4 | After the DNS step |
 | Check that the reprotect is healthy and that nothing was lost on the original side | You | Before the failback |
 
-verify: the csi-addons controller runs a resync after a demote only when `autoResync` is true [[R2]](https://pkg.go.dev/github.com/csi-addons/kubernetes-csi-addons@v0.15.1/api/replication.storage/v1alpha1 "Go packages: V1alpha1").
 
 - You do not set a resync or a promote by hand: `failover` demoted the original side with automatic resync, so csi-addons resyncs it, and `failback` promotes it and demotes the peer the same way.
 - The reprotect cannot finish by itself when the peer refuses to reverse the relationship.
@@ -42,7 +40,6 @@ verify: the csi-addons controller runs a resync after a demote only when `autoRe
 - The failback promote is planned when the peer answers: the driver [freezes](../glossary.md#freeze-driver) the peer's copy and drains it to the original side before it makes the original writable.
 - If the peer does not answer, the failback promote takes the forced path; see [Know what a forced failover loses](dr12-know-what-a-forced-failover-loses.md).
 
-verify: how to make the csi-addons controller send a resync with force for one `VolumeReplication`.
 
 ## What healthy means here
 
@@ -59,7 +56,6 @@ The original side is ready to be promoted when the reprotect has finished, and f
 - The status request carries no class parameters, so the grade does not judge the recovery point age.
 - **The recovery point age.** With `metrics.enabled`, `csi_qumulo_replication_recovery_point_age_seconds` for the relationship shows the time since the original side's last recovery point; compare it with the normal range of the replication mode.
 
-verify: which `VolumeReplication` conditions and fields the csi-addons controller sets from the driver's resync and grade.
 
 If you run `failback` while the original side is still a source whose peer holds the writable copy, the driver refuses to promote it and says to set it to secondary and resync.
 
@@ -94,7 +90,6 @@ The run then stops at that promote, and step 0 has already scaled the workloads 
 
    You should now see an age for the relationship within the normal range of its [replication mode](../evaluate/ev9-choose-a-replication-mode-and-the.md).
 
-   verify: the relationship's series keeps its `relationship_id` after the reverse, with the original Qumulo cluster's end reported as the target.
 
 3. **Check that nothing was lost on the original side.** Read the summary of the failover run for a demote that `DID NOT COMPLETE`, and recall whether the failover was forced.
 
@@ -104,7 +99,6 @@ The run then stops at that promote, and step 0 has already scaled the workloads 
 
    Read the snapshot's own expiration rather than counting the retention from the failover.
 
-   verify: how to list and read a revert snapshot on a real Qumulo cluster, and whether it holds any change against the recovery point.
 
 4. **Decide who points the DNS record back.** The tool cannot derive the original's address, because on a failback the promoted side's `server` is the record itself.
 
@@ -147,7 +141,6 @@ The run then stops at that promote, and step 0 has already scaled the workloads 
 
    For an IP-named class, the plan lists the claims `switch` must rebind and does not move them.
 
-   verify: how to move pods from the mirrored claim back to the original claim for an IP-named class.
 
 6. **Run it for real.** Add `-dry-run=false` to the command from step 5.
 
@@ -173,7 +166,6 @@ The run then stops at that promote, and step 0 has already scaled the workloads 
 
    The peer's resync discards writes made there after the recovery point and leaves a revert snapshot on the peer.
 
-   verify: a pod recreated after the TTL mounts the original Qumulo cluster through the same claim, and the recovery point age returns to its normal range.
 
 ## Where to go next
 

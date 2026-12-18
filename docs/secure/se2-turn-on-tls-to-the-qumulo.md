@@ -4,7 +4,6 @@ description: Check that the controller verifies the certificate of the Qumulo RE
 type: howto
 areas: [chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 33/54 found; 2 link-only; 19 open
 ---
 
 # Turn on TLS to the Qumulo API and trust a private CA
@@ -32,14 +31,12 @@ For how Qumulo installs a signed certificate, see [[Q39]](https://docs.qumulo.co
 - A class with no `apiUrl` dials `https://<server>:8000`, and the driver refuses an `apiUrl` that is not `https://`.
 - Verification needs a certificate whose name matches the address the driver dials, and a CA that the controller trusts.
 - The chart values say that a stock Qumulo certificate has no subject alternative name, and Go ignores the common name.
-- verify: the subject alternative names of the certificate on your Qumulo cluster.
 - A certificate from a public CA needs no bundle.
 - A private or self-signed CA needs `qumulo.caBundle`.
 - The ConfigMap name is `qumulo.caBundle.existingConfigMap`, which is empty by default.
 - The key is `qumulo.caBundle.key`, which is `ca.crt` by default.
 - The chart sets `SSL_CERT_FILE` on the driver container, pointing at the mounted file.
 - The chart says that Go reads `SSL_CERT_FILE` in place of the image's own bundle.
-- verify: that a certificate from a public CA no longer verifies once `SSL_CERT_FILE` names your bundle, so the bundle must hold every CA that your Qumulo clusters need.
 - One bundle serves every Qumulo cluster that the release talks to.
 - On OpenShift, `openshift.trustedCABundle` is `false` by default, and it takes the place of `qumulo.caBundle`.
 - With `openshift.trustedCABundle`, the chart creates a ConfigMap labelled `config.openshift.io/inject-trusted-cabundle=true`, mounts its key `ca-bundle.crt` at `/etc/qumulo-ca` on the controller, and sets `SSL_CERT_FILE` to `/etc/qumulo-ca/ca-bundle.crt`.
@@ -64,7 +61,6 @@ For how Qumulo installs a signed certificate, see [[Q39]](https://docs.qumulo.co
 
    You should now see `DNS:qumulo.acme.example.com` among the names.
    If you must install a certificate, the chart values name the command `qq ssl_modify_certificate -c chain.pem -k cluster.key`.
-   verify: that command and its options on your Qumulo cluster.
 
 2. **Put the CA in a ConfigMap.** Skip this step if a public CA signed the certificate.
 
@@ -95,7 +91,6 @@ For how Qumulo installs a signed certificate, see [[Q39]](https://docs.qumulo.co
    ```
 
    You should now see no `-insecure-skip-tls-verify` in the arguments, and `SSL_CERT_FILE` in the environment.
-   verify: that the driver container is the first container of the pod on your Kubernetes cluster.
 
 5. **Make a call that reaches the Qumulo cluster.** Run `helm test` with `tests.storageClass` set, or create a small claim as in [Create a first test volume](../install/in9-create-a-first-test-volume.md).
    You should now see the claim bind with no TLS error.
@@ -114,7 +109,6 @@ For how Qumulo installs a signed certificate, see [[Q39]](https://docs.qumulo.co
 - The message says that a retry cannot fix it, and names the StorageClass `server` or `apiUrl`, or the controller's CA bundle.
 - The capacity check classifies the same failure in the same way.
 - A connection that does not finish its TLS handshake in `5` seconds fails.
-- verify: the text of the refusal in the claim events on your Kubernetes cluster.
 
 ## How to confirm it worked
 

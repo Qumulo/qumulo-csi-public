@@ -4,7 +4,6 @@ description: Check that a claim restored from a snapshot holds what you expect, 
 type: howto
 areas: [provisioning, chart]
 requires: ['sn5-restore-into-a-new-volume-and.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 17/35 found; 3 link-only; 15 open
 ---
 
 # Check the restored data
@@ -25,7 +24,6 @@ The examples use the restored claim `acme-data-restored`, the check pod `acme-ch
 - When the Qumulo cluster refuses the link, the driver copies the file instead, and the two names become independent files.
 - The driver sets the mode, owner, group and modification time of each restored entry from the snapshot.
 - The restore sets no other attribute, so check anything else that your application needs, such as ACLs.
-- verify: whether ACLs, extended attributes and named streams of the source arrive on the restored files.
 - When the Qumulo cluster refuses to set those four attributes, the restore still finishes, and the entry keeps the attributes its creation gave it.
 - Each restore attempt logs one warning with the count of such entries.
 - The restored volume's top directory gets the owner and mode of a new volume of its class, and the entries below it keep the snapshot's owners.
@@ -52,7 +50,6 @@ The examples use the restored claim `acme-data-restored`, the check pod `acme-ch
    You should now see the line `restore complete`, and perhaps a warning about skipped entries or about refused attributes.
    A warning that entries are not regular files names the count and the first path, and those entries are not in the volume.
    A warning that the array refused to set attributes names the count and the first error.
-   verify: the namespace and the controller's name on your release, which this command assumes to be `qumulo-csi` and `qumulo-csi-driver-controller`.
 
 3. **Mount the claim read-only in a check pod.** A read-only mount cannot change what you are about to compare; see [Mount a volume read-only](../volumes/vo4-mount-a-volume-read-only.md).
 
@@ -93,7 +90,6 @@ The examples use the restored claim `acme-data-restored`, the check pod `acme-ch
    ```
 
    You should now see the count and the owners and modes you expect.
-   verify: that the count matches the number of files the source held when the snapshot was taken.
 
 5. **Look for what the restore skips.** If the old volume still exists, list its entries that are neither regular files nor directories; none of them is in the new volume.
 

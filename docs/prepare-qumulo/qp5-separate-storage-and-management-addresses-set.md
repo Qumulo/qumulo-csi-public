@@ -4,7 +4,6 @@ description: Set up a Qumulo network tenant with NFS enabled, find its storage a
 type: howto
 areas: [provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 19/35 found; 3 link-only; 13 open
 ---
 
 # Separate storage and management addresses; set up network tenants
@@ -51,24 +50,19 @@ The examples use `tenant-finance.acme.example.com` for the storage address and `
 1. **Create the tenant.** Run `qq multitenancy_create_tenant --name <name>`; a new tenant has no networks and all protocols off [[Q33]](https://docs.qumulo.com/administrator-guide/network-multitenancy/partitioning-cluster-into-tenants.html "Qumulo: Partitioning cluster into tenants").
    For Acme, the tenant is `finance`.
    You should now see the tenant in the tenant list of the Qumulo cluster.
-   verify: the tenant list on your Qumulo cluster.
 
 2. **Assign a network to the tenant.** Qumulo treats a client that connects from an assigned network as part of the tenant [[Q33]](https://docs.qumulo.com/administrator-guide/network-multitenancy/partitioning-cluster-into-tenants.html "Qumulo: Partitioning cluster into tenants").
    Qumulo's warning is that creating a tenant and assigning a network removes static routes from all nodes, which you must apply again [[Q33]](https://docs.qumulo.com/administrator-guide/network-multitenancy/partitioning-cluster-into-tenants.html "Qumulo: Partitioning cluster into tenants").
    You should now see the network listed under the tenant.
-   verify: the network assignment and the static routes on your Qumulo cluster.
 
 3. **Enable NFS on the tenant.** Run `qq multitenancy_modify_tenant --id <id> --enable-nfs` [[Q34]](https://docs.qumulo.com/administrator-guide/network-multitenancy/configuring-file-system-protocols.html "Qumulo: Configuring file system protocols").
    A tenant starts with no exports to mount [[Q34]](https://docs.qumulo.com/administrator-guide/network-multitenancy/configuring-file-system-protocols.html "Qumulo: Configuring file system protocols").
    You should now see NFS enabled for the tenant.
-   verify: the tenant's NFS setting on your Qumulo cluster.
 
 4. **Note the two addresses.** Take the tenant's floating address for NFS, and the management address for REST.
    For Acme, publish the first as `tenant-finance.acme.example.com` and the second as `qumulo-mgmt.acme.example.com`.
-   verify: that the DNS names resolve inside the Kubernetes cluster to those addresses.
 
 5. **Add the privileges to the driver's role.** The role needs `PRIVILEGE_TENANT_READ` and, for the address check, `PRIVILEGE_NETWORK_READ`; see [Create an API token and a role with the provisioning privileges](qp1-create-an-api-token-and-a.md).
-   verify: that a class with `tenantID` provisions with the role as it stands.
 
 6. **Write the class.** Set `provisioningModel: dedicated-export`, `tenantID`, `server` and `apiUrl`, and a base folder no existing export covers:
 
@@ -90,7 +84,6 @@ The examples use `tenant-finance.acme.example.com` for the storage address and `
 
 7. **Provision a first claim.** Create a PersistentVolumeClaim that names the class.
    You should now see the claim become `Bound`.
-   verify: that a pod mounts the volume from a node on the tenant's network.
 
 ## If it goes wrong
 

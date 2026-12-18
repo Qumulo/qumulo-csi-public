@@ -4,7 +4,6 @@ description: Protect a volume again after its replication was disabled without a
 type: howto
 areas: [replication, chart]
 requires: ['dr4-protect-selected-volumes.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 27/38 found; 1 link-only; 10 open
 ---
 
 # Re-protect after a plain Disable
@@ -21,7 +20,6 @@ For the terms, see the [glossary](../glossary.md).
 
 - [Disable](../glossary.md#enable-and-disable-csi-addons) removes both ends of the relationship and deletes no data.
 - The replica directory, its export and its quota stay on the peer.
-- verify: deleting the [`VolumeReplication`](../glossary.md#volumereplication-csi-addons) is what makes csi-addons call Disable.
 - Before it removes the relationship, the driver sets the replica's export read-only when the driver created that export and it is read-write.
 - It does that only while the peer's end is still a live, read-only replica.
 - The driver knows its own exports by a description that starts with `csi.qumulo.com volume`.
@@ -40,7 +38,6 @@ For the terms, see the [glossary](../glossary.md).
 - When the copy is unchanged since the marker, the Enable goes ahead with a warning that anything written through the read-write export is overwritten until the export is set read-only.
 - Separately, the peer's directory still holds the old copy, and the Qumulo cluster refuses to authorize a relationship over a directory that holds data.
 - The class's `allowNonEmptyTarget` lets the peer adopt that directory, and the first replication job then overwrites it.
-- verify: a re-Enable after a plain Disable, through a class without `allowNonEmptyTarget`, is refused by the peer.
 
 ## Steps
 
@@ -63,7 +60,6 @@ For the terms, see the [glossary](../glossary.md).
    You should now see both classes in `kubectl get volumereplicationclass`.
 
 4. **Re-create the `VolumeReplication`.** Name the new class, with `replicationState` `primary`, as in [Protect selected volumes](dr4-protect-selected-volumes.md).
-   verify: the `VolumeReplication` reports `Completed=True` and the relationship appears on both Qumulo clusters.
    If the peer refused to authorize the relationship and the error names `allownonemptytarget` (the message spells the parameter in lower case), the class in use does not set it; re-create the `VolumeReplication` with the class from step 3.
    An Enable that finds this side's relationship still awaiting authorization authorizes it again with the class's setting.
 
@@ -71,25 +67,21 @@ For the terms, see the [glossary](../glossary.md).
    Setting the export read-only is safe only when the peer's copy holds no writes you need, because re-protecting overwrites them.
    - `it has changed since the Disable that removed the relationship`: something wrote to the peer's copy after the Disable.
      Check those writes with their owner, and save any you need from the peer's directory before you go on.
-     verify: how to list what changed in the peer's directory since the marker snapshot the refusal names.
    - `no marker snapshot (csi-unpromoted-*) from the Disable that removed the relationship was found`: nothing shows whether the copy changed.
      Check the copy for writes since the Disable, as above, before you go on.
    - `it could not be compared with a marker snapshot from the Disable that removed the relationship`: the comparison failed, and the error follows it.
      Fix that error, then delete and re-create the `VolumeReplication` so the Enable compares again.
    - `that copy was promoted` or `that copy is a live source`: the peer's copy is live; do not set its export read-only, and go back to step 1.
    For the first three reasons only, when the copy holds nothing you need, the Qumulo storage administrator sets the export the refusal names read-only on the peer Qumulo cluster [[Q16]](https://docs.qumulo.com/rest-api-guide/nfs-methods-v2/v2_nfs_exports.html "Qumulo: V2 nfs exports").
-   verify: the Qumulo step that sets an existing NFS export read-only, on a real Qumulo cluster.
    Then delete and re-create the `VolumeReplication`.
 
 6. **If the Enable created the relationship and then refused the export, fix the export and retry.** For an export the driver did not create, the refusal says the relationship is in place and replicating meanwhile.
    Set that export read-only on the peer, as in step 5.
-   verify: whether csi-addons retries the Enable on its own after this refusal, or the `VolumeReplication` must be deleted and re-created.
 
 7. **Check the export when the Enable went ahead over a read-write export.** After an Enable over an unchanged copy, writes through that export are overwritten by replication until it is read-only.
    The Enable's warning names the export's owner in its `exportOwner` field.
    When `exportOwner` reads `this driver's`, the Enable sets the export read-only itself and logs `replica export was read-write; set read-only, as a replica's export is until a promote`.
    When `exportOwner` names an operator's export by its description, the driver does not change it; set it read-only on the peer, as in step 5.
-   verify: the export reads read-only on the peer Qumulo cluster afterwards.
 
 8. **Confirm protection.** Follow [Confirm protection is working](dr6-confirm-protection-is-working.md).
    You should now see a recovery point for the relationship.

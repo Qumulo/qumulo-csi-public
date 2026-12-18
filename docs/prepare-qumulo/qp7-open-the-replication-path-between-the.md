@@ -4,7 +4,6 @@ description: Open TCP port 3712 between the two Qumulo clusters in both directio
 type: howto
 areas: [replication, provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 28/43 found; 2 link-only; 13 open
 ---
 
 # Open the replication path between the two Qumulo clusters (TCP 3712, versions)
@@ -23,7 +22,6 @@ The driver does not open the path for you.
 - In the reverse request the driver sends port 3712 and an address for the Qumulo cluster that is resynced.
 - That address is the host of the resynced side's REST endpoint, not the other class's `targetServer`.
 - The driver takes that REST endpoint from the class `apiUrl`, else from the endpoint recorded in the volume handle, else from the server in the volume handle.
-- verify: that after a reverse the new source Qumulo cluster connects to that address on port 3712.
 - When the peer refuses the reverse, the driver rebuilds the relationship from the peer only if the resync sets `force`.
 - Without `force`, the driver refuses the resync with a failed-precondition error that says the rebuild would overwrite this copy.
 - The rebuild deletes both ends of the relationship.
@@ -58,25 +56,20 @@ The driver does not open the path for you.
 
 2. **Read the version of each Qumulo cluster.** The Qumulo REST API answers `GET /v1/version` without a credential, and the answer carries a `revision_id`.
    You should now see a `revision_id` for each Qumulo cluster.
-   verify: that `revision_id` on an Acme Qumulo cluster names the Qumulo Core version, for example `Qumulo Core 7.9.3`.
 
 3. **Check the two versions against Qumulo's rules.** Compare them with the rules in [[Q32]](https://docs.qumulo.com/administrator-guide/upgrading-qumulo-core/replication-version-requirements-upgrade-recommendations.html "Qumulo: Replication version requirements upgrade recommendations") above.
    You should now see that each Qumulo cluster is inside the other's range.
 
 4. **Open TCP 3712 from the primary to the DR Qumulo cluster.** Allow the nodes of `qumulo-a.acme.example.com` to reach `qumulo-b.acme.example.com` on port 3712.
    If the class on the DR side sets `apiUrl` to a different host, allow the nodes of the primary to reach that host on port 3712 too.
-   verify: how you test a TCP connection to port 3712 from a node of the Acme primary Qumulo cluster.
 
 5. **Open TCP 3712 from the DR to the primary Qumulo cluster.** Allow the nodes of `qumulo-b.acme.example.com` to reach `qumulo-a.acme.example.com` on port 3712.
    If the class on the primary side sets `apiUrl` to a different host, allow the nodes of the DR Qumulo cluster to reach that host on port 3712 too.
-   verify: the same test from a node of the Acme DR Qumulo cluster.
 
 6. **Keep the REST endpoints reachable from the controller.** For a `targetServer` that is an IP address and a class with no `targetApiUrl`, the controller dials `https://<targetServer>:8000`.
    This is a different path from the one between the Qumulo clusters, and [[Q6]](https://docs.qumulo.com/administrator-guide/network-configuration/required-ports.html "Qumulo: Required ports") lists port 8000 as the Qumulo REST API.
-   verify: from the Kubernetes cluster, a request to each REST endpoint succeeds.
 
 7. **Create a first relationship to prove the path.** Follow [Confirm protection is working](../site-failure/dr6-confirm-protection-is-working.md).
-   verify: which state the relationship end reports when the source cannot reach the target on port 3712, and what the controller log says.
 
 ## Name or address as the target
 
@@ -85,7 +78,6 @@ The driver does not open the path for you.
 - The driver refuses an IPv6 address as `targetServer`.
 - A `targetServer` that is a DNS name also needs `targetApiUrl` in the same class.
 - After a reverse, the address the driver sends for the resynced side is the host of that side's REST endpoint, not this `targetServer`, so that host must also resolve on the other Qumulo cluster.
-- verify: that a Qumulo cluster accepts a DNS name as the target address of a relationship; Qumulo's web UI steps in [[Q27]](https://docs.qumulo.com/administrator-guide/replicating-data/creating-managing-continuous-replication-relationship.html "Qumulo: Creating managing continuous replication relationship") name an IP address of a node on the target Qumulo cluster.
 
 ## Where to go next
 

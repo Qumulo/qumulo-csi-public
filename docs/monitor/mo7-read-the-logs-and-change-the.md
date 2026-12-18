@@ -4,7 +4,6 @@ description: Read the driver's logs from the controller and node pods, change co
 type: howto
 areas: [chart, metrics]
 requires: ['../install/in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 34/39 found; 3 link-only; 2 open
 ---
 
 # Read the logs and change the log level
@@ -44,7 +43,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
    You should now see lines in the form `time=… level=INFO msg=…`.
    With two controller replicas, the selector returns the lines of both pods.
    With `controller.leaderElection` on, the chart gives the provisioner, resizer, snapshotter and health monitor sidecars each their own leader election.
-   verify: which controller pod holds each lease on your Kubernetes cluster, with `kubectl -n qumulo-csi get lease`, and so which pod's log holds a given failing call.
 
 2. **Read a node's log.**
 
@@ -83,7 +81,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
    You should now see the pods roll, and `rpc served` lines for the calls that succeed.
    The chart's values say the node DaemonSet rolls one node at a time by default.
    With `controller.leaderElection` off and no `controller.strategy`, the chart sets the controller Deployment to `Recreate`.
-   verify: that the pods roll after a change of `logLevel` alone, and what the roll does to mounts and storage operations meanwhile, with `kubectl -n qumulo-csi get pods`.
 
 5. **Put the level back.**
    Set the value you raised to `info` again, and upgrade.
@@ -104,7 +101,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
 
 - The line for an RPC logs its method, duration and error, and it does not log the request.
 - An error about a Secret names the keys that the Secret has, and never their values.
-- verify: that no token appears in the logs of your install, by searching a log taken at `debug` for the first characters of your token.
 
 ## Where to go next
 

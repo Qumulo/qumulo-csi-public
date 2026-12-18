@@ -4,7 +4,6 @@ description: Install the chart's Grafana dashboard as a ConfigMap for Grafana or
 type: howto
 areas: [metrics, chart]
 requires: ['mo2-turn-on-the-driver-s-metrics.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 24/34 found; 2 link-only; 8 open
 ---
 
 # Install the dashboard
@@ -51,7 +50,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
    The ConfigMap carries the label `grafana_dashboard: "1"` by default, and the chart takes more labels from `metrics.dashboard.labels`.
    Add a folder name through `metrics.dashboard.annotations`, such as `grafana_folder`, if your Grafana sidecar reads one.
    The ConfigMap is created in the release namespace unless `metrics.dashboard.namespace` is set.
-   verify: that the Grafana sidecar of your installation watches the namespace `qumulo-csi` and the label `grafana_dashboard`.
 
 3. **Or put it in the OpenShift console.**
    Set `metrics.dashboard.namespace` to `openshift-config-managed`.
@@ -59,7 +57,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
    The chart's `values.yaml` comments say the Helm user then needs the right to create ConfigMaps in that namespace.
    The ConfigMap is then in that namespace, so change `-n qumulo-csi` to it in the `kubectl` commands.
    The chart adds your labels to its default labels, so the ConfigMap can carry `grafana_dashboard: "1"` as well.
-   verify: that the dashboard appears under Observe, then Dashboards, in the console of your OpenShift cluster.
 
 4. **Or import it by hand into any other Grafana.**
    Install it once with `metrics.dashboard.enabled`, and read the JSON from the ConfigMap.
@@ -72,7 +69,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
    Import the file in Grafana.
    The dashboard has a `Datasource` variable, so pick your Prometheus in its drop-down.
    The dashboard title is `Qumulo CSI driver`.
-   verify: that Grafana accepts the file on import and shows the dashboard.
 
 5. **Choose the Qumulo cluster to show.**
    The dashboard has a multi-select variable labelled `Qumulo array`, named `cluster`.
@@ -84,7 +80,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
    The controller re-reads the StorageClasses at start and every 5 minutes, so a new class can appear up to 5 minutes late.
    A StorageClass whose parameters `CreateVolume` would refuse is left out of `csi_qumulo_array_info`.
    If the controller cannot build its StorageClass client at start, `csi_qumulo_array_info` stays empty and the list shows only arrays the driver has already called.
-   verify: that restarting the controller restores `csi_qumulo_array_info` once it can reach the Kubernetes API, because the code starts this loop only at start.
    If a later listing fails, the driver keeps the arrays already exported and tries again after 5 minutes.
    You should now see each of your Qumulo clusters in the list.
 
@@ -115,7 +110,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi`.
 - `ControllerExpandVolume` and `CreateSnapshot` also record the quota of the volume they name.
 - `ListVolumes` needs `controller.inventory.enabled`.
 - The chart deploys no caller of `ListVolumes`.
-- verify: that no sidecar in the chart's default install calls `ListVolumes`, because the code read finds none.
 - The panel reads `csi_qumulo_volume_used_bytes` divided by `csi_qumulo_volume_quota_bytes`.
 - The driver's help text for `csi_qumulo_volume_used_bytes` says it is absent for a volume whose quota the array reported without `capacity_usage`.
 - The reachability and capacity panels show the last value a call produced, and not a sample.

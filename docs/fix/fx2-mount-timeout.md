@@ -4,7 +4,6 @@ description: Match a pod that waits on a Qumulo volume to the node pod's mount t
 type: troubleshooting
 areas: [provisioning, chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 15/34 found; 18 open; 1 unchecked
 ---
 
 # Mount timeout
@@ -19,7 +18,6 @@ The examples use the namespace `acme-apps`.
 
 - The pod stays in `ContainerCreating`.
 - The mount error in the pod's events names a timeout.
-- verify: that the event text shows the node pod's message.
 
 ## How to confirm
 
@@ -55,27 +53,22 @@ The examples use the namespace `acme-apps`.
 
 - Cause: the node has no route to the Qumulo cluster's NFS address, or a firewall drops the traffic.
 - Fix: restore the path from the node to the address in the PV's `server` value.
-- verify: which command from the node tests the NFS path, such as `showmount` or a `mount` by hand in the node image.
 - You should now see the kubelet's next retry mount the volume.
-- verify: how long the kubelet waits before it retries a failed mount.
 
 ## The server name does not resolve on the node
 
 - Cause: the PV's `server` is a DNS name that the node cannot resolve.
 - Fix: correct the name in DNS, or in the class if the name is wrong; see [Choose addressing before provisioning](../evaluate/ev8-choose-addressing-before-provisioning-dns-name.md).
 - A PV keeps its volume context, so create the volume again after a class change.
-- verify: whether an unresolved name ends in a timeout or in an earlier error.
 
 ## The mount is slow, not dead
 
 - Cause: NFS negotiation, DNS or a busy Qumulo cluster take longer than that limit.
 - A slow mount may still succeed behind the timeout.
 - Fix: wait; the retry waits on the mount in flight.
-- verify: whether the pod starts once the first mount finishes.
 
 ## The class mounts with `hard`
 
 - A class that sets no `mountOptions` gets `hard` and `timeo=600`.
 - For `protocol` `nfs3`, that default also adds `nolock`.
-- verify: whether `hard` makes the kernel retry a mount past that limit when the Qumulo cluster is down.
 - Fix: keep `hard` for running volumes, and restore the Qumulo cluster; see [Choose the NFS version and mount options](../storage-classes/sc6-choose-the-nfs-version-and-mount.md).

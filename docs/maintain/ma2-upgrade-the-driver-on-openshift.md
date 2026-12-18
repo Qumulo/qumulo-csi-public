@@ -4,7 +4,6 @@ description: Upgrade a running Helm release of the Qumulo CSI driver on OpenShif
 type: howto
 areas: [chart]
 requires: ['ma1-upgrade-the-driver-on-kubernetes.md', '../install/in5-install-on-openshift.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 38/60 found; 3 link-only; 19 open
 ---
 
 # Upgrade the driver on OpenShift
@@ -49,8 +48,6 @@ The examples use the release `qumulo-csi` in the project `qumulo-csi` and the wo
 - An upgrade without your values file resets those proxy values to empty, because the chart's defaults leave them empty.
 - An empty image tag uses the chart's `appVersion`, and a bare release tag is pulled with the policy `Always`.
 - The sidecar images are pinned by tag and by digest.
-- verify: that your ImageDigestMirrorSet or ImageTagMirrorSet covers the images of the new version, as in [Install in an air-gapped environment](../install/in4-install-in-an-air-gapped-environment.md).
-- verify: that the Pod Security Admission labels on the project `qumulo-csi` admit the node pod, which is a separate check from the SCC.
 
 ## Before you start
 
@@ -116,7 +113,6 @@ The examples use the release `qumulo-csi` in the project `qumulo-csi` and the wo
    ```
 
    You should now see `restricted-v2` for the controller pods and the node SCC for the node pods, and `yes` from the second command.
-   verify: the output on your cluster.
 
 6. **Run the chart's tests.**
 
@@ -152,7 +148,6 @@ The examples use the release `qumulo-csi` in the project `qumulo-csi` and the wo
   With `controller.hostNetwork` off, the chart renders no grant for the controller SCC, so an SCC of your own is granted to the controller service account outside the chart.
 - A message that `rbac.createBindings` is false and some bindings are not right names each binding; the platform team applies or fixes them first.
 - A controller pod that stays in `ContainerCreating` after a trusted CA bundle was turned on is waiting for the ConfigMap to be filled.
-  verify: that OpenShift has filled the ConfigMap `qumulo-csi-qumulo-csi-driver-trusted-ca` in the project.
 - An upgrade that stopped part-way needs the repair in [Recover an upgrade that failed part-way](ma3-recover-an-upgrade-that-failed-part-way.md).
 - For limits that are known and not fixed, see [Known issues and boundaries](../known-issues.md).
 

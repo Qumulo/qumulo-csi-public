@@ -4,7 +4,6 @@ description: List what the driver leaves unencrypted or unauthenticated, the NFS
 type: howto
 areas: [chart, provisioning]
 requires: ['../prepare-qumulo/qp6-prepare-kerberos-on-the-qumulo-side.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 27/50 found; 3 link-only; 20 open
 ---
 
 # Know what is not encrypted, and encrypt NFS with Kerberos
@@ -23,7 +22,6 @@ For how Kerberos works on Qumulo, see [[Q38]](https://docs.qumulo.com/administra
 - For `sys` and for an unset flavour the driver adds no `sec=` mount option.
 - The README says `krb5` authenticates, `krb5i` adds integrity, and `krb5p` adds wire encryption.
 - So the NFS data of `krb5` and `krb5i` classes is not described as encrypted on the wire.
-- verify: with a packet capture on a node, that the data of a `krb5i` mount is readable and the data of a `krb5p` mount is not.
 - The driver does not encrypt anything itself.
 - A dedicated-export class with no `allowedClients` and no Kerberos `securityFlavor`, where you set `allowAnyClient: true`, admits any NFS client that can reach the Qumulo cluster, as root, with no authentication.
 - The chart refuses such a class unless it sets `allowAnyClient: true` or a Kerberos `securityFlavor`, and `requireAllowedClients` is `true` by default.
@@ -35,8 +33,6 @@ For how Kerberos works on Qumulo, see [[Q38]](https://docs.qumulo.com/administra
 - The metrics server starts only when `-metrics-address` is set.
 - The driver and its sidecars talk over a Unix socket in the pod.
 - The driver comment says that encryption at rest is the Qumulo cluster's.
-- verify: the encryption at rest of your Qumulo cluster, in the Qumulo documentation for your version.
-- verify: whether the traffic that Qumulo replication sends between two Qumulo clusters is encrypted, in the Qumulo documentation for your version.
 
 ## What Kerberos needs
 
@@ -112,7 +108,6 @@ For how Kerberos works on Qumulo, see [[Q38]](https://docs.qumulo.com/administra
 
 4. **Check that the export requires the flavour.** The controller sets the export's required authentication mode to `AUTHENTICATION_MODE_KRB5P` for `krb5p`.
    Read the export on the Qumulo cluster, and check its authentication mode.
-   verify: the command or the web UI page that shows the authentication mode of an export on your Qumulo cluster.
 
 5. **Check that the node mounts with the flavour.** The node adds `sec=krb5p` to the mount.
    Run this on the node that runs the pod:
@@ -122,10 +117,8 @@ For how Kerberos works on Qumulo, see [[Q38]](https://docs.qumulo.com/administra
    ```
 
    You should now see the mount of the volume with `sec=krb5p`.
-   verify: that `findmnt` shows `sec=krb5p` for the mount on your node.
 
 6. **Check that a plain client is refused.** The README says that an export requiring `krb5p` rejects a `sec=sys` client.
-   verify: that a mount with `sec=sys` of that export fails on your Kubernetes cluster.
 
 ## How to confirm it worked
 

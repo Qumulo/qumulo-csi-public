@@ -4,7 +4,6 @@ description: Find why a driver pod sits in ErrImagePull or ImagePullBackOff, fro
 type: troubleshooting
 areas: [chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 14/26 found; 1 link-only; 11 open
 ---
 
 # Image pull failures
@@ -18,7 +17,6 @@ For the terms, see the [glossary](../glossary.md).
 ## Symptom
 
 - A pod of the driver's controller or node [image](../glossary.md#image-driver) shows `ErrImagePull` or `ImagePullBackOff`.
-- verify: the exact status text and event wording the kubelet gives for each pull failure.
 
 ## Confirm
 
@@ -58,5 +56,4 @@ For the terms, see the [glossary](../glossary.md).
 ## The registry cannot be reached
 
 - Cause: the node cannot reach the registry through the network, a proxy or a certificate authority.
-- verify: whether a proxy or a private certificate authority for the container runtime is set on the node, outside the chart.
 - Fix: see [Install behind a proxy, or with a private CA](../install/in7-install-behind-a-proxy-or-with.md).

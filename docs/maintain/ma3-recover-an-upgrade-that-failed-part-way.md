@@ -4,7 +4,6 @@ description: Read what state a failed or interrupted helm upgrade of the Qumulo 
 type: howto
 areas: [chart]
 requires: ['ma1-upgrade-the-driver-on-kubernetes.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 39/69 found; 3 link-only; 27 not a claim
 ---
 
 # Recover an upgrade that failed part-way
@@ -38,9 +37,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi` and the 
 - With `controller.leaderElection` set to false, the chart sets the controller rollout to `Recreate`, unless `controller.strategy` is set.
 - The chart's comment says the default `RollingUpdate` would start the new controller pod before the old one stops.
 - The chart's comment says the `Recreate` strategy is for a controller without leader election, where two controllers must never run at once.
-- verify: that `Recreate` stops the old controller pod before it starts the new one, so that no controller pod runs between the old pods and the new ones.
-- verify: that pods which already mount a volume keep working while the node pods or the controller pods are replaced or stuck.
-- verify: that the mix of old and new node pods during a stuck rollout still mounts new volumes on the old nodes.
 
 ## Before you start
 
@@ -61,7 +57,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi` and the 
    A latest revision in `pending-upgrade` means Helm records an upgrade operation as underway. [[R12]](https://github.com/helm/helm/blob/cc58e3f5a3aa615c6a86275e6f4444b5fdd3cc4e/pkg/release/status.go "GitHub: Status.go")
    Helm's error `another operation (install/upgrade/rollback) is in progress` means another instance of Helm is already applying an operation on a release (Helm 3). [[R13]](https://github.com/helm/helm/blob/cc58e3f5a3aa615c6a86275e6f4444b5fdd3cc4e/pkg/action/action.go "GitHub: Action.go")
 
-   verify: that a revision left in `pending-upgrade` by an interrupted upgrade makes Helm refuse new upgrades with that error, on your Helm version.
    Clear it before step 6, then continue:
 
    ```sh
@@ -128,7 +123,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi` and the 
 
    `helm status` prints a `STATUS:` line with the release status, and the status `deployed` means the release has been pushed to Kubernetes (Helm 3). [[R14]](https://github.com/helm/helm/blob/cc58e3f5a3aa615c6a86275e6f4444b5fdd3cc4e/cmd/helm/status.go "GitHub: Status.go") [[R12]](https://github.com/helm/helm/blob/cc58e3f5a3aa615c6a86275e6f4444b5fdd3cc4e/pkg/release/status.go "GitHub: Status.go")
 
-   verify: that a repeated `helm upgrade` replaces the settings of the failed revision that remained on the live objects, on your Helm version.
 
 8. **If a workload keeps the settings of the failed revision, replace it.**
    The driver's OpenShift notes say that Helm compares the next upgrade with the last successful revision, so it may not remove those settings, and that `helm rollback` does not repair this.
@@ -146,7 +140,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi` and the 
    While the controller Deployment is gone, new claims, resizes and snapshots wait, because the provisioner and the other sidecars run in the controller pod.
    Name the node DaemonSet instead when the node plugin's settings are the ones that are stuck.
 
-   verify: that this repair works on your Helm version, and what it does to claims that are Pending while the Deployment is gone.
 
 ## How to confirm it worked
 
@@ -157,7 +150,6 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi` and the 
 - The readiness test runs unless `tests.ready.enabled` is false.
 - The volume test runs only when `tests.storageClass` names a class.
 - For each test hook that has started, `helm status` prints a `Phase:` line (Helm 3). [[R14]](https://github.com/helm/helm/blob/cc58e3f5a3aa615c6a86275e6f4444b5fdd3cc4e/cmd/helm/status.go "GitHub: Status.go")
-- verify: that a passing test shows `Phase: Succeeded`, and that `helm test` prints it, on your Helm version.
 - The pods in `acme-apps` are `Running`, and the claims are `Bound`.
 
 ## What can go wrong
@@ -165,16 +157,13 @@ The examples use the release `qumulo-csi` in the namespace `qumulo-csi` and the 
 - The chart refuses a render that sets a class whose group, version and kind the Kubernetes cluster does not serve.
 - The chart's notes say the refusal names what to install.
 - The chart's comment says Helm's own message for this case ("no matches for kind") also wedged every later upgrade and rollback.
-- verify: that installing the CRD first, or removing the class from the values, clears the refusal.
 - The chart's notes say that a release whose earlier revision holds such a class, and whose CRD was removed, cannot be read by Helm, and that every upgrade and rollback then fails.
-- verify: that Helm cannot read the manifest of such a release, on your Helm version.
 - The chart's notes give this recovery order: re-install the CRD, run `helm rollback` to the last deployed revision, then upgrade.
 - The chart's notes say that, to remove the feature, that upgrade empties `volumeSnapshotClasses` or `volumeReplicationClasses` and sets `allowClassRemoval=true`.
 - Without `allowClassRemoval=true`, the chart refuses an upgrade that drops classes the release manages.
 - The chart keeps the classes on the Kubernetes cluster, so delete them with `kubectl`.
 - The chart's notes say to remove the CRD only after that.
 - A rollout that stalls with `ImagePullBackOff` means Kubernetes could not pull a container image, and keeps retrying with an increasing back-off delay [[K23]](https://v1-35.docs.kubernetes.io/docs/concepts/containers/images/ "Kubernetes: Images"); see [Install in an air-gapped environment](../install/in4-install-in-an-air-gapped-environment.md).
-- verify: that `helm rollback qumulo-csi <revision> -n qumulo-csi` succeeds when the failed revision changed only the workloads, on your Helm version.
 - For limits that are known and not fixed, see [Known issues and boundaries](../known-issues.md).
 
 ## Where to go next

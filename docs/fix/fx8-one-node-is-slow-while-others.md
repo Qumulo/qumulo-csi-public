@@ -4,7 +4,6 @@ description: Compare the mount of a slow node with the mount of a fast node to f
 type: troubleshooting
 areas: [provisioning, chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 19/26 found; 7 open
 ---
 
 # One node is slow while others are fine
@@ -45,7 +44,6 @@ The examples use the namespace `acme-apps`.
 
 - The node mounts from the `server` of the volume and the export path, written as given.
 - When `server` is a [DNS name](../glossary.md#dns-name-dns), each node resolves it on its own.
-- verify: that the kernel resolves the name at mount time, and which address each node got.
 - Cause: the nodes reached different Qumulo nodes, one of them busier or farther away.
 - Fix: compare the address in the mount line of each node and make the slow node reach the same address as the fast ones.
 
@@ -63,7 +61,6 @@ The examples use the namespace `acme-apps`.
 - The Linux NFS client keeps one connection for each server address, NFS version and transport, so pods on a node that use one address share it.
 - Cause: one heavy writer on the slow node delays the metadata calls of every other pod on that node.
 - Fix: put `nconnect` in `mountOptions` of every class that mounts from that address, or give classes different Qumulo addresses.
-- verify: the effect of `nconnect` on a node, because only the first mount to an address sets it.
 
 ## The node holds a stale mount
 
@@ -71,8 +68,7 @@ The examples use the namespace `acme-apps`.
 - Cause: the Qumulo cluster rebooted, failed over or lost an export, and the mount on that node no longer works.
 - The node pod mounts a fresh one, but a running pod keeps its own bind of the dead mount and does not recover.
 - Fix: delete the pod so that it starts on the fresh mount.
-- verify: that a pod on a dead hard mount waits rather than fails, and for how long.
 
 ## Nothing differs between the nodes
 
-- verify: the network path, the CPU and the NFS client settings of the slow node, which the driver does not read.
+- The driver does not read the slow node's network path, CPU or NFS client settings: check those on the node itself.

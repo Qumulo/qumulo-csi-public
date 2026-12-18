@@ -4,7 +4,6 @@ description: Check that your Kubernetes version, OpenShift, distribution and nod
 type: howto
 areas: [chart]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 7/10 found; 3 open
 ---
 
 # Check platform support (Kubernetes, OpenShift, distributions)
@@ -16,18 +15,15 @@ and marks the rest as something to confirm on your own Kubernetes cluster. For t
 ## Steps
 
 1. **Check the Kubernetes version.** The chart declares a Kubernetes floor of 1.35.0. It admits a version string with a build suffix.
-   verify: that the version your distribution reports, suffix included, installs the chart.
 
 2. **Check the Helm version.** See the platform floor table in
    [Supported features and limits](../reference/supported-features-and-limits.md#platform-floor-and-architectures).
 
 3. **Check the node architecture.** The release images are built for `linux/amd64` and `linux/arm64`.
    The chart's OpenShift metadata lists `x86_64` and `aarch64`.
-   verify: that the node image runs on your arm64 nodes, because no code path shows a test on them.
 
 4. **Check your distribution.** The chart tests for the presence of an API, not for a distribution or a Kubernetes version.
    Nothing in the chart lists supported distributions.
-   verify: each distribution you run, because the code does not name one that is tested.
 
 5. **On OpenShift, leave `openshift.enabled` at its default.** The chart then turns OpenShift handling on when the
    Kubernetes cluster serves SecurityContextConstraints.
@@ -46,5 +42,3 @@ and marks the rest as something to confirm on your own Kubernetes cluster. For t
 ## What the chart records about tested versions
 
 The chart metadata records OpenShift 4.22 as the tested version.
-verify: which OpenShift versions Qumulo supports, because the field is written by hand and the code does not read it.
-verify: that the node pods run on OpenShift with the chart's constraint, and that a volume mounts in a pod.

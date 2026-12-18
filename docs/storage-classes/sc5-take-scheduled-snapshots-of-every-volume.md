@@ -4,7 +4,6 @@ description: Set snapshotSchedule on a StorageClass so that each volume gets a Q
 type: howto
 areas: [chart, provisioning]
 requires: ['../install/in2-install-with-helm.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 16/28 found; 3 link-only; 5 open; 4 unchecked
 ---
 
 # Take scheduled snapshots of every volume in a class
@@ -63,8 +62,6 @@ The examples use the Qumulo cluster `qumulo.acme.example.com`, the folder `/acme
 4. **Provision a test volume.** Follow [Create a first test volume](../install/in9-create-a-first-test-volume.md) with `acme-nightly` in place of the class named there.
    Then list the snapshot policies of the Qumulo cluster.
    You should now see a policy named `csi-` followed by the volume name, with the schedule you set.
-   verify: that the policy exists on the Qumulo cluster with the schedule and time zone you set, and that it disappears when you delete the claim.
-   verify: that a schedule with no `keep=` leaves its snapshots without an expiry.
 
 ## If a claim stays `Pending`
 

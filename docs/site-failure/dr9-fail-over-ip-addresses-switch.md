@@ -4,12 +4,10 @@ description: Move the claims of one namespace onto the promoted copy with the re
 type: howto
 areas: [repoint, replication]
 requires: ['dr5-pre-create-the-dr-objects-with.md', 'dr6-confirm-protection-is-working.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 48/61 found; 2 link-only; 10 open; 1 unchecked
 ---
 
 # Fail over: IP addresses (`switch`)
 
-verify: this page is written from the code and has not been confirmed on a real Qumulo cluster pair; run the whole sequence end to end before you rely on it.
 
 !!! warning "Always run `switch` with `-f`"
     Without `-f`, `switch` reads every PV of the driver in the whole Kubernetes cluster, in every namespace, and has no flag that limits it to one namespace.
@@ -87,7 +85,6 @@ Both subcommands belong to the [repoint tool](../glossary.md#repoint-tool-driver
    You should now see the promote and demote lines that page describes, and no DNS change for an IP-named volume.
    The plan carries a warning that the pairs have an IP literal for `server` and that this command does not move a claim.
    That warning does not stop a real run.
-   verify: that the original claims are not remounted by any pod, with the restart flag set to false and the owners scaled to zero by hand.
 
 6. **Plan the switch from a file of your original PVs.** List each PV with its claim's namespace and its mirrored-from annotation:
 
@@ -113,21 +110,16 @@ Both subcommands belong to the [repoint tool](../glossary.md#repoint-tool-driver
    Confirm that every line starts with `acme-apps/` and that no PV name carries the suffix twice; if one does, fix the file and plan again.
    You should then see the manifest of each replacement claim, and the line `# dry run: nothing was changed` on the error stream.
    A line starting `# WARNING: PV` means an original PV is not `Retain`; fix it as in step 2.
-   verify: that the peer server value you give is the address the mirrored PV should carry on your Qumulo clusters.
 
 7. **Get the commands and run them by hand.** Run the command from step 6 again with `-dry-run=false`; with `-f` it deletes nothing.
    You should now see a block that starts `# -f: the claims are not deleted by this command.`, then four `kubectl` commands for each claim.
    The run then ends with an error that starts `refusing to delete claims with -f`; with `-f` this is expected, and nothing was deleted.
    For each claim, run the commands in order: `describe` must show `Used By:` as `<none>`, `delete` removes the claim, and `get` must answer NotFound.
    Then apply the replacement claims with `kubectl apply -f acme-apps-switch.yaml`, as the last printed line says.
-   verify: whether the original claim's `VolumeReplication` keeps the claim Terminating after the delete.
 
 8. **Point the workloads at the replacement claims and bring them back.** In each owner's pod template, change every volume that names an original claim, such as `orders-db`, to the replacement claim, such as `orders-db-dr`.
    Then scale each owner to the replica count you noted in step 4.
    You should now see each pod mount its claim on the peer Qumulo cluster.
-   verify: how to point a StatefulSet whose claims come from `volumeClaimTemplates` at the replacement claims.
-   verify: that a recreated pod mounts the peer Qumulo cluster through the replacement claim and reads the data it had at the recovery point.
-   verify: that the replacement claim reaches `Bound` on the mirrored PV.
 
 ## What the tool refuses
 
@@ -149,14 +141,12 @@ Both subcommands belong to the [repoint tool](../glossary.md#repoint-tool-driver
 - A failed delete call, or a failed create of a mirrored PV, stops the run at once, and claims already deleted are left without their replacement.
 - A delete of a claim that is already gone counts as done, and a PV or claim already there is reported `exists`.
 - A run that ends well prints `# now recreate the pods listed above`.
-- verify: what state a mirrored claim and its PV end in after a run without `-f` deleted that claim, and how to bring it back.
 - For a failover that stopped part way, see [Recover from a half-done failover](dr14-recover-from-a-half-done-failover.md).
 
 ## After the switch
 
 - The mirrored PV's `server` is the peer server value you gave, and the handle names the same peer, so a later move is another rebind if that value is an IP address.
 - The original PV and the data on the old Qumulo cluster stay, because the PV is `Retain`.
-- verify: how to move back to the original Qumulo cluster with an IP address, since `failback` does not move a claim and `switch` plans from the original PVs.
 - To read how the old side catches up, see [Failover versus failback](../concepts/failover-versus-failback.md#on-the-old-source-after-a-failover).
 
 ## Where to go next

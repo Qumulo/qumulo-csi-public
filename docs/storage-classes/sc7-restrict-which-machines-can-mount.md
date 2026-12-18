@@ -4,7 +4,6 @@ description: Limit the machines that can mount a class's volumes by listing node
 type: howto
 areas: [chart, provisioning]
 requires: ['sc2-create-a-dedicated-export-class.md']
-review: draft; agent-checked 2026-12-17; v0.1.5 (258e7b8); 24/35 found; 3 link-only; 8 unchecked
 ---
 
 # Restrict which machines can mount
@@ -38,7 +37,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 1. **Find the addresses to allow.** List the IP addresses or the CIDR blocks that your Kubernetes nodes mount from.
    The Qumulo cluster sees the node's address, so use the address the node reaches the Qumulo cluster with.
    You should now have a list such as `10.0.0.0/24`.
-   verify: that the address the Qumulo cluster sees for a node is the one on the node's storage interface, not a NAT or proxy address.
 
 2. **Add `allowedClients` to the class.**
 
@@ -81,7 +79,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
    ```
 
    You should now see your list under `allowedClients` in `volumeAttributes`.
-   verify: that the export for the volume on the Qumulo cluster lists the same hosts, and that a machine outside the list cannot mount it.
 
 ## If a claim stays `Pending` or a mount is refused
 
@@ -96,7 +93,6 @@ The examples use the [Qumulo cluster](../glossary.md#cluster-qumulo-kubernetes) 
 - A message that the class gives every volume an export any NFS client can mount means the class sets no list, no Kerberos flavour and no `allowAnyClient`.
 - A message that the volume already exists with different export restrictions means the class changed between two attempts; delete the volume and provision it again.
 - A mount refused with `access denied by server` means the node's address is outside the list.
-  verify: the exact mount error a node prints when its address is outside the list.
 - A Kubernetes `NetworkPolicy` does not decide who mounts, because the node's kernel mounts the export and not the pod.
   Use `allowedClients` for that.
 

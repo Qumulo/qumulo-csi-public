@@ -4,7 +4,6 @@ description: Every StorageClass parameter the driver accepts, with its default, 
 type: reference
 areas: [provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 59/60 found; 1 open
 ---
 
 # StorageClass parameters

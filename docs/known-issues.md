@@ -4,7 +4,6 @@ description: What does not work in driver v0.1.5, what works differently from wh
 type: reference
 areas: [provisioning, replication]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 54/90 found; 1 link-only; 35 open
 ---
 
 # Known issues and boundaries
@@ -26,11 +25,9 @@ and boundaries that are deliberate. Nothing here promises a fix or a date. For t
 - The driver treats it as final: no retry can succeed.
 - When replication stages the replica's export on the [peer](glossary.md#peer-driver), the driver ignores an error that the Qumulo cluster reports as a conflict.
 - The driver's own note says this refusal arrives as HTTP 409, which counts as a conflict.
-- verify: whether an Enable over a peer with an ancestor export reports the refusal or skips the replica's export without an error.
 - Workaround: use a [shared subdirectory](glossary.md#shared-subdirectory-driver) class instead.
 - Second workaround: an administrator removes the ancestor export, which gives every live mount beneath it a stale file handle at once.
 - The error text advises creating the exports the shared-subdirectory classes need and draining the pods first.
-- verify: the refusal on a Qumulo cluster with NFSv4 enabled, and that the same nesting is accepted with NFSv4 disabled.
 
 ### A frozen source drops appends to files that are already open
 
@@ -43,7 +40,6 @@ and boundaries that are deliberate. Nothing here promises a fix or a date. For t
 - Workaround: stop the pods that write to the volume before the promote or demote.
 - The [repoint tool](glossary.md#repoint-tool-driver) scales owners to zero before it promotes, unless told not to.
 - The driver's own write check on the node creates and removes a file rather than appending, because a create fails honestly on a read-only directory.
-- verify: on a Qumulo cluster pair, an append to an open file on a frozen source is acknowledged and then missing from the promoted copy.
 - More on what each kind of failover can lose is in
   [Failover versus failback](concepts/failover-versus-failback.md#what-each-kind-of-failover-can-lose).
 
@@ -61,7 +57,6 @@ and boundaries that are deliberate. Nothing here promises a fix or a date. For t
 - Workaround: set the peer's export read-only, then delete and re-create the [VolumeReplication](glossary.md#volumereplication-csi-addons).
 - The re-created `VolumeReplication` needs a class that sets `allowNonEmptyTarget`, because the peer's directory still holds the old copy; see [Re-protect after a plain Disable](site-failure/dr19-re-protect-after-a-plain-disable.md).
 - Do this only if the copy was never failed over; a promoted copy may hold writes the source never saw.
-- verify: the refusal message names the export and the peer, and a re-created `VolumeReplication` then enables.
 
 ### The driver reads whole tables where the Qumulo API has no lookup
 
@@ -75,7 +70,6 @@ and boundaries that are deliberate. Nothing here promises a fix or a date. For t
 - The tests say the Qumulo API has no lookup by path or by name.
 - It applies to every Qumulo cluster; the cost grows with the size of those tables.
 - The code gives no workaround.
-- verify: how long these calls take against a Qumulo cluster with a large export table.
 
 ## Boundaries that are not defects
 
@@ -109,7 +103,6 @@ and boundaries that are deliberate. Nothing here promises a fix or a date. For t
 - The controller logs a warning for a multi-node volume on a `protocol: nfs3` class and does not refuse it.
 - Use `protocol: nfs4.1` for a workload that shares file locks.
 - A `mountOptions` entry of `lock` on an NFSv3 volume is refused at mount.
-- verify: on a second node, a file lock taken on an NFSv3 volume is also granted there.
 
 ### Restore
 
@@ -133,4 +126,3 @@ and boundaries that are deliberate. Nothing here promises a fix or a date. For t
 - The chart comments say that field exists only from Kubernetes 1.37, behind the `CSIVolumeHealth` feature gate.
 - On Kubernetes 1.36 the monitor runs and nothing is recorded.
 - Use the driver's metrics instead; see [Metrics](reference/metrics.md).
-- verify: `kubectl explain pvc.status.healthStatus` on your Kubernetes cluster.

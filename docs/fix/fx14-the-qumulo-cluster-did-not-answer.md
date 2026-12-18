@@ -4,7 +4,6 @@ description: Tell apart the errors the driver gives when the Qumulo cluster's RE
 type: troubleshooting
 areas: [provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 29/37 found; 8 open
 ---
 
 # The Qumulo cluster did not answer
@@ -24,9 +23,7 @@ For the terms, see the [glossary](../glossary.md).
 
 - Read the claim's events: `kubectl -n acme-apps describe pvc <name>`.
 - Read the controller log: `kubectl -n qumulo-csi logs deploy/<controller-deployment> -c qumulo-csi-driver`.
-- verify: the controller Deployment name in your release.
 - Test the address from inside the Kubernetes cluster: `kubectl -n qumulo-csi exec deploy/<controller-deployment> -c qumulo-csi-driver -- <your HTTPS client> https://<qumulo-dns-name>`.
-- verify: that the controller image carries an HTTPS client; otherwise run a debug pod in the same namespace.
 
 ## Cause: the cluster is down or slow
 
@@ -44,7 +41,6 @@ For the terms, see the [glossary](../glossary.md).
 - If the class sets no `apiUrl`, the message adds that the address was derived from the volume's NFS address.
 - This is the case where a storage or tenant address answers NFS and not the REST API.
 - Fix: set `apiUrl` in a new class to an address that serves the REST API; see [Serve two Qumulo clusters from one release](../storage-classes/sc3-serve-two-qumulo-clusters-from-one.md).
-- verify: that volumes already provisioned pick up a new `apiUrl`, and from which class.
 
 ## Cause: a final misconfiguration
 

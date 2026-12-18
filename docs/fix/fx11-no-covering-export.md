@@ -4,7 +4,6 @@ description: Recognise the error a shared-subdirectory claim gets when no NFS ex
 type: troubleshooting
 areas: [provisioning]
 requires: []
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 15/26 found; 4 open; 7 unchecked
 ---
 
 # No covering export
@@ -17,7 +16,6 @@ For the terms, see the [glossary](../glossary.md).
 ## Symptom
 
 - A [PVC](../glossary.md#pvc-kubernetes) of a [shared-subdirectory](../glossary.md#shared-subdirectory-driver) class stays `Pending`.
-- verify: that the provisioning event on the PVC carries the driver's message text.
 - The call is refused with `FailedPrecondition`.
 
 ## Confirm
@@ -35,7 +33,6 @@ For the terms, see the [glossary](../glossary.md).
 - The message itself names both paths to use.
 - Alternative: use a class with `provisioningModel: dedicated-export`, where the driver creates an export for each volume.
 - You should now see the claim bind on its next retry.
-- verify: how long the provisioner waits before it retries the claim.
 
 ## An export covers the path but maps it elsewhere
 
@@ -50,7 +47,6 @@ For the terms, see the [glossary](../glossary.md).
 - Cause: the driver lists the Qumulo cluster's exports to run this check, and that call failed.
 - Message: `listing exports on cluster` and the address, then `to check that` the path `is mountable`.
 - Fix: restore the driver's access to the Qumulo cluster's REST API, then let the claim retry.
-- verify: which error codes and retry behaviour a failed listing shows for an unreachable Qumulo cluster.
 
 ## The export was removed after the volume existed
 

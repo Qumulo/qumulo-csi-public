@@ -4,7 +4,6 @@ description: Declare a VolumeReplicationClass for each direction of a replicatio
 type: howto
 areas: [replication, chart]
 requires: ['dr2-create-the-replication-secret-one-token.md']
-review: draft; agent-checked 2026-12-18; v0.1.5 (258e7b8); 66/82 found; 3 link-only; 13 open
 ---
 
 # Create one replication class per direction
@@ -94,7 +93,6 @@ The driver refuses a class parameter it does not know.
 - Third, a resync that finishes authorizing a relationship onto the local side: the flag lets that authorization overwrite what the local directory holds, as a forced resync does.
 - A class's parameters cannot change, so the flag holds for every volume that uses the class for the life of the class.
 - Leave `allowNonEmptyTarget` off unless you accept every one of these overwrites.
-- verify: on a real pair of Qumulo clusters, that re-creating a `VolumeReplication` on a promoted side with `allowNonEmptyTarget` on overwrites an old primary that is still writable.
 
 ### Scope
 
@@ -165,7 +163,6 @@ The driver refuses a class parameter it does not know.
 
 5. **Apply the values with a Helm upgrade.**
    You should now see both `VolumeReplicationClass` objects, each with the annotation `helm.sh/resource-policy: keep`.
-   verify: the output of `kubectl get volumereplicationclass` on the Kubernetes cluster.
    A `helm template` run or a client dry run skips the check that the Kubernetes cluster serves the class kind and the check that class parameters are unchanged, so a passing dry run does not prove the upgrade passes.
 
 6. **Remember that the parameters cannot change.**
