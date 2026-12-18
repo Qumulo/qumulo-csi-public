@@ -126,7 +126,7 @@ coverage-startup:
 GOLANGCI_VERSION ?= v2.15.0
 
 # Installs the pinned linter if it is missing, then runs it. The linter set is
-# deliberately small -- see .golangci.yaml and docs/GOLANGCI-PLAN.md.
+# deliberately small -- see .golangci.yaml.
 .PHONY: lint
 lint:
 	@command -v golangci-lint >/dev/null || \
@@ -1205,7 +1205,7 @@ e2e-minikube: e2e-preflight
 E2E_NAMESPACE       ?= qumulo-csi
 # The e2e matrix is 1.35.6 and 1.36.0, and both have to stay green: 1.35.6 is
 # the customer version the floor was lowered for (2026-10-13), 1.36.0 is what
-# every measurement in docs/reference/supported-features.md was taken on. The default is the
+# every measurement in docs/reference/supported-features-and-limits.md was taken on. The default is the
 # older of the two, so a bare `make e2e-minikube` exercises the version least
 # likely to have been tried. Override to run the other arm:
 #   make e2e-minikube E2E_K8S_VERSION=v1.36.0

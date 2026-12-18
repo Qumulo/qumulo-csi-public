@@ -9,8 +9,7 @@
 # argues with the spec costs more than it finds.
 #
 # The rule applied throughout: enable a linter only if its findings here are
-# things we would actually change. See docs/GOLANGCI-PLAN.md for the baseline
-# each decision was made from.
+# things we would actually change.
 version: "2"
 
 run:
@@ -62,8 +61,7 @@ linters:
       # exclusion for a linter that is not running is dead configuration: it
       # reads as though the rule is active and suppressed, when in fact the
       # rule never fires. goconst and revive's unused-parameter would both
-      # need excluding if they were ever enabled -- see docs/GOLANGCI-PLAN.md
-      # for why they are not.
+      # need excluding if they were ever enabled.
       - path: _test\.go
         linters:
           - errcheck

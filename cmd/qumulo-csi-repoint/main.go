@@ -11,7 +11,7 @@
 // Written against the measurements in the DR validation lab and exercised
 // against manifests and unit tests, then run against the lab's EKS cluster
 // and array pair in both directions. See
-// docs/reference/supported-features.md, section 5.
+// docs/known-issues.md, section Replication.
 //
 //	qumulo-csi-repoint mirror -peer-server dr.example.com \
 //	    -peer-api-url https://dr.example.com:8000 \

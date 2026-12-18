@@ -104,7 +104,7 @@ const (
 // delete the *source*. Destroying the DR copy as a side effect of a PVC
 // delete is the one step here that cannot be undone from Kubernetes, so the
 // driver never does it; this is a documented limit. See
-// docs/reference/supported-features.md, section 5.
+// docs/known-issues.md, section Replication.
 const (
 	// replicationDeletePolicyRefuse is the default: a protected volume is
 	// not deleted, and the error names the relationship and the remedy.

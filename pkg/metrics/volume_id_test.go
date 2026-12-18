@@ -144,7 +144,7 @@ func TestAVolumeDeletedUnderOneSpellingAndProvisionedUnderTheOtherIsLive(t *test
 	assert.Equal(t, 1, testutil.CollectAndCount(r.volumeProtected, "csi_qumulo_volume_replication_protected"))
 }
 
-// docs/METRICS.md tells an operator to hash a legacy handle in its canonical
+// The metrics docs tell an operator to hash a legacy handle in its canonical
 // form; this is the value that recipe prints for its example, so the recipe
 // and the label cannot drift apart unnoticed.
 func TestMetricsDocVolumeIDRecipeMatchesALegacyHandle(t *testing.T) {

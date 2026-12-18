@@ -102,7 +102,7 @@ func TestLiveDedicatedExportCreatesAndRemovesAnExport(t *testing.T) {
 		// correct behaviour and a skip, not a failure.
 		if status.Code(err) == codes.FailedPrecondition {
 			t.Skipf("this cluster cannot host a dedicated export under %s: %v -- "+
-				"see the NFSv4 ancestor rule in docs/provision/troubleshoot.md", h.StoreRealPath, err)
+				"see the NFSv4 ancestor rule in docs/fix/fx12-dedicated-export-refused-under-nfsv4.md", h.StoreRealPath, err)
 		}
 		t.Fatalf("CreateVolume with provisioningModel=dedicated-export: %v", err)
 	}

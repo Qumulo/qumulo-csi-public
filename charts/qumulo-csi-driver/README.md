@@ -40,7 +40,7 @@ it pulls the images of its own build. The images are pulled from the GitHub Cont
 `ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller` and `-node`, for `linux/amd64`
 and `linux/arm64`. The chart and both images are public: no registry login
 and no pull secret
-([install guide, step 2](../../docs/get-started/install.md#2-the-published-chart-and-images)).
+([Install with Helm](../../docs/install/in2-install-with-helm.md)).
 
 ```sh
 kubectl create namespace qumulo-csi
@@ -250,7 +250,7 @@ to another SCC a cluster admin granted for something else.
 A policy engine (Gatekeeper, Kyverno) is a separate admission check and flags
 the node pod's privileged settings. Each setting, why the node needs it, and a
 narrow exemption for each engine are in
-[Security: policy engines](../../docs/features/security.md#policy-engines-gatekeeper-kyverno).
+[Pass policy engines](../../docs/secure/se6-pass-policy-engines-gatekeeper-kyverno.md).
 
 `node.healthPort` (default 29653) is a **host** port, because the node
 DaemonSet is `hostNetwork: true`. It is also the upstream `csi-driver-nfs`
@@ -262,8 +262,8 @@ template reads them, so a rendered install is identical with or without them.
 `testedOpenShiftVersion` is maintained by hand and must be updated with each
 OpenShift version the chart is validated on.
 
-Full documentation: [Install on OpenShift](../../docs/get-started/openshift.md)
-and [Operate on OpenShift](../../docs/operate/openshift-operations.md).
+Full documentation: [Install on OpenShift](../../docs/install/in5-install-on-openshift.md)
+and [Upgrade on OpenShift](../../docs/maintain/ma2-upgrade-the-driver-on-openshift.md).
 
 ## Upgrading
 
@@ -707,7 +707,7 @@ hide the mistake. Setting `nolock` or `local_lock=` yourself is respected as-is.
 
 What `nolock` costs is real: locks become node-local (`local_lock=all`), so no
 two pods on different nodes can safely share a file lock over `nfs3`. See the
-protocol table in [docs/reference/supported-features.md](../../docs/reference/supported-features.md).
+protocol list in [docs/reference/supported-features-and-limits.md](../../docs/reference/supported-features-and-limits.md).
 
 `nfs4.1` locks in-protocol and needs nothing: passing `nolock` on a v4.1 class
 is accepted and then ignored (`local_lock=none` either way), so the driver adds
@@ -981,7 +981,7 @@ This section is about *Kubernetes snapshots* (`VolumeSnapshot`). A class's
 `snapshotSchedule` takes *scheduled snapshots*, which Kubernetes never sees --
 see [Scheduled snapshots](#scheduled-snapshots). Both are Qumulo snapshots on
 the array; the four kinds, their names there and how to tell them apart:
-[Snapshot a volume](../../docs/protect/snapshot.md).
+[Tell the kinds of snapshot apart](../../docs/snapshots/sn1-tell-the-kinds-of-snapshot-apart.md).
 
 Taking, deleting and **restoring** from snapshots all work. Two things are the
 operator's to arrange.
@@ -1175,7 +1175,7 @@ per PVC. The policy is named `csi-<pv-name>` and its snapshots
 `<id>_csi-<pv-name>_<pv-name>`; the `csi-` prefix marks the policy as the
 driver's, not the snapshots as Kubernetes snapshots. They are restored by
 copying from the volume's hidden `.snapshot` folder, not with a PVC
-`dataSource`: [Restore from a scheduled snapshot](../../docs/protect/restore.md#restore-from-a-scheduled-snapshot).
+`dataSource`: [Restore from a scheduled snapshot](../../docs/snapshots/sn8-restore-from-a-scheduled-snapshot.md).
 
 ```yaml
 storageClasses:
@@ -1239,7 +1239,7 @@ array. The RPC state tables were measured against two lab arrays and are
 reproduced by the mock server, and the driver has been deployed on a lab EKS
 cluster with the csi-addons controller v0.15.0 and driven by
 `VolumeReplication` objects (planned and forced failover, failback, the group
-form). See `docs/reference/supported-features.md`.
+form). See `docs/reference/supported-features-and-limits.md`.
 
 **The cluster needs the csi-addons machinery first**, installed once by an
 administrator like the snapshot CRDs:
@@ -1497,7 +1497,7 @@ There is no `csi-attacher` to wire: the driver implements no
 Every series, its labels and exactly when it updates:
 [docs/reference/metrics.md](../../docs/reference/metrics.md). The Grafana dashboard is
 `dashboards/qumulo-csi.json` in this chart; `metrics.dashboard.enabled` ships it
-as a ConfigMap (see [docs/operate/monitor.md](../../docs/operate/monitor.md#dashboard)).
+as a ConfigMap (see [docs/monitor/mo3-install-the-dashboard.md](../../docs/monitor/mo3-install-the-dashboard.md)).
 
 ## Capacity reporting
 

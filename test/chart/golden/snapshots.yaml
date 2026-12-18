@@ -1080,7 +1080,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/part-of: qumulo-csi-driver
 # Two fields below are immutable on a live object and two are not; measured on
-# Kubernetes 1.36.0 and recorded in docs/reference/supported-features.md. attachRequired and
+# Kubernetes 1.36.0 and recorded in docs/reference/supported-features-and-limits.md. attachRequired and
 # volumeLifecycleModes cannot be changed by an upgrade -- changing either in a
 # future chart version means the release has to be removed and reinstalled, so
 # neither is exposed as a value. fsGroupPolicy and podInfoOnMount are mutable.

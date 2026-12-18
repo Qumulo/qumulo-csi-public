@@ -14,7 +14,7 @@ Every example was checked with `kubectl apply --dry-run`.
 
 ## Before you start
 
-The driver must be installed. See [the installation guide](../../docs/get-started/install.md).
+The driver must be installed. See [the installation guide](../../docs/install/in2-install-with-helm.md).
 
 Every example uses a StorageClass named `qumulo-nfs41`. Change the name if
 yours is different.
@@ -78,5 +78,5 @@ kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes < 0.1
 | For | Read |
 |---|---|
 | every StorageClass parameter | [../../charts/qumulo-csi-driver/README.md](../../charts/qumulo-csi-driver/README.md#storageclass-parameters) |
-| open problems and workarounds | [../../docs/reference/supported-features.md](../../docs/reference/supported-features.md) |
+| open problems and workarounds | [../../docs/known-issues.md](../../docs/known-issues.md) |
 | how many clusters work at once | [../../charts/qumulo-csi-driver/README.md](../../charts/qumulo-csi-driver/README.md#serving-two-clusters-from-one-release) |

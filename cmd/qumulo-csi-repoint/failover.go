@@ -20,7 +20,7 @@ import (
 
 // `failover` and `failback`: one command per direction.
 //
-// Measured on the lab pair (see also docs/protect/recover.md), a failover with an earlier driver build
+// Measured on the lab pair (see also docs/snapshots/sn10-pick-the-right-recovery-for-a.md), a failover with an earlier driver build
 // and the csi-addons controller v0.15.0 is four operator actions, and failback
 // is the same four the other way:
 //
@@ -67,7 +67,7 @@ var volumeReplicationGVR = schema.GroupVersionResource{
 // parameter: `replicationScope`. A `shared-subdirectory` class is protected as
 // a **group** -- one relationship rooted at the class `basePath`, one
 // `make-writable` at promote (the group form in
-// docs/reference/supported-features.md) -- so the driver refuses a per-PVC VolumeReplication
+// docs/reference/supported-features-and-limits.md) -- so the driver refuses a per-PVC VolumeReplication
 // on one, and exactly one object drives every member. Without reading the
 // class there is no way to tell that from a member with a *missing* object,
 // and the two need opposite answers: one is a working configuration, the other

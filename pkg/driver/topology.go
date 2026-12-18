@@ -39,7 +39,7 @@ import "github.com/container-storage-interface/spec/lib/go/csi"
 // immediately marked the object it had just created obsolete, deleted it, and
 // repeated -- so `kubectl get csistoragecapacity` stayed empty forever while
 // the RPC itself answered correctly every time. Measured on Kubernetes 1.36.0
-// with csi-provisioner v5.3.0; see docs/reference/supported-features.md.
+// with csi-provisioner v5.3.0; see docs/reference/supported-features-and-limits.md.
 //
 // The honest summary: this is a degenerate topology that exists to satisfy a
 // sidecar's bookkeeping, not to describe a constraint. It is cheap and it is

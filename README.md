@@ -17,11 +17,11 @@ a subdirectory beneath it, or as its own NFS export.
 
 | | |
 |---|---|
-| New here | [Prerequisites](docs/get-started/prerequisites.md) → [Install the driver](docs/get-started/install.md) → [Create your first volume](docs/get-started/first-volume.md) |
-| OpenShift | [Install on OpenShift](docs/get-started/openshift.md), [Operate on OpenShift](docs/operate/openshift-operations.md) |
-| What it can do | [Features](docs/features/index.md) |
+| New here | [Prerequisites](docs/install/in1-check-the-prerequisites.md) → [Install the driver](docs/install/in2-install-with-helm.md) → [Create your first volume](docs/install/in9-create-a-first-test-volume.md) |
+| OpenShift | [Install on OpenShift](docs/install/in5-install-on-openshift.md), [Upgrade on OpenShift](docs/maintain/ma2-upgrade-the-driver-on-openshift.md) |
+| What it can do | [Features and limits](docs/evaluate/ev2-check-features-and-limits.md) |
 | Settings | [StorageClass parameters](docs/reference/storageclass-parameters.md), [Chart values](docs/reference/chart-values.md) |
-| Something is wrong | [Troubleshoot Guide](docs/operate/troubleshoot-mounts.md), [FAQ](docs/reference/faq.md) |
+| Something is wrong | [Fix a problem](docs/index.md#fix-a-problem), [FAQ](docs/faq.md) |
 
 ## Container Images & Kubernetes Compatibility
 
@@ -41,7 +41,7 @@ a subdirectory beneath it, or as its own NFS export.
 | `ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node` | `0.1.6` | `linux/amd64`, `linux/arm64` |
 
 The images and the chart are public: no registry login, no pull secret. See
-[step 2 of the installation guide](docs/get-started/install.md#2-the-published-chart-and-images).
+[Install with Helm](docs/install/in2-install-with-helm.md).
 
 ## Driver Parameters
 
@@ -53,15 +53,15 @@ Install the driver on a Kubernetes cluster:
 
 OpenShift uses the same chart and the same `helm install`; the chart renders
 its own least-privilege SecurityContextConstraint for the node plugin, so
-there is no SCC step. See [Install on OpenShift](docs/get-started/openshift.md)
-and [Operate on OpenShift](docs/operate/openshift-operations.md).
+there is no SCC step. See [Install on OpenShift](docs/install/in5-install-on-openshift.md)
+and [Upgrade on OpenShift](docs/maintain/ma2-upgrade-the-driver-on-openshift.md).
 
 <!--- Install by [Helm chart](charts/qumulo-csi-driver/README.md)
 -->
 - [Install](deploy/example/README.md) — a hands-on walkthrough
 <!--## Examples
 
-- [Installation guide](docs/get-started/install.md) — the crisp,
+- [Installation guide](docs/install/in2-install-with-helm.md) — the crisp,
   step-by-step path: requirements, the API token, your values file, TLS,
   install, verify and upgrade
 - [Basic usage](deploy/example/README.md) — a hands-on walkthrough, one file
@@ -76,9 +76,10 @@ and [Operate on OpenShift](docs/operate/openshift-operations.md).
 -->
 ## Troubleshooting
 
-- [Troubleshoot provisioning](docs/provision/troubleshoot.md) and
-  [troubleshoot mounts](docs/operate/troubleshoot-mounts.md)
-- [Supported features and known limits](docs/reference/supported-features.md) —
+- [Fix a problem](docs/index.md#fix-a-problem): provisioning, mount and
+  replication errors
+- [Supported features and limits](docs/reference/supported-features-and-limits.md) and
+  [known issues](docs/known-issues.md) —
   what is supported, and the limits you can hit in a supported configuration
 
 ## Community, Discussion, Contribution, and Support

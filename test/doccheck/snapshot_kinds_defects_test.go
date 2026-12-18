@@ -14,68 +14,71 @@ import (
 
 // Snapshot kinds: a customer found the split between "Kubernetes" and
 // "Qumulo" snapshots confusing. Every snapshot is a Qumulo snapshot; the docs
-// now name four kinds -- Kubernetes, scheduled, imported, array-internal --
-// in one table on docs/protect/snapshot.md, and say how a scheduled snapshot
-// is restored (copy from .snapshot, or the storage administrator once the
-// volume is gone). Before, one page pointed "to restore from one" at a
+// name the kinds -- Kubernetes, scheduled, imported, and the replication
+// snapshots that are for no restore -- with one table on the "Tell the kinds
+// of snapshot apart" page, and a page of its own says how a scheduled
+// snapshot is restored (copy from .snapshot, or the storage administrator
+// once the volume is gone). Before, one page pointed "to restore from one" at a
 // section that said nothing about restoring, and the recovery runbook said to
 // restore "from the Qumulo policy snapshot on the array" with no steps.
+
+const (
+	dfxSnapKinds            = "docs/snapshots/sn1-tell-the-kinds-of-snapshot-apart.md"
+	dfxSnapScheduledRestore = "docs/snapshots/sn8-restore-from-a-scheduled-snapshot.md"
+	dfxSnapScheduleClass    = "docs/storage-classes/sc5-take-scheduled-snapshots-of-every-volume.md"
+	dfxSnapRecoveryChoice   = "docs/snapshots/sn10-pick-the-right-recovery-for-a.md"
+)
 
 // snapshotKindsCustomerDocs are the customer-facing pages that talk about
 // snapshots.
 var snapshotKindsCustomerDocs = []string{
-	"docs/protect/snapshot.md",
-	"docs/protect/restore.md",
-	"docs/protect/recover.md",
-	"docs/features/snapshots.md",
-	"docs/provision/storageclass/scheduled-snapshots.md",
-	"docs/reference/faq.md",
-	"docs/reference/supported-features.md",
+	dfxSnapKinds,
+	"docs/snapshots/sn2-take-a-snapshot.md",
+	"docs/snapshots/sn5-restore-into-a-new-volume-and.md",
+	dfxSnapScheduledRestore,
+	dfxSnapRecoveryChoice,
+	dfxSnapScheduleClass,
+	"docs/faq.md",
+	"docs/reference/supported-features-and-limits.md",
 	"deploy/use-cases/04-snapshot-restore/04-snapshot-restore.md",
 	dfxChartREADME,
 }
 
-// TestDefect_SnapshotKinds_TableNamesAllFour: the comparison table on
-// docs/protect/snapshot.md has a column for each kind, and the rows a reader
-// needs to tell them apart.
+// TestDefect_SnapshotKinds_TableNamesAllFour: the comparison table has a
+// column for each kind a restore can use, the rows a reader needs to tell
+// them apart, and the page names the fourth kind, the replication snapshots.
 func TestDefect_SnapshotKinds_TableNamesAllFour(t *testing.T) {
-	header := dfxRow(t, "docs/protect/snapshot.md", "| Kubernetes snapshot |")
-	for _, kind := range []string{"Kubernetes snapshot", "Scheduled snapshot", "Imported snapshot", "Array-internal snapshot"} {
+	header := dfxRow(t, dfxSnapKinds, "| Kubernetes snapshot |")
+	for _, kind := range []string{"Kubernetes snapshot", "Scheduled snapshot", "Imported snapshot"} {
 		if !strings.Contains(header, kind) {
-			t.Errorf("docs/protect/snapshot.md kinds table has no %q column: %q", kind, dfxClip(header))
+			t.Errorf("%s kinds table has no %q column: %q", dfxSnapKinds, kind, dfxClip(header))
 		}
 	}
-	for _, row := range []string{"| Name on the array |", "| Seen with `kubectl` |", "| Restore |", "| Delete |"} {
-		if dfxRow(t, "docs/protect/snapshot.md", row) == "" {
-			t.Errorf("docs/protect/snapshot.md kinds table has no %s row", row)
+	if !dfxMatch(`fourth kind.{0,120}revert-snapshot`, dfxReadFlat(t, dfxSnapKinds)) {
+		t.Errorf("%s does not name the replication snapshots as a fourth kind", dfxSnapKinds)
+	}
+	for _, row := range []string{"| Taken by |", "| Name on the array |", "| Listed by the driver, so Kubernetes can see it |", "| Restored by a claim's `dataSource` |", "| Deleted by the driver |"} {
+		if dfxRow(t, dfxSnapKinds, row) == "" {
+			t.Errorf("%s kinds table has no %s row", dfxSnapKinds, row)
 		}
 	}
-	if name := dfxRow(t, "docs/protect/snapshot.md", "| Name on the array |"); !strings.Contains(name, "_csi-<pv-name>_<pv-name>") {
-		t.Errorf("docs/protect/snapshot.md does not give a scheduled snapshot's array name, <id>_csi-<pv-name>_<pv-name>: %q", dfxClip(name))
+	if name := dfxRow(t, dfxSnapKinds, "| Name on the array |"); !strings.Contains(name, "_csi-<pv-name>_<pv-name>") {
+		t.Errorf("%s does not give a scheduled snapshot's array name, <id>_csi-<pv-name>_<pv-name>: %q", dfxSnapKinds, dfxClip(name))
 	}
 }
 
-// TestDefect_SnapshotKinds_ScheduledRestoreIsDocumented: restore.md says how
-// to get data back from a scheduled snapshot in both cases, and the pages
-// that used to point nowhere point at it.
+// TestDefect_SnapshotKinds_ScheduledRestoreIsDocumented: a page says how to
+// get data back from a scheduled snapshot in both cases, and the pages that
+// used to point nowhere point at it.
 func TestDefect_SnapshotKinds_ScheduledRestoreIsDocumented(t *testing.T) {
-	sec := dfxBetween(t, "docs/protect/restore.md", `^## Restore from a scheduled snapshot`, `^## `)
-	if sec == "" {
-		t.Fatalf("docs/protect/restore.md has no \"Restore from a scheduled snapshot\" section")
-	}
-	for _, want := range []string{`\.snapshot`, `volume still exists`, `volume is deleted`, `copy-chunk`, `source_snapshot`, `keep=`} {
-		if !dfxMatch(want, sec) {
-			t.Errorf("docs/protect/restore.md \"Restore from a scheduled snapshot\" does not mention %s", want)
+	page := dfxReadFlat(t, dfxSnapScheduledRestore)
+	for _, want := range []string{`\.snapshot`, `claim still exists`, `volume is deleted`, `one chunk for each call`, `keep=`} {
+		if !dfxMatch(want, page) {
+			t.Errorf("%s does not mention %s", dfxSnapScheduledRestore, want)
 		}
 	}
-	const link = "restore.md#restore-from-a-scheduled-snapshot"
-	for _, rel := range []string{
-		"docs/protect/snapshot.md",
-		"docs/features/snapshots.md",
-		"docs/provision/storageclass/scheduled-snapshots.md",
-		"docs/reference/faq.md",
-		dfxChartREADME,
-	} {
+	const link = "sn8-restore-from-a-scheduled-snapshot.md"
+	for _, rel := range []string{dfxSnapKinds, dfxSnapScheduleClass, dfxSnapRecoveryChoice, dfxChartREADME} {
 		if !strings.Contains(dfxRead(t, rel), link) {
 			t.Errorf("%s does not link to %s", rel, link)
 		}
@@ -85,11 +88,12 @@ func TestDefect_SnapshotKinds_ScheduledRestoreIsDocumented(t *testing.T) {
 // TestDefect_SnapshotKinds_NoOldWording: the phrases that made the kinds hard
 // to tell apart stay out of the customer docs. The config keys
 // allowForeignSnapshotDelete/Restore keep their names, so only the prose
-// forms are refused.
+// forms are refused. The task-based pages use "foreign" as a defined word
+// (a snapshot whose name is not the driver's form), so the kinds page must
+// define it rather than the word being refused.
 func TestDefect_SnapshotKinds_NoOldWording(t *testing.T) {
 	banned := []string{
 		`foreign-named`,
-		`foreign snapshot`,
 		`Qumulo policy snapshot on the array`,
 		`policy-created snapshot`,
 		`Scheduled Qumulo snapshot policies`,
@@ -99,14 +103,17 @@ func TestDefect_SnapshotKinds_NoOldWording(t *testing.T) {
 		text := dfxReadFlat(t, rel)
 		for _, phrase := range banned {
 			if dfxMatch(phrase, text) {
-				t.Errorf("%s still says %q; name the snapshot kind instead (docs/protect/snapshot.md)", rel, phrase)
+				t.Errorf("%s still says %q; name the snapshot kind instead (%s)", rel, phrase, dfxSnapKinds)
 			}
 		}
 	}
+	if !dfxMatch(`does not have that form is foreign to the driver`, dfxReadFlat(t, dfxSnapKinds)) {
+		t.Errorf("%s no longer defines a foreign snapshot", dfxSnapKinds)
+	}
 	// The broken pointer: "To restore from one ... see" a section that said
 	// nothing about restoring.
-	if dfxMatch(`To restore from one, or to take`, dfxReadFlat(t, "docs/provision/storageclass/scheduled-snapshots.md")) {
-		t.Errorf("docs/provision/storageclass/scheduled-snapshots.md still has the old restore pointer")
+	if dfxMatch(`To restore from one, or to take`, dfxReadFlat(t, dfxSnapScheduleClass)) {
+		t.Errorf("%s still has the old restore pointer", dfxSnapScheduleClass)
 	}
 }
 

@@ -57,7 +57,7 @@ import (
 // csi.storage.k8s.io/controller-expand-secret-name on the StorageClass today;
 // the replication keys go in that Secret beside the token.
 //
-// Two honest limitations follow, both documented in docs/reference/supported-features.md:
+// Two honest limitations follow, both documented in docs/reference/supported-features-and-limits.md:
 //
 //  1. A key in the Secret that is *not* one of the recognized replication
 //     parameters is ignored rather than rejected. parseReplicationParams

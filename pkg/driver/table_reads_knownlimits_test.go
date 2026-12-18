@@ -16,7 +16,7 @@ import (
 )
 
 // The table reads accepted as a known limitation (defects.yaml
-// known_limit, docs/KNOWN-ISSUES.md whole-table row): the
+// known_limit, docs/known-issues.md, "The driver reads whole tables"): the
 // Qumulo API has no lookup by path or by name, so these reads remain and
 // these tests fail by design. They are kept behind their own tag so that
 // `make test`, which runs every other TestDefect_*, stays green; the
