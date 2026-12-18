@@ -82,62 +82,169 @@ exclude_docs: |
 
 nav:
   - Home: index.md
-  - Get started:
-      - Prerequisites: get-started/prerequisites.md
-      - Install the driver: get-started/install.md
-      - Verify the installation: get-started/verify.md
-      - Create your first volume: get-started/first-volume.md
-      - Install from rendered manifests: get-started/manifests.md
-      - Install in an air-gapped environment: get-started/air-gapped.md
-      - Uninstall the driver: operate/uninstall.md
-  - OpenShift:
-      - Install on OpenShift: get-started/openshift.md
-      - Operate on OpenShift: operate/openshift-operations.md
-  - Features:
-      - features/index.md
-      - Volumes: features/volumes.md
-      - Adopt an existing folder: features/existing-folder.md
-      - Volume Layout Architecture: features/layout.md
-      - Storage Connectivity and Access Control: features/access.md
-      - Snapshots and restore: features/snapshots.md
-      - Several Qumulo clusters: features/multi-cluster.md
-      - Disaster recovery: features/disaster-recovery.md
-      - Protocol and mount options: features/mount-options.md
-      - Security: features/security.md
-      - Observability: features/observability.md
-  - Provision:
-      - Provision a volume dynamically: provision/dynamic.md
-      - Import an existing directory: provision/import.md
-      - Expand a volume: provision/expand.md
-      - Dedicated exports and access control: provision/dedicated-export.md
-      - Troubleshoot provisioning: provision/troubleshoot.md
-  - Protect:
-      - Snapshot a volume: protect/snapshot.md
-      - Restore from a snapshot: protect/restore.md
-      - Replicate to a DR array: protect/replicate.md
-      - Recover from data loss: protect/recover.md
-  - Operate:
-      - Observe what the driver is doing: operate/observe.md
-      - Monitor the driver: operate/monitor.md
-      - Collect logs: operate/logs.md
-  - Configuration:
-      - Storage class:
-          - provision/storageclass/index.md
-          - A complete values file: provision/storageclass/values-file.md
-          - Shared subdirectory: provision/storageclass/shared-subdirectory.md
-          - Dedicated export: provision/storageclass/dedicated-export.md
-          - Dedicated export on a network tenant: provision/storageclass/network-tenant.md
-          - Scheduled snapshots: provision/storageclass/scheduled-snapshots.md
-          - Two Qumulo clusters: provision/storageclass/two-clusters.md
-  - Use cases:
-      - Shared storage for many pods: use-cases/shared-storage.md
-  - Reference:
-      - Architecture: reference/architecture.md
-      - StorageClass parameters: reference/storageclass-parameters.md
-      - Chart values: reference/chart-values.md
-      - Supported features: reference/supported-features.md
-      - Metrics: reference/metrics.md
-      - Known issues: reference/known-issues.md
-      - Troubleshoot Guide: operate/troubleshoot-mounts.md
-      - FAQ: reference/faq.md
-  - Appendix: appendix.md
+  - 'Decide whether and how to adopt the driver':
+      - 'Check platform support (Kubernetes, OpenShift, distributions)': evaluate/ev1-check-platform-support-kubernetes-openshift-distributions.md
+      - 'Check features and limits': evaluate/ev2-check-features-and-limits.md
+      - 'Read the known issues and the boundaries that are not defects': evaluate/ev3-read-the-known-issues-and-the.md
+      - 'Understand how the driver works': evaluate/ev4-understand-how-the-driver-works.md
+      - 'Tell this driver apart from Qumulo''s older CSI driver (qumulo.csi.k8s.io)': evaluate/ev5-tell-this-driver-apart-from-qumulo.md
+      - 'Choose a volume layout (shared subdirectory, dedicated export, per-AD folders)': evaluate/ev6-choose-a-volume-layout-shared-subdirectory.md
+      - 'Choose the DR topology: one or two Kubernetes clusters': evaluate/ev7-choose-the-dr-topology-one-or.md
+      - 'Choose addressing before provisioning: DNS name or IP address': evaluate/ev8-choose-addressing-before-provisioning-dns-name.md
+      - 'Choose a replication mode and the RPO it gives': evaluate/ev9-choose-a-replication-mode-and-the.md
+      - 'Plan capacity and scale': evaluate/ev10-plan-capacity-and-scale.md
+  - 'Prepare the Qumulo cluster':
+      - 'Create an API token and a role with the provisioning privileges': prepare-qumulo/qp1-create-an-api-token-and-a.md
+      - 'Add the five replication privileges on both Qumulo clusters': prepare-qumulo/qp2-add-the-five-replication-privileges-on.md
+      - 'Export the base folder for the driver': prepare-qumulo/qp3-export-the-base-folder-for-the.md
+      - 'Turn on NFSv4 for dedicated exports': prepare-qumulo/qp4-turn-on-nfsv4-for-dedicated-exports.md
+      - 'Separate storage and management addresses; set up network tenants': prepare-qumulo/qp5-separate-storage-and-management-addresses-set.md
+      - 'Prepare Kerberos on the Qumulo side (keytab, allow_any_uid)': prepare-qumulo/qp6-prepare-kerberos-on-the-qumulo-side.md
+      - 'Open the replication path between the two Qumulo clusters (TCP 3712, versions)': prepare-qumulo/qp7-open-the-replication-path-between-the.md
+  - 'Install and connect the driver':
+      - 'Check the prerequisites': install/in1-check-the-prerequisites.md
+      - 'Install with Helm': install/in2-install-with-helm.md
+      - 'Install from rendered manifests (GitOps)': install/in3-install-from-rendered-manifests-gitops.md
+      - 'Install in an air-gapped environment': install/in4-install-in-an-air-gapped-environment.md
+      - 'Install on OpenShift': install/in5-install-on-openshift.md
+      - 'Install where a platform team owns SCCs and bindings': install/in6-install-where-a-platform-team-owns.md
+      - 'Install behind a proxy, or with a private CA': install/in7-install-behind-a-proxy-or-with.md
+      - 'Verify the install': install/in8-verify-the-install.md
+      - 'Create a first test volume': install/in9-create-a-first-test-volume.md
+      - 'Turn on Kubernetes snapshots (CRDs, snapshot controller)': install/in10-turn-on-kubernetes-snapshots-crds-snapshot.md
+      - 'Install csi-addons for replication': install/in11-install-csi-addons-for-replication.md
+      - 'Recover an install that admission refused': install/in12-recover-an-install-that-admission-refused.md
+  - 'Offer storage to application teams':
+      - 'Create a shared-subdirectory class (the default)': storage-classes/sc1-create-a-shared-subdirectory-class-the.md
+      - 'Create a dedicated-export class': storage-classes/sc2-create-a-dedicated-export-class.md
+      - 'Serve two Qumulo clusters from one release': storage-classes/sc3-serve-two-qumulo-clusters-from-one.md
+      - 'Use a Qumulo network tenant': storage-classes/sc4-use-a-qumulo-network-tenant.md
+      - 'Take scheduled snapshots of every volume in a class': storage-classes/sc5-take-scheduled-snapshots-of-every-volume.md
+      - 'Choose the NFS version and mount options': storage-classes/sc6-choose-the-nfs-version-and-mount.md
+      - 'Restrict which machines can mount': storage-classes/sc7-restrict-which-machines-can-mount.md
+      - 'Allow volume expansion': storage-classes/sc8-allow-volume-expansion.md
+      - 'Adopt an existing Qumulo folder as a volume': storage-classes/sc9-adopt-an-existing-qumulo-folder-as.md
+      - 'Change a class safely, knowing what happens to existing volumes': storage-classes/sc10-change-a-class-safely-knowing-what.md
+      - 'Move workloads to a new class': storage-classes/sc11-move-workloads-to-a-new-class.md
+      - 'Write a complete values file': storage-classes/sc12-write-a-complete-values-file.md
+  - 'Use volumes in applications':
+      - 'Request a volume': volumes/vo1-request-a-volume.md
+      - 'Share one volume between many pods': volumes/vo2-share-one-volume-between-many-pods.md
+      - 'Use volumes in a StatefulSet': volumes/vo3-use-volumes-in-a-statefulset.md
+      - 'Mount a volume read-only': volumes/vo4-mount-a-volume-read-only.md
+      - 'Run as non-root and get file permissions right': volumes/vo5-run-as-non-root-and-get.md
+      - 'Make a volume bigger': volumes/vo6-make-a-volume-bigger.md
+      - 'Copy a volume': volumes/vo7-copy-a-volume.md
+      - 'Delete a volume and know what is kept': volumes/vo8-delete-a-volume-and-know-what.md
+      - 'Find the Qumulo directory behind a volume': volumes/vo9-find-the-qumulo-directory-behind-a.md
+  - 'Protect data with snapshots and restore it':
+      - 'Tell the kinds of snapshot apart': snapshots/sn1-tell-the-kinds-of-snapshot-apart.md
+      - 'Take a snapshot': snapshots/sn2-take-a-snapshot.md
+      - 'Schedule snapshots': snapshots/sn3-schedule-snapshots.md
+      - 'Delete a snapshot': snapshots/sn4-delete-a-snapshot.md
+      - 'Restore into a new volume and reconnect the workload': snapshots/sn5-restore-into-a-new-volume-and.md
+      - 'Check the restored data': snapshots/sn6-check-the-restored-data.md
+      - 'Restore after the source volume is gone': snapshots/sn7-restore-after-the-source-volume-is.md
+      - 'Restore from a scheduled snapshot': snapshots/sn8-restore-from-a-scheduled-snapshot.md
+      - 'Use a backup tool such as Velero': snapshots/sn9-use-a-backup-tool-such-as.md
+      - 'Pick the right recovery for a given loss': snapshots/sn10-pick-the-right-recovery-for-a.md
+  - 'Recover from a site failure':
+      - 'Understand what replication, recovery points and failover mean here': site-failure/dr1-replication-recovery-points-failover.md
+      - 'Create the replication Secret (one token per Qumulo cluster)': site-failure/dr2-create-the-replication-secret-one-token.md
+      - 'Create one replication class per direction': site-failure/dr3-create-one-replication-class-per-direction.md
+      - 'Protect selected volumes': site-failure/dr4-protect-selected-volumes.md
+      - 'Pre-create the DR objects with mirror': site-failure/dr5-pre-create-the-dr-objects-with.md
+      - 'Confirm protection is working': site-failure/dr6-confirm-protection-is-working.md
+      - 'Rehearse a failover (DR drill)': site-failure/dr7-rehearse-a-failover-dr-drill.md
+      - 'Fail over: one Kubernetes cluster, DNS name': site-failure/dr8-fail-over-one-kubernetes-cluster-dns.md
+      - 'Fail over: IP addresses (switch)': site-failure/dr9-fail-over-ip-addresses-switch.md
+      - 'Fail over with DNS outside Route53': site-failure/dr10-fail-over-with-dns-outside-route53.md
+      - 'Fail over: two Kubernetes clusters': site-failure/dr11-fail-over-two-kubernetes-clusters.md
+      - 'Know what a forced failover loses': site-failure/dr12-know-what-a-forced-failover-loses.md
+      - 'Check the applications on the DR site': site-failure/dr13-check-the-applications-on-the-dr.md
+      - 'Recover from a half-done failover': site-failure/dr14-recover-from-a-half-done-failover.md
+      - 'Fail back': site-failure/dr15-fail-back.md
+      - 'Confirm everything is back to normal': site-failure/dr16-confirm-everything-is-back-to-normal.md
+      - 'Use snapshots during and after a failover': site-failure/dr17-use-snapshots-during-and-after-a.md
+      - 'Recover writes a resync discarded: the revert snapshot': site-failure/dr18-recover-writes-a-resync-discarded-revert.md
+      - 'Re-protect after a plain Disable': site-failure/dr19-re-protect-after-a-plain-disable.md
+      - 'Turn replication off': site-failure/dr20-turn-replication-off.md
+  - 'Watch the driver in production':
+      - 'Know what works with no configuration': monitor/mo1-know-what-works-with-no-configuration.md
+      - 'Turn on the driver''s metrics': monitor/mo2-turn-on-the-driver-s-metrics.md
+      - 'Install the dashboard': monitor/mo3-install-the-dashboard.md
+      - 'Set up alerts': monitor/mo4-set-up-alerts.md
+      - 'Watch replication health and the RPO': monitor/mo5-watch-replication-health-and-the-rpo.md
+      - 'Watch capacity': monitor/mo6-watch-capacity.md
+      - 'Read the logs and change the log level': monitor/mo7-read-the-logs-and-change-the.md
+      - 'List what the driver created on each Qumulo cluster': monitor/mo8-list-what-the-driver-created-on.md
+      - 'Monitor on OpenShift': monitor/mo9-monitor-on-openshift.md
+  - 'Secure and audit the driver':
+      - 'Check how the API token is stored and scoped': secure/se1-check-how-the-api-token-is.md
+      - 'Turn on TLS to the Qumulo API and trust a private CA': secure/se2-turn-on-tls-to-the-qumulo.md
+      - 'Know what is not encrypted, and encrypt NFS with Kerberos': secure/se3-know-what-is-not-encrypted-and.md
+      - 'Review the RBAC the driver needs': secure/se4-review-the-rbac-the-driver-needs.md
+      - 'Audit what the chart''s SCC allows': secure/se5-audit-what-the-chart-s-scc.md
+      - 'Pass policy engines (Gatekeeper, Kyverno)': secure/se6-pass-policy-engines-gatekeeper-kyverno.md
+      - 'Check the images for vulnerabilities': secure/se7-check-the-images-for-vulnerabilities.md
+      - 'Verify where the images came from': secure/se8-verify-where-the-images-came-from.md
+      - 'Know what the driver logs and how it keeps secrets out': secure/se9-know-what-the-driver-logs-and.md
+  - 'Upgrade, change and remove':
+      - 'Upgrade the driver on Kubernetes': maintain/ma1-upgrade-the-driver-on-kubernetes.md
+      - 'Upgrade the driver on OpenShift': maintain/ma2-upgrade-the-driver-on-openshift.md
+      - 'Recover an upgrade that failed part-way': maintain/ma3-recover-an-upgrade-that-failed-part-way.md
+      - 'Rotate an API token': maintain/ma4-rotate-an-api-token.md
+      - 'Do planned maintenance on a Qumulo cluster': maintain/ma5-do-planned-maintenance-on-a-qumulo-cluster.md
+      - 'Upgrade Qumulo Core when replication is on': maintain/ma6-upgrade-qumulo-core-when-replication-is-on.md
+      - 'Add a second Qumulo cluster later': maintain/ma7-add-a-second-qumulo-cluster-later.md
+      - 'Move from Qumulo''s older CSI driver': maintain/ma8-move-from-qumulo-s-older-csi-driver.md
+      - 'Uninstall the driver': maintain/ma9-uninstall-the-driver.md
+  - 'Fix a problem':
+      - 'Pod stuck in ContainerCreating': fix/fx1-pod-stuck-in-containercreating.md
+      - 'Mount timeout': fix/fx2-mount-timeout.md
+      - 'Pod will not terminate': fix/fx3-pod-will-not-terminate.md
+      - 'Volume mounted read-write when it should be read-only': fix/fx4-volume-mounted-read-write-when-it.md
+      - 'Permission denied inside the pod': fix/fx5-permission-denied-inside-the-pod.md
+      - 'File locking does not work across nodes': fix/fx6-file-locking-does-not-work-across.md
+      - 'Kerberos mounts fail': fix/fx7-kerberos-mounts-fail.md
+      - 'One node is slow while others are fine': fix/fx8-one-node-is-slow-while-others.md
+      - 'Image pull failures': fix/fx9-image-pull-failures.md
+      - 'basePath does not exist': fix/fx10-basepath-does-not-exist.md
+      - 'No covering export': fix/fx11-no-covering-export.md
+      - 'dedicated-export refused under NFSv4': fix/fx12-dedicated-export-refused-under-nfsv4.md
+      - 'Unknown StorageClass parameter': fix/fx13-unknown-storageclass-parameter.md
+      - 'The Qumulo cluster did not answer': fix/fx14-the-qumulo-cluster-did-not-answer.md
+      - 'PVC stuck at "already exists"': fix/fx15-pvc-stuck-at-already-exists.md
+      - 'DeleteVolume refused': fix/fx16-deletevolume-refused.md
+      - 'A StorageClass change seems ignored': fix/fx17-a-storageclass-change-seems-ignored.md
+      - 'Expansion fails': fix/fx18-expansion-fails.md
+      - 'A StorageClass names a Secret that does not work': fix/fx19-a-storageclass-names-a-secret-that.md
+      - 'Proxy and CA failures on OpenShift': fix/fx20-proxy-and-ca-failures-on-openshift.md
+      - 'Replication metrics are missing or frozen': fix/fx21-replication-metrics-missing-or-frozen.md
+      - 'Replication setup errors: missing token key, 403 on a privilege, wrong peer': fix/fx22-replication-setup-errors-missing-token-key.md
+      - 'qumulo-csi-repoint finds no mirrored pairs': fix/fx23-qumulo-csi-repoint-finds-no-mirrored.md
+      - 'Snapshot and restore errors: missing CRDs, OutOfRange, ResourceExhausted': fix/fx24-snapshot-and-restore-errors-missing-crds.md
+      - 'Re-enabling replication is refused': fix/fx25-re-enabling-replication-is-refused.md
+      - 'Collect logs for a support case': fix/fx26-collect-logs-for-a-support-case.md
+  - 'Start here':
+      - 'Glossary': glossary.md
+      - 'Frequently asked questions': faq.md
+      - 'Known issues and boundaries': known-issues.md
+  - 'Concepts':
+      - 'Failover versus failback': concepts/failover-versus-failback.md
+      - 'How the driver works': concepts/how-the-driver-works.md
+      - 'Mirrored-from and the mirrored PV': concepts/mirrored-from.md
+      - 'Recovery point': concepts/recovery-point.md
+      - 'Replication': concepts/replication.md
+  - 'Decisions':
+      - 'Which failover applies to you': decisions/which-failover-applies.md
+  - 'Reference':
+      - 'Chart values: classes the chart creates': reference/chart-values-classes.md
+      - 'Chart values: controller and sidecars': reference/chart-values-controller.md
+      - 'Chart values: metrics': reference/chart-values-metrics.md
+      - 'Chart values: node, RBAC and tests': reference/chart-values-node.md
+      - 'Chart values': reference/chart-values.md
+      - 'Metrics': reference/metrics.md
+      - 'qumulo-csi-repoint command': reference/qumulo-csi-repoint.md
+      - 'StorageClass parameters': reference/storageclass-parameters.md
+      - 'Supported features and limits': reference/supported-features-and-limits.md
