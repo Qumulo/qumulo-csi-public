@@ -341,6 +341,22 @@ func parseFlags(subcommand string, args []string, stderr io.Writer) (options, er
 		writeln(stderr, "# note: -pv-suffix and -claim-suffix are both empty. That is right only "+
 			"on a *second* Kubernetes cluster; in one cluster the mirrored objects would collide with "+
 			"the originals.")
+
+		if opt.storageClass == "" {
+			// The same second-cluster signal, for a second risk: without
+			// -storage-class the mirrored PV's volumeAttributes -- including
+			// allowedClients, the array's network ACL -- are copied from the
+			// source verbatim. Correct on one cluster; on a second cluster
+			// with its own node network, the mirrored volume is built but
+			// refuses every mount with "access denied", discovered only when
+			// a pod actually tries to use it. Measured on the lab clusters.
+			writeln(stderr, "# WARNING: -storage-class is empty on what looks like a second-cluster "+
+				"mirror. The mirrored volume's allowedClients (and other volume attributes) are copied "+
+				"from the source as-is, and will not include this cluster's own node network unless the "+
+				"source and target clusters share one. Pass -storage-class naming a StorageClass whose "+
+				"allowedClients covers this cluster's nodes, or every mount of the mirrored volume here "+
+				"will be refused with \"access denied\".")
+		}
 	}
 
 	return opt, nil
@@ -415,6 +431,20 @@ func sourceVolumes(ctx context.Context, opt options, stdin io.Reader) ([]*corev1
 	return client.listVolumes(ctx, opt.driverName)
 }
 
+// excludeMirrorTargets drops every PV that `mirror` has already built -- it
+// carries mirrored-from naming its own source, so it is a DR copy, never
+// itself a source a switch would act on.
+func excludeMirrorTargets(pvs []*corev1.PersistentVolume) []*corev1.PersistentVolume {
+	out := pvs[:0:0]
+	for _, pv := range pvs {
+		if pv.Annotations[annotationMirroredFrom] != "" {
+			continue
+		}
+		out = append(out, pv)
+	}
+	return out
+}
+
 // mirrorOptionsFrom projects the CLI options onto the rewrite's own options,
 // which know nothing about flags.
 func mirrorOptionsFrom(opt options) mirrorOptions {
@@ -486,6 +516,16 @@ func runSwitch(ctx context.Context, opt options, stdin io.Reader, stdout, stderr
 	sources, err := sourceVolumes(ctx, opt, stdin)
 	if err != nil {
 		return err
+	}
+	if len(opt.files) == 0 {
+		// Live discovery has no namespace or "is this a source" filter, so
+		// without this it also picks up every PV `mirror` has already built --
+		// a PV that is itself a mirror target, not a source awaiting switch.
+		// Mixed into the same plan, those PVs' own `server` (the peer array)
+		// collides with the real sources' and planSwitch refuses the whole
+		// run as inconsistent, for volumes nobody asked to switch. A PV that
+		// already carries mirrored-from is never a switch candidate itself.
+		sources = excludeMirrorTargets(sources)
 	}
 
 	// `switch` re-derives the mirrored objects rather than reading them back,

@@ -222,6 +222,38 @@ func TestNoFlagAcceptsATokenValue(t *testing.T) {
 	assert.Contains(t, help, "never the token itself")
 }
 
+// On what looks like a second-cluster mirror (both suffixes empty), omitting
+// -storage-class is flagged: the mirrored PV's allowedClients is otherwise
+// copied from the source verbatim, and a source cluster's network ACL does
+// not cover a second cluster's own nodes. Measured on the lab clusters: the
+// mirrored volume built and bound, then refused every mount with "access
+// denied" until -storage-class named a class with the right allowedClients.
+func TestMirrorWarnsAboutMissingStorageClassOnASecondCluster(t *testing.T) {
+	var stderr bytes.Buffer
+	_, err := parseFlags("mirror", []string{
+		"-peer-server", "c2.example.com", "-peer-api-url", "https://c2.example.com:8000",
+		"-peer-token-file", "/dev/null", "-pv-suffix=", "-claim-suffix=",
+	}, &stderr)
+	require.NoError(t, err)
+
+	assert.Contains(t, stderr.String(), "-storage-class is empty")
+	assert.Contains(t, stderr.String(), "access denied")
+}
+
+// Passing -storage-class is the documented way to point the mirrored objects
+// at a class with the right allowedClients, so once it is passed there is
+// nothing left to warn about.
+func TestMirrorDoesNotWarnWhenStorageClassIsPassed(t *testing.T) {
+	var stderr bytes.Buffer
+	_, err := parseFlags("mirror", []string{
+		"-peer-server", "c2.example.com", "-peer-api-url", "https://c2.example.com:8000",
+		"-peer-token-file", "/dev/null", "-pv-suffix=", "-claim-suffix=", "-storage-class", "dr-class",
+	}, &stderr)
+	require.NoError(t, err)
+
+	assert.NotContains(t, stderr.String(), "-storage-class is empty")
+}
+
 // The failover plan built from manifests alone: the mirrored pair as `mirror`
 // itself emitted it, plus the claims and the two VolumeReplication objects.
 //

@@ -135,6 +135,33 @@ func TestSwitchPlanRefusesAnEmptySet(t *testing.T) {
 	require.Error(t, err)
 }
 
+// excludeMirrorTargets drops a PV `mirror` has already built, so `switch`'s
+// live, no -f discovery -- which has no other way to tell a source apart from
+// a DR copy -- cannot mix a standing DR PV into its own plan. Without this,
+// a cluster with `mirror` pre-run (the documented, recommended order) always
+// trips planSwitch's "mixed set" refusal for volumes nobody asked to switch.
+func TestExcludeMirrorTargetsDropsAMirroredPV(t *testing.T) {
+	source := sourcePV()
+	target := sourcePV()
+	target.Name = "pvc-abc123-dr"
+	target.Annotations = map[string]string{annotationMirroredFrom: source.Name}
+
+	kept := excludeMirrorTargets([]*corev1.PersistentVolume{source, target})
+
+	require.Len(t, kept, 1)
+	assert.Equal(t, source.Name, kept[0].Name)
+}
+
+// A nil annotation map must not panic the lookup.
+func TestExcludeMirrorTargetsKeepsAnUnannotatedPV(t *testing.T) {
+	source := sourcePV()
+	source.Annotations = nil
+
+	kept := excludeMirrorTargets([]*corev1.PersistentVolume{source})
+
+	require.Len(t, kept, 1)
+}
+
 // "The pods to restart" has to be a list, because after a failover the
 // operator recreates exactly these and working them out by hand across
 // namespaces is how one gets missed.
