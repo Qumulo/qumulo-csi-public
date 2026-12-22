@@ -1,8 +1,7 @@
 # Release: builds the driver images and the Helm chart from this repository
 # and publishes them to the public packages, with signed build provenance.
 # Also builds qumulo-csi-repoint -- the DR operator CLI, a separate binary
-# from the driver on purpose (docs/features/disaster-recovery.md,
-# CLAUDE.md rule 4) -- and attaches it to the same GitHub Release as a
+# from the driver on purpose -- and attaches it to the same GitHub Release as a
 # signed, checksummed binary per platform, rather than as a container image:
 # a Docker image would be a second surface to certify and rescan on every
 # rebuild, for a one-shot operator CLI meant to run under the operator's own
