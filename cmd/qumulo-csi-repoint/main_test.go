@@ -240,6 +240,25 @@ func TestMirrorWarnsAboutMissingStorageClassOnASecondCluster(t *testing.T) {
 	assert.Contains(t, stderr.String(), "access denied")
 }
 
+// The exact flags a real cross-cluster drill used: -pv-suffix kept at its
+// default (-dr) and only -claim-suffix emptied. The warning must still fire
+// -- -claim-suffix empty collides with the original on one cluster on its
+// own, regardless of -pv-suffix, so this shape is just as much a
+// second-cluster mirror as both-empty. A live run with exactly these flags
+// against a second cluster is what originally surfaced the "access denied"
+// finding, and a narrower, both-suffixes-empty condition missed it.
+func TestMirrorWarnsWithOnlyClaimSuffixEmpty(t *testing.T) {
+	var stderr bytes.Buffer
+	_, err := parseFlags("mirror", []string{
+		"-peer-server", "c2.example.com", "-peer-api-url", "https://c2.example.com:8000",
+		"-peer-token-file", "/dev/null", "-pv-suffix=-dr", "-claim-suffix=",
+	}, &stderr)
+	require.NoError(t, err)
+
+	assert.Contains(t, stderr.String(), "-storage-class is empty")
+	assert.Contains(t, stderr.String(), "access denied")
+}
+
 // Passing -storage-class is the documented way to point the mirrored objects
 // at a class with the right allowedClients, so once it is passed there is
 // nothing left to warn about.

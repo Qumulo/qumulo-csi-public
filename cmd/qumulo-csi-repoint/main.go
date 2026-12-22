@@ -341,22 +341,30 @@ func parseFlags(subcommand string, args []string, stderr io.Writer) (options, er
 		writeln(stderr, "# note: -pv-suffix and -claim-suffix are both empty. That is right only "+
 			"on a *second* Kubernetes cluster; in one cluster the mirrored objects would collide with "+
 			"the originals.")
+	}
 
-		if opt.storageClass == "" {
-			// The same second-cluster signal, for a second risk: without
-			// -storage-class the mirrored PV's volumeAttributes -- including
-			// allowedClients, the array's network ACL -- are copied from the
-			// source verbatim. Correct on one cluster; on a second cluster
-			// with its own node network, the mirrored volume is built but
-			// refuses every mount with "access denied", discovered only when
-			// a pod actually tries to use it. Measured on the lab clusters.
-			writeln(stderr, "# WARNING: -storage-class is empty on what looks like a second-cluster "+
-				"mirror. The mirrored volume's allowedClients (and other volume attributes) are copied "+
-				"from the source as-is, and will not include this cluster's own node network unless the "+
-				"source and target clusters share one. Pass -storage-class naming a StorageClass whose "+
-				"allowedClients covers this cluster's nodes, or every mount of the mirrored volume here "+
-				"will be refused with \"access denied\".")
-		}
+	if opt.claimSuffix == "" && opt.storageClass == "" {
+		// -claim-suffix empty is the reliable second-cluster signal on its
+		// own -- it collides with the original on one cluster regardless of
+		// -pv-suffix, so a real cross-cluster mirror can carry the default
+		// -pv-suffix=-dr and still trip this. (Measured live: a mirror run
+		// with exactly -pv-suffix=-dr -claim-suffix= against a second
+		// cluster built and bound the mirrored volume, then refused every
+		// mount with "access denied" -- the first warning above alone did
+		// not cover this shape.)
+		//
+		// Without -storage-class the mirrored PV's volumeAttributes --
+		// including allowedClients, the array's network ACL -- are copied
+		// from the source verbatim. Correct on one cluster; on a second
+		// cluster with its own node network, the mirrored volume is built
+		// but refuses every mount, discovered only when a pod actually
+		// tries to use it.
+		writeln(stderr, "# WARNING: -storage-class is empty on what looks like a second-cluster "+
+			"mirror. The mirrored volume's allowedClients (and other volume attributes) are copied "+
+			"from the source as-is, and will not include this cluster's own node network unless the "+
+			"source and target clusters share one. Pass -storage-class naming a StorageClass whose "+
+			"allowedClients covers this cluster's nodes, or every mount of the mirrored volume here "+
+			"will be refused with \"access denied\".")
 	}
 
 	return opt, nil
