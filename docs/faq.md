@@ -91,7 +91,7 @@ See [Known issues and boundaries](known-issues.md#replication).
 
 ### Is the repoint tool in the release?
 
-No, it is not published in a release, and you run it from a source checkout.
+It is not an image, and it is not part of the driver's chart. It ships as a signed binary attached to each release, which you download and verify once.
 
 See [qumulo-csi-repoint command](reference/qumulo-csi-repoint.md).
 

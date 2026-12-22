@@ -37,7 +37,7 @@ For the case this release does automate, see [Fail over: one Kubernetes cluster,
 
 - The `mirror` subcommand can write the peer-side objects for a second Kubernetes cluster.
 - On a second Kubernetes cluster the claim suffix can stay empty, so the claim keeps its name and namespace.
-- The repoint tool is not published in a release; you run it from a source checkout.
+- The repoint tool ships as a signed binary attached to each release, not an image; see [Get the tool](../reference/qumulo-csi-repoint.md#get-the-tool).
 - The `-pv-suffix` flag defaults to `-dr`, so the mirrored PV gets a new name unless you pass an empty suffix.
 - When `-pv-suffix` and `-claim-suffix` are both empty, the tool prints a note that this is right only on a second Kubernetes cluster.
 - The CSI secret references on the mirrored PV follow its volume handle, which now names the peer Qumulo cluster, so on a second Kubernetes cluster you usually have to pass `-secret-name`.

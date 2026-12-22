@@ -113,8 +113,8 @@ actually get.
 
 ### Moving the workloads
 
-Promoting a volume does not move the pods. The driver source includes a separate tool, `qumulo-csi-repoint`, which
-is not published in any release: you build it from source. It changes nothing unless run with
+Promoting a volume does not move the pods. The driver repository includes a separate tool, `qumulo-csi-repoint`, which
+ships as a signed binary attached to each release rather than an image you'd deploy. It changes nothing unless run with
 `-dry-run=false`.
 
 - When the StorageClass `server` is a DNS name such as `qumulo.acme.example.com`, switching sites is a DNS record

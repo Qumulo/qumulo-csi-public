@@ -127,7 +127,7 @@ The run then stops at that promote, and step 0 has already scaled the workloads 
 5. **Plan the failback.** A dry run is the default and changes nothing. For Acme, with Route53:
 
    ```sh
-   go run ./cmd/qumulo-csi-repoint failback -namespace acme-apps \
+   qumulo-csi-repoint failback -namespace acme-apps \
      -route53-zone-id Z0123456789ABC -dns-target 203.0.113.10
    ```
 

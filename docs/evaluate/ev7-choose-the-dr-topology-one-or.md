@@ -23,7 +23,7 @@ replication mode ([Choose a replication mode](ev9-choose-a-replication-mode-and-
 
 - The driver side works the same way in both. A [VolumeReplicationClass](../glossary.md#volumereplicationclass-csi-addons-driver) names the peer Qumulo cluster as its target, so
   on each Kubernetes cluster the class points at the other side.
-- The [repoint tool](../glossary.md#repoint-tool-driver), `qumulo-csi-repoint`, is not published in a release; you run it from a source checkout.
+- The [repoint tool](../glossary.md#repoint-tool-driver), `qumulo-csi-repoint`, ships as a signed binary attached to each release; you download and verify it once, then run it from your `PATH`.
 - Its `failover` and `failback` commands work within one namespace of one Kubernetes cluster only. Failover across two Kubernetes clusters is not implemented in this release.
 
 ## Steps
@@ -60,7 +60,7 @@ replication mode ([Choose a replication mode](ev9-choose-a-replication-mode-and-
    [Pre-create the DR objects](../site-failure/dr5-pre-create-the-dr-objects-with.md).
 
    ```sh
-   go run ./cmd/qumulo-csi-repoint mirror \
+   qumulo-csi-repoint mirror \
      -peer-server qumulo-west.acme.example.com \
      -peer-api-url https://qumulo-west.acme.example.com:8000 \
      -peer-token-file /secure/acme-west-token \

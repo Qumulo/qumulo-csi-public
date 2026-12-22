@@ -46,7 +46,7 @@ For every flag, see [qumulo-csi-repoint command](../reference/qumulo-csi-repoint
    A `-dns-target` record that no volume in the namespace uses is also refused.
 
    ```sh
-   go run ./cmd/qumulo-csi-repoint failover -namespace acme-apps \
+   qumulo-csi-repoint failover -namespace acme-apps \
      -restart-pods=false -dns-target 203.0.113.60
    ```
 

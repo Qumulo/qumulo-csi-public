@@ -486,7 +486,7 @@ No value deletes the replica on the peer.
 
 The `qumulo-csi-repoint` command, which builds the peer-side PV and PVC objects and moves workloads onto the promoted copy.
 
-It is not published in a release; you run it from a source checkout. See [qumulo-csi-repoint command](reference/qumulo-csi-repoint.md).
+It is not an image: it ships as a signed binary attached to each release. See [qumulo-csi-repoint command](reference/qumulo-csi-repoint.md) for how to get and verify it.
 
 ## REST API (qumulo)
 

@@ -16,8 +16,7 @@ For the terms, see the [glossary](../glossary.md).
 
 ## Before you start
 
-- The repoint tool is not published in a release, as a binary or an image.
-- Run it from a source checkout of the driver with `go run`.
+- The repoint tool is a signed binary attached to each release, not an image; see [Get the tool](../reference/qumulo-csi-repoint.md#get-the-tool) if you have not already downloaded and verified it.
 - Each source PV that the run reads must already be protected, because the run stops at the first PV whose replica directory the [peer](../glossary.md#peer-driver) cannot return.
 - Without `-f`, the run reads every PV of the driver in the Kubernetes cluster.
 - One PV of the driver whose replica directory is missing stops the whole run, before any manifest is printed or any object is written.
@@ -76,7 +75,7 @@ For the terms, see the [glossary](../glossary.md).
    Add `-claim-suffix` on one Kubernetes cluster, because the original claims still exist there.
 
    ```sh
-   go run ./cmd/qumulo-csi-repoint mirror \
+   qumulo-csi-repoint mirror \
      -peer-server qumulo-b.acme.example.com \
      -peer-api-url https://qumulo-b.acme.example.com:8000 \
      -peer-token-file ./qumulo-b.token \

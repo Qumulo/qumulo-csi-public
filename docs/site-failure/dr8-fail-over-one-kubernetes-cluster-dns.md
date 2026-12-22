@@ -23,7 +23,7 @@ To practise first, see [Rehearse a failover](dr7-rehearse-a-failover-dr-drill.md
 - The protected volumes have mirrored pairs, written as in [Pre-create the DR objects](dr5-pre-create-the-dr-objects-with.md).
 - Without a mirrored pair in the namespace, the tool stops with an error and changes nothing.
 - On two Kubernetes clusters the tool finds no pairs at all, so this page does not apply; see [Choose the DR topology](../evaluate/ev7-choose-the-dr-topology-one-or.md).
-- You run the tool from a source checkout, against the current context of your kubeconfig; see [qumulo-csi-repoint command](../reference/qumulo-csi-repoint.md).
+- You run the downloaded binary against the current context of your kubeconfig; see [qumulo-csi-repoint command](../reference/qumulo-csi-repoint.md).
 - If your zone is in Route53, the machine needs the `aws` CLI with a profile that can read the hosted zone and change its records.
 - The kubeconfig context must list PersistentVolumes and `VolumeReplicationClass` objects, which are cluster-scoped, so a role limited to the namespace stops at the first read.
 - In the namespace, the context must list pods and claims, get, list and patch `VolumeReplication` objects, and list and patch Deployments, StatefulSets and ReplicaSets.
@@ -84,7 +84,7 @@ To practise first, see [Rehearse a failover](dr7-rehearse-a-failover-dr-drill.md
 4. **Plan the failover.** A dry run is the default and changes nothing. For Acme, with Route53:
 
    ```sh
-   go run ./cmd/qumulo-csi-repoint failover -namespace acme-apps \
+   qumulo-csi-repoint failover -namespace acme-apps \
      -route53-zone-id Z0123456789ABC -dns-target 203.0.113.60
    ```
 

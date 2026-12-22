@@ -1,9 +1,17 @@
 # Release: builds the driver images and the Helm chart from this repository
 # and publishes them to the public packages, with signed build provenance.
+# Also builds qumulo-csi-repoint -- the DR operator CLI, a separate binary
+# from the driver on purpose (docs/features/disaster-recovery.md,
+# CLAUDE.md rule 4) -- and attaches it to the same GitHub Release as a
+# signed, checksummed binary per platform, rather than as a container image:
+# a Docker image would be a second surface to certify and rescan on every
+# rebuild, for a one-shot operator CLI meant to run under the operator's own
+# kubeconfig, never a driver ServiceAccount.
 #
 #   ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-controller:<VERSION>
 #   ghcr.io/qumulo/qumulo-csi-public/qumulo-csi-driver-node:<VERSION>
 #   oci://ghcr.io/qumulo/qumulo-csi-public/charts/qumulo-csi-driver  --version <VERSION>
+#   GitHub Release v<VERSION>: qumulo-csi-repoint-<VERSION>-<os>-<arch>, SHA256SUMS (attested)
 #
 # Trigger: push a tag `v<VERSION>` (for example `v0.1.2`), or run it by hand
 # with that tag picked under "Use workflow from". Any other ref is refused --
@@ -123,6 +131,21 @@ jobs:
           set -euo pipefail
           ./test/release/release-notes.sh "$VERSION" > release-notes.md
           echo "release notes: $(wc -l < release-notes.md) line(s) from CHANGELOG.md [${VERSION}]"
+
+      # qumulo-csi-repoint ships as a signed binary, not a container image --
+      # see docs/features/disaster-recovery.md and the Makefile's
+      # repoint-build/repoint-checksums targets for why. It rides this same
+      # v<VERSION> tag and Release rather than a release of its own: this
+      # workflow is already tag-triggered and gated behind the `release`
+      # environment's required reviewers, so there is no "blocks a driver
+      # release" risk a second, separate workflow would be avoiding. go build
+      # runs on the host here (unlike the driver images, which build inside
+      # docker buildx), so it needs its own Go setup.
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - name: Build qumulo-csi-repoint (every platform) and its checksums
+        run: make repoint-build repoint-checksums
 
       # Pinned exactly, as in ci.yml: the chart renders under Helm's default
       # capabilities version, so the Helm version is load-bearing.
@@ -305,10 +328,22 @@ jobs:
           push-to-registry: true
           create-storage-record: false
 
+      # qumulo-csi-repoint has no registry digest to attest -- it is a file,
+      # not an OCI artifact -- so this attests the file itself by path rather
+      # than by subject-name/subject-digest. One signature over the checksum
+      # file covers every platform's binary; customers verify with
+      # gh attestation verify SHA256SUMS --owner Qumulo --repo qumulo-csi-public.
+      - name: Attest qumulo-csi-repoint's checksums
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: bin/repoint/SHA256SUMS
+
       # The Release customers see on GitHub: titled v<VERSION>, notes from
-      # CHANGELOG.md, the packaged chart and a checksums file attached. The
-      # checksums cover the chart package and record the image and chart
-      # digests the attestations are bound to.
+      # CHANGELOG.md, the packaged chart, a checksums file, and the
+      # qumulo-csi-repoint binaries with their own signed SHA256SUMS. The
+      # chart's checksums.txt records the image and chart digests the
+      # attestations are bound to; qumulo-csi-repoint's SHA256SUMS is
+      # attested separately above (it is a file, not an OCI artifact).
       - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -318,6 +353,7 @@ jobs:
           set -euo pipefail
           chart_pkg="bin/qumulo-csi-driver-${VERSION}.tgz"
           test -f "$chart_pkg" || { echo "missing $chart_pkg from make release" >&2; exit 1; }
+          test -f "bin/repoint/SHA256SUMS" || { echo "missing bin/repoint/SHA256SUMS from make repoint-checksums" >&2; exit 1; }
           {
             (cd bin && sha256sum "qumulo-csi-driver-${VERSION}.tgz")
             echo "# OCI digests (manifest lists and chart manifest):"
@@ -325,12 +361,13 @@ jobs:
             echo "# ${{ steps.rel.outputs.node }}:${VERSION} ${{ steps.digests.outputs.node }}"
             echo "# ${{ steps.rel.outputs.chart }}:${VERSION} ${{ steps.digests.outputs.chart }}"
           } > checksums.txt
+          repoint_assets=(bin/repoint/qumulo-csi-repoint-"${VERSION}"-* bin/repoint/SHA256SUMS)
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --title "$TAG" --notes-file release-notes.md
-            gh release upload "$TAG" "$chart_pkg" checksums.txt --clobber
+            gh release upload "$TAG" "$chart_pkg" checksums.txt "${repoint_assets[@]}" --clobber
           else
             gh release create "$TAG" --verify-tag --title "$TAG" --notes-file release-notes.md \
-              "$chart_pkg" checksums.txt
+              "$chart_pkg" checksums.txt "${repoint_assets[@]}"
           fi
 
       - name: Summary

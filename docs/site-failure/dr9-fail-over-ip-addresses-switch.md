@@ -98,7 +98,7 @@ Both subcommands belong to the [repoint tool](../glossary.md#repoint-tool-driver
    Then plan; a dry run is the default and changes nothing.
 
    ```sh
-   go run ./cmd/qumulo-csi-repoint switch -f acme-apps-pvs.yaml \
+   qumulo-csi-repoint switch -f acme-apps-pvs.yaml \
      -peer-server 203.0.113.60 \
      -peer-api-url https://qumulo-west.acme.example.com:8000 \
      -peer-token-file ./qumulo-west.token \

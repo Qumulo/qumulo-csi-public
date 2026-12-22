@@ -63,6 +63,39 @@ build:
 mock-server:
 	go build -o bin/mock-qumulo-server $(MOCK_DIR)
 
+# qumulo-csi-repoint ships as a signed binary release, not a container image
+# (see docs/features/disaster-recovery.md and CLAUDE.md rule 4 on why it is a
+# separate tool at all): a container image would mean a second surface to
+# certify and rescan on every rebuild, for a one-shot operator CLI that is
+# meant to run under the operator's own kubeconfig, never a driver
+# ServiceAccount. These targets reuse $(VERSION) and $(LDFLAGS) so the binary
+# reports the same version the chart and images do, and the same
+# CGO_ENABLED=0 -trimpath pattern the Dockerfile's build stage uses.
+REPOINT_BINARY    := qumulo-csi-repoint
+REPOINT_CMD_DIR   := ./cmd/qumulo-csi-repoint
+REPOINT_PLATFORMS := linux/amd64 linux/arm64 darwin/amd64 darwin/arm64
+
+.PHONY: repoint-build
+repoint-build:
+	@mkdir -p bin/repoint
+	@for platform in $(REPOINT_PLATFORMS); do \
+	  os=$${platform%/*}; arch=$${platform#*/}; \
+	  out=bin/repoint/$(REPOINT_BINARY)-$(VERSION)-$$os-$$arch; \
+	  echo "building $$out"; \
+	  CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build \
+	    -trimpath -ldflags '-s -w $(LDFLAGS)' \
+	    -o $$out $(REPOINT_CMD_DIR) || exit 1; \
+	done
+
+# SHA256SUMS is what gets cosign-signed in CI (plan: docs/features
+# follow-up), rather than signing each binary individually, so verification
+# is one sha256sum check plus one cosign verify-blob regardless of platform
+# count.
+.PHONY: repoint-checksums
+repoint-checksums: repoint-build
+	@cd bin/repoint && sha256sum $(REPOINT_BINARY)-$(VERSION)-* > SHA256SUMS
+	@echo "wrote bin/repoint/SHA256SUMS"
+
 # Runs the official kubernetes-csi/csi-test csi-sanity conformance suite
 # against the real driver binary and mock-qumulo-server; see
 # test/sanity/README.md for exactly what is real and what is faked.

@@ -114,4 +114,4 @@ stands, so a mixed set is not switched in one run.
 In a mixed namespace, `failover` still adds the IP-named pairs' claims to its plan.
 It scales their pods to zero first and scales them back up afterwards, with no record flip for them.
 
-The repoint tool is not published in any release; you run it from a source checkout.
+The repoint tool ships as a signed binary attached to each release, not an image; see [Get the tool](../reference/qumulo-csi-repoint.md#get-the-tool).

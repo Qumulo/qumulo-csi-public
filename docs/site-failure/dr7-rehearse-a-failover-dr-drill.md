@@ -48,7 +48,7 @@ For the terms, see the [glossary](../glossary.md).
 3. **Plan the failover.** Dry run is the default, so this writes nothing.
 
    ```sh
-   go run ./cmd/qumulo-csi-repoint failover -namespace acme-drill
+   qumulo-csi-repoint failover -namespace acme-drill
    ```
 
    You should now see steps 0, 1, 2 and 4, and the line `# dry run: nothing was changed` on the error stream.

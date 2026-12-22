@@ -8,7 +8,26 @@ requires: []
 
 # qumulo-csi-repoint command
 
-`qumulo-csi-repoint` is an operator command for volumes protected by [Qumulo replication](../glossary.md#replication-qumulo-csi-addons). It is separate from the driver. It is not published in a release, as a binary or an image. Run it from a source checkout with `go run ./cmd/qumulo-csi-repoint`.
+`qumulo-csi-repoint` is an operator command for volumes protected by [Qumulo replication](../glossary.md#replication-qumulo-csi-addons). It is separate from the driver, and it is not an image: it is an operator-run CLI, meant to run under your own kubeconfig, never a ServiceAccount a chart creates.
+
+## Get the tool
+
+`qumulo-csi-repoint` ships as a signed binary attached to each `v<VERSION>` [GitHub Release](https://github.com/Qumulo/qumulo-csi-public/releases) of this repository, for `linux/amd64`, `linux/arm64`, `darwin/amd64` and `darwin/arm64`. Download the binary for your platform and its `SHA256SUMS`, check the checksum, and verify the signature before you run it:
+
+```sh
+curl -LO https://github.com/Qumulo/qumulo-csi-public/releases/download/v<VERSION>/qumulo-csi-repoint-<VERSION>-linux-amd64
+curl -LO https://github.com/Qumulo/qumulo-csi-public/releases/download/v<VERSION>/SHA256SUMS
+
+sha256sum --check <(grep linux-amd64 SHA256SUMS)
+
+# Confirms this exact repository's release workflow built it -- the gh CLI's
+# own attestation check, the same one that verifies the driver's images.
+gh attestation verify SHA256SUMS --owner Qumulo --repo Qumulo/qumulo-csi-public
+
+chmod +x qumulo-csi-repoint-<VERSION>-linux-amd64
+```
+
+Every command on this page assumes the binary is on your `PATH` as `qumulo-csi-repoint`.
 
 ## Subcommands
 
